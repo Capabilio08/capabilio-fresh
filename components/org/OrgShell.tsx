@@ -9,6 +9,7 @@ import clsx from "clsx";
 import "@/components/metro/metro.css";
 import type { OrgNavGroup } from "@/lib/org/nav";
 import { OrgAccountMenu } from "./OrgAccountMenu";
+import { OrgHeaderSearch } from "./OrgHeaderSearch";
 import { NotificationBadge } from "@/components/notifications/NotificationBadge";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -110,6 +111,8 @@ export function OrgShell({
               <span className="block truncate text-[11.5px] leading-tight text-[var(--m-muted)]">{roleLabel}</span>
             </span>
           </div>
+
+          {variant === "org" && <OrgHeaderSearch />}
 
           <div className="min-w-0 flex-1" />
 
