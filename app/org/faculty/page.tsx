@@ -6,15 +6,16 @@ import { canViewFaculty, canViewIndividualFaculty } from "@/lib/org/roles";
 import { loadFacultyOverview } from "@/lib/staff/overview";
 import { NEEDS_ATTENTION, STATUS_LABEL, STATUS_NOTE, MIN_GROUP_FOR_AGGREGATES, canShowAggregates, type StaffStatus } from "@/lib/staff/status";
 import { EmptyState, PageHeader, Panel, Pill, Stat } from "@/components/org/ui";
+import { FacultyTable } from "@/components/staff/FacultyTable";
 import { PassMarkForm } from "@/components/staff/PassMarkForm";
 import { loadSettings } from "@/lib/staff/module-assessment";
 
 export const metadata: Metadata = { title: "Faculty — Capabilio AI" };
 
 const TONE: Record<StaffStatus, "ok" | "warn" | "info" | "neutral"> = { on_track: "ok", needs_support: "warn", not_started: "warn", stalled: "warn", just_assigned: "info", no_subjects: "neutral" };
-const ago = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium" }) : "No activity yet");
 
-export default async function OrgFacultyPage() {
+export default async function OrgFacultyPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = ((await searchParams).q ?? "").slice(0, 80);
   const { ctx, service } = await orgPageContext();
   if (!canViewFaculty(ctx.role)) notFound();
   const { staff, totals, statusCounts } = await loadFacultyOverview(service, ctx);
@@ -83,37 +84,7 @@ export default async function OrgFacultyPage() {
           )}
 
           <Panel title="Everyone who teaches">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[820px] text-left font-lp-body text-[13.5px]">
-                <thead>
-                  <tr className="text-[12px] text-app-muted">
-                    <th scope="col" className="pb-2 pr-3 font-bold">Name</th>
-                    <th scope="col" className="pb-2 pr-3 font-bold">Subjects</th>
-                    <th scope="col" className="pb-2 pr-3 font-bold">Check score</th>
-                    <th scope="col" className="pb-2 pr-3 font-bold">Modules</th>
-                    <th scope="col" className="pb-2 pr-3 font-bold">Kits prepared</th>
-                    <th scope="col" className="pb-2 pr-3 font-bold">Last active</th>
-                    <th scope="col" className="pb-2 font-bold">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="ws-rows">
-                  {staff.map((s) => (
-                    <tr key={s.membershipId} className="align-top">
-                      <td className="py-3 pr-3">
-                        <Link href={`/org/faculty/${s.membershipId}`} className="font-bold text-app-charcoal hover:underline">{s.name}</Link>
-                        <p className="text-[12px] text-app-muted">{s.role === "hod" ? "Head of Department" : "Faculty"}{s.branch ? `, ${s.branch}` : ""}</p>
-                      </td>
-                      <td className="py-3 pr-3">{s.subjects.length === 0 ? <span className="text-app-muted">None</span> : s.subjects.map((x) => x.title).join(", ")}</td>
-                      <td className="py-3 pr-3">{s.averageScore === null ? <span className="text-app-muted">Not taken</span> : `${s.averageScore}%`}</td>
-                      <td className="py-3 pr-3">{s.modulesTotal === 0 ? "None" : `${s.modulesFinished} of ${s.modulesTotal}`}</td>
-                      <td className="py-3 pr-3">{s.kitsTotal === 0 ? "None" : `${s.kitsPrepared} of ${s.kitsTotal}`}</td>
-                      <td className="py-3 pr-3">{ago(s.lastActive)}</td>
-                      <td className="py-3"><Pill tone={TONE[s.status]}>{STATUS_LABEL[s.status]}</Pill></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <FacultyTable key={q} staff={staff} initialQuery={q} tones={TONE} labels={STATUS_LABEL} />
           </Panel>
         </>
       )}
