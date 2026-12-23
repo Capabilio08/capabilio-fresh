@@ -90,6 +90,16 @@ describe("where exercises are offered", () => {
   });
 });
 
+describe("authored tasks reach a learner even on a language the generation pipeline does not cover", () => {
+  it("js-syntax and csharp-syntax have authored tasks, though JS and C# are not exercise languages", async () => {
+    const { authoredFor } = await import("./authored");
+    expect(isExerciseLanguage("javascript")).toBe(false);
+    expect(isExerciseLanguage("csharp")).toBe(false);
+    expect(authoredFor("track:javascript:js-syntax").length).toBeGreaterThan(0);
+    expect(authoredFor("track:csharp:csharp-syntax").length).toBeGreaterThan(0);
+  });
+});
+
 describe("restoreLineBreaks", () => {
   it("turns a flattened program back into lines", () => {
     expect(restoreLineBreaks("import java.util.*;\\npublic class Main{\\n}")).toBe("import java.util.*;\npublic class Main{\n}");

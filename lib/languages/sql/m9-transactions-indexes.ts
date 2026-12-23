@@ -9,9 +9,37 @@ export const transactionsIndexes: TrackModule = {
     lesson("insert-update-delete", "INSERT, UPDATE and DELETE carefully", 12, {
       summary: "Add rows with multi-row INSERT or INSERT ... SELECT. Change or remove rows with UPDATE and DELETE, always with WHERE. Test the WHERE with SELECT first. Use ON CONFLICT for an upsert.",
       sections: [
-        sec("Adding rows: many at once, or copied", ["INSERT adds rows to a table. You can add many rows in one statement. A statement is one full SQL command. Write one pair of brackets per row, and separate the rows with commas.", "INSERT ... SELECT copies rows from one table into another. The SELECT runs first, and its rows are inserted. Name the columns on both sides, in the same order, so every value lands in the right column."], { title: "Insert many rows, then copy some", code: "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, city TEXT);\nINSERT INTO students (id, name, city) VALUES (1, 'Asha', 'Pune'), (2, 'Ravi', 'Patna'), (3, 'Meena', 'Pune'), (4, 'Imran', 'Lucknow'), (5, 'Kiran', 'Pune');\nCREATE TABLE pune_students (id INTEGER PRIMARY KEY, name TEXT, city TEXT);\nINSERT INTO pune_students (id, name, city) SELECT id, name, city FROM students WHERE city = 'Pune';\n\nSELECT id, name, city FROM pune_students ORDER BY id;\n", explanation: "One INSERT put five rows into students. The second INSERT ran a SELECT on students and stored only the rows with city 'Pune' in the new table. Result (id, name, city: 1, Asha, Pune / 3, Meena, Pune / 5, Kiran, Pune)" }),
-        sec("UPDATE and DELETE: always use WHERE", ["UPDATE changes values in existing rows. DELETE removes whole rows. WHERE chooses which rows are touched. If you forget WHERE, every row in the table is changed or removed.", "Check first. Write a SELECT with the same WHERE and look at the rows it returns. If they are the rows you want, replace SELECT with UPDATE or DELETE. A transaction, which can undo changes, comes in a later lesson."], { title: "UPDATE and DELETE with WHERE", code: "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER);\nINSERT INTO products (id, name, price, stock) VALUES (1, 'Pen', 10, 100), (2, 'Notebook', 50, 0), (3, 'Bag', 400, 15), (4, 'Ruler', 15, 0), (5, 'Eraser', 5, 60);\nUPDATE products SET price = price + 10 WHERE id = 3;\nDELETE FROM products WHERE stock = 0;\n\nSELECT id, name, price, stock FROM products ORDER BY id;\n", explanation: "The UPDATE touches only the row with id 3, because of its WHERE. The DELETE removes only rows with stock 0. Without WHERE, the UPDATE would change all five rows. Result (id, name, price, stock: 1, Pen, 10, 100 / 3, Bag, 410, 15 / 5, Eraser, 5, 60)" }),
-        sec("Upsert: insert or update", ["An upsert means: insert the row, or update it if it already exists. The database decides using a key. The key column must be PRIMARY KEY or UNIQUE.", "Use INSERT ... ON CONFLICT (key) DO UPDATE. It works in SQLite 3.24 or later and in PostgreSQL. INSERT OR REPLACE is SQLite only. It deletes the old row and inserts a new one, so columns you did not give are lost."], { title: "ON CONFLICT DO UPDATE", code: "CREATE TABLE stock (item TEXT PRIMARY KEY, qty INTEGER);\nINSERT INTO stock (item, qty) VALUES ('pen', 10), ('book', 5), ('bag', 3);\nINSERT INTO stock (item, qty) VALUES ('pen', 50), ('ruler', 20) ON CONFLICT (item) DO UPDATE SET qty = excluded.qty;\n\nSELECT item, qty FROM stock ORDER BY item;\n", explanation: "The key is item. 'pen' already existed, so its qty was updated. 'ruler' was new, so it was inserted. In DO UPDATE, excluded.qty means the qty value we tried to insert. Result (item, qty: bag, 3 / book, 5 / pen, 50 / ruler, 20)" }),
+        sec("Adding rows: many at once, or copied", ["INSERT adds rows to a table."], { title: "Insert many rows, then copy some", code: "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, city TEXT);\nINSERT INTO students (id, name, city) VALUES (1, 'Asha', 'Pune'), (2, 'Ravi', 'Patna'), (3, 'Meena', 'Pune'), (4, 'Imran', 'Lucknow'), (5, 'Kiran', 'Pune');\nCREATE TABLE pune_students (id INTEGER PRIMARY KEY, name TEXT, city TEXT);\nINSERT INTO pune_students (id, name, city) SELECT id, name, city FROM students WHERE city = 'Pune';\n\nSELECT id, name, city FROM pune_students ORDER BY id;\n", explanation: "One INSERT put five rows into students. The second INSERT ran a SELECT on students and stored only the rows with city 'Pune' in the new table. Result (id, name, city: 1, Asha, Pune / 3, Meena, Pune / 5, Kiran, Pune)" }, {
+          bullets: [
+            "You can add many rows in one statement.",
+            "A statement is one full SQL command.",
+            "Write one pair of brackets per row, and separate the rows with commas.",
+            "INSERT INTO combined with SELECT copies the query results into a table.",
+            "The SELECT runs first, and its rows are inserted.",
+            "Name the columns on both sides, in the same order, so every value lands in the right column.",
+          ],
+        }),
+        sec("UPDATE and DELETE: always use WHERE", ["UPDATE changes values in existing rows."], { title: "UPDATE and DELETE with WHERE", code: "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER);\nINSERT INTO products (id, name, price, stock) VALUES (1, 'Pen', 10, 100), (2, 'Notebook', 50, 0), (3, 'Bag', 400, 15), (4, 'Ruler', 15, 0), (5, 'Eraser', 5, 60);\nUPDATE products SET price = price + 10 WHERE id = 3;\nDELETE FROM products WHERE stock = 0;\n\nSELECT id, name, price, stock FROM products ORDER BY id;\n", explanation: "The UPDATE touches only the row with id 3, because of its WHERE. The DELETE removes only rows with stock 0. Without WHERE, the UPDATE would change all five rows. Result (id, name, price, stock: 1, Pen, 10, 100 / 3, Bag, 410, 15 / 5, Eraser, 5, 60)" }, {
+          bullets: [
+            "DELETE removes whole rows.",
+            "WHERE chooses which rows are touched.",
+            "If you forget WHERE, every row in the table is changed or removed.",
+            "Run a SELECT with the same WHERE condition to preview the affected rows.",
+            "Write a SELECT with the same WHERE and look at the rows it returns.",
+            "If they are the rows you want, replace SELECT with UPDATE or DELETE.",
+            "A transaction, which can undo changes, comes in a later lesson.",
+          ],
+        }),
+        sec("Upsert: insert or update", ["An upsert means: insert the row, or update it if it already exists."], { title: "ON CONFLICT DO UPDATE", code: "CREATE TABLE stock (item TEXT PRIMARY KEY, qty INTEGER);\nINSERT INTO stock (item, qty) VALUES ('pen', 10), ('book', 5), ('bag', 3);\nINSERT INTO stock (item, qty) VALUES ('pen', 50), ('ruler', 20) ON CONFLICT (item) DO UPDATE SET qty = excluded.qty;\n\nSELECT item, qty FROM stock ORDER BY item;\n", explanation: "The key is item. 'pen' already existed, so its qty was updated. 'ruler' was new, so it was inserted. In DO UPDATE, excluded.qty means the qty value we tried to insert. Result (item, qty: bag, 3 / book, 5 / pen, 50 / ruler, 20)" }, {
+          bullets: [
+            "The database decides using a key.",
+            "The key column must be PRIMARY KEY or UNIQUE.",
+            "Start with INSERT and add ON CONFLICT (key) DO UPDATE SET to describe how to change an existing row.",
+            "It works in SQLite 3.24 or later and in PostgreSQL.",
+            "INSERT OR REPLACE is SQLite only.",
+            "It deletes the old row and inserts a new one, so columns you did not give are lost.",
+          ],
+        }),
       ],
       takeaways: ["Multi-row INSERT and INSERT ... SELECT add many rows in one statement. Name the columns every time.", "UPDATE and DELETE without WHERE change every row. Test the WHERE with a SELECT first.", "Use ON CONFLICT DO UPDATE for upserts. INSERT OR REPLACE deletes the old row and works only in SQLite."],
       mistakes: ["Forgetting WHERE in UPDATE or DELETE. Every row in the table is then changed or removed.", "Skipping the column list in INSERT ... SELECT. If the column order differs, values go into the wrong columns.", "Thinking INSERT OR REPLACE only updates the given columns. It replaces the whole row, and PostgreSQL does not support it."],
@@ -25,9 +53,53 @@ export const transactionsIndexes: TrackModule = {
     lesson("transactions", "Transactions: all or nothing", 13, {
       summary: "A transaction groups SQL steps into one unit. BEGIN starts it. COMMIT saves all steps. ROLLBACK cancels all steps. Use it when half-done work would be wrong, like a bank transfer.",
       sections: [
-        sec("BEGIN and COMMIT: a bank transfer", ["A transfer has two steps. Take money from one account. Add money to another account. If only step one runs, money disappears. A transaction (a group of steps treated as one unit) prevents this.", "BEGIN starts the group. COMMIT saves every step in it. Without BEGIN, each statement is saved at once, on its own. MySQL uses START TRANSACTION. PostgreSQL and SQLite accept BEGIN."], { title: "Transfer 500 rupees from Asha to Ravi", code: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER);\nINSERT INTO accounts VALUES (1, 'Asha', 5000);\nINSERT INTO accounts VALUES (2, 'Ravi', 2000);\nINSERT INTO accounts VALUES (3, 'Meena', 3000);\nINSERT INTO accounts VALUES (4, 'Kiran', 1000);\nBEGIN;\nUPDATE accounts SET balance = balance - 500 WHERE id = 1;\nUPDATE accounts SET balance = balance + 500 WHERE id = 2;\nCOMMIT;\n\nSELECT id, name, balance FROM accounts ORDER BY id;\n", explanation: "Both UPDATE steps ran between BEGIN and COMMIT. COMMIT saved them together. Other users see both changes, never only one. Result (id, name, balance: 1, Asha, 4500 / 2, Ravi, 2500 / 3, Meena, 3000 / 4, Kiran, 1000)" }),
-        sec("ROLLBACK: undo everything", ["ROLLBACK cancels every change since BEGIN. The data returns to how it was before BEGIN. Use it when you find a mistake, or when a step fails.", "A common mistake is an UPDATE without WHERE. It changes every row. Inside a transaction, you can check the damage and then ROLLBACK. After COMMIT, ROLLBACK can no longer undo it."], { title: "Rollback after a bad UPDATE", code: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER);\nINSERT INTO accounts VALUES (1, 'Asha', 5000);\nINSERT INTO accounts VALUES (2, 'Ravi', 2000);\nINSERT INTO accounts VALUES (3, 'Meena', 3000);\nINSERT INTO accounts VALUES (4, 'Kiran', 1000);\nBEGIN;\nUPDATE accounts SET balance = 0;\nDELETE FROM accounts WHERE id = 4;\nROLLBACK;\n\nSELECT id, name, balance FROM accounts ORDER BY id;\n", explanation: "The UPDATE forgot WHERE and the DELETE removed Kiran. ROLLBACK cancelled both. The SELECT shows all four rows with their old balances, so nothing changed. Result (id, name, balance: 1, Asha, 5000 / 2, Ravi, 2000 / 3, Meena, 3000 / 4, Kiran, 1000)" }),
-        sec("ACID and what happens on error", ["ACID describes a safe transaction. Atomic: all steps happen, or none. Consistent: rules like keys and CHECK stay true. Isolated: other users do not see half-done work. Durable: after COMMIT, data stays saved even if power fails.", "Errors need care. In SQLite, a failed statement is undone, but the transaction stays open. You must run ROLLBACK yourself. In PostgreSQL, one error marks the whole transaction as failed. Only ROLLBACK works then, and COMMIT acts as ROLLBACK."], { title: "Two tables changed in one transaction", code: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER);\nCREATE TABLE transfer_log (id INTEGER PRIMARY KEY, from_id INTEGER, to_id INTEGER, amount INTEGER);\nINSERT INTO accounts VALUES (1, 'Asha', 5000);\nINSERT INTO accounts VALUES (2, 'Ravi', 2000);\nINSERT INTO accounts VALUES (3, 'Meena', 3000);\nBEGIN;\nUPDATE accounts SET balance = balance - 1000 WHERE id = 1;\nUPDATE accounts SET balance = balance + 1000 WHERE id = 3;\nINSERT INTO transfer_log VALUES (1, 1, 3, 1000);\nCOMMIT;\n\nSELECT l.id, a.name AS sender, l.amount, a.balance FROM transfer_log l JOIN accounts a ON a.id = l.from_id ORDER BY l.id;\n", explanation: "Two balances and one log row changed as one unit. Either all three are saved, or none. The join shows the log row next to the sender's new balance. Result (id, sender, amount, balance: 1, Asha, 1000, 4000)" }),
+        sec("BEGIN and COMMIT: a bank transfer", ["A transfer has two steps."], { title: "Transfer 500 rupees from Asha to Ravi", code: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER);\nINSERT INTO accounts VALUES (1, 'Asha', 5000);\nINSERT INTO accounts VALUES (2, 'Ravi', 2000);\nINSERT INTO accounts VALUES (3, 'Meena', 3000);\nINSERT INTO accounts VALUES (4, 'Kiran', 1000);\nBEGIN;\nUPDATE accounts SET balance = balance - 500 WHERE id = 1;\nUPDATE accounts SET balance = balance + 500 WHERE id = 2;\nCOMMIT;\n\nSELECT id, name, balance FROM accounts ORDER BY id;\n", explanation: "Both UPDATE steps ran between BEGIN and COMMIT. COMMIT saved them together. Other users see both changes, never only one. Result (id, name, balance: 1, Asha, 4500 / 2, Ravi, 2500 / 3, Meena, 3000 / 4, Kiran, 1000)" }, {
+          table: {
+            caption: "Move 100 from account A to B. Both start at 500.",
+            headers: ["Step","A","B"],
+            rows: [
+              ["Before transfer","500","500"],
+              ["Subtract 100 from A","400","500"],
+              ["Add 100 to B","400","600"],
+              ["COMMIT saves both changes","400","600"],
+              ["Alternative if either step fails • ROLLBACK before committing","500","500"],
+            ],
+          },
+          bullets: [
+            "Take money from one account.",
+            "Add money to another account.",
+            "If only step one runs, money disappears.",
+            "A transaction (a group of steps treated as one unit) prevents this.",
+            "BEGIN starts the group.",
+            "COMMIT saves every step in it.",
+            "Without BEGIN, each statement is saved at once, on its own.",
+            "MySQL uses START TRANSACTION.",
+            "PostgreSQL and SQLite accept BEGIN.",
+          ],
+        }),
+        sec("ROLLBACK: undo everything", ["ROLLBACK cancels every change since BEGIN."], { title: "Rollback after a bad UPDATE", code: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER);\nINSERT INTO accounts VALUES (1, 'Asha', 5000);\nINSERT INTO accounts VALUES (2, 'Ravi', 2000);\nINSERT INTO accounts VALUES (3, 'Meena', 3000);\nINSERT INTO accounts VALUES (4, 'Kiran', 1000);\nBEGIN;\nUPDATE accounts SET balance = 0;\nDELETE FROM accounts WHERE id = 4;\nROLLBACK;\n\nSELECT id, name, balance FROM accounts ORDER BY id;\n", explanation: "The UPDATE forgot WHERE and the DELETE removed Kiran. ROLLBACK cancelled both. The SELECT shows all four rows with their old balances, so nothing changed. Result (id, name, balance: 1, Asha, 5000 / 2, Ravi, 2000 / 3, Meena, 3000 / 4, Kiran, 1000)" }, {
+          bullets: [
+            "The data returns to how it was before BEGIN.",
+            "Use it when you find a mistake, or when a step fails.",
+            "A common mistake is an UPDATE without WHERE.",
+            "It changes every row.",
+            "Inside a transaction, you can check the damage and then ROLLBACK.",
+            "After COMMIT, ROLLBACK can no longer undo it.",
+          ],
+        }),
+        sec("ACID and what happens on error", ["ACID describes a safe transaction."], { title: "Two tables changed in one transaction", code: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, balance INTEGER);\nCREATE TABLE transfer_log (id INTEGER PRIMARY KEY, from_id INTEGER, to_id INTEGER, amount INTEGER);\nINSERT INTO accounts VALUES (1, 'Asha', 5000);\nINSERT INTO accounts VALUES (2, 'Ravi', 2000);\nINSERT INTO accounts VALUES (3, 'Meena', 3000);\nBEGIN;\nUPDATE accounts SET balance = balance - 1000 WHERE id = 1;\nUPDATE accounts SET balance = balance + 1000 WHERE id = 3;\nINSERT INTO transfer_log VALUES (1, 1, 3, 1000);\nCOMMIT;\n\nSELECT l.id, a.name AS sender, l.amount, a.balance FROM transfer_log l JOIN accounts a ON a.id = l.from_id ORDER BY l.id;\n", explanation: "Two balances and one log row changed as one unit. Either all three are saved, or none. The join shows the log row next to the sender's new balance. Result (id, sender, amount, balance: 1, Asha, 1000, 4000)" }, {
+          bullets: [
+            "Atomic: all steps happen, or none.",
+            "Consistent: rules like keys and CHECK stay true.",
+            "Isolated: other users do not see half-done work.",
+            "Durable: after COMMIT, data stays saved even if power fails.",
+            "Errors need care.",
+            "In SQLite, a failed statement is undone, but the transaction stays open.",
+            "You must run ROLLBACK yourself.",
+            "In PostgreSQL, one error marks the whole transaction as failed.",
+            "Only ROLLBACK works then, and COMMIT acts as ROLLBACK.",
+          ],
+        }),
       ],
       takeaways: ["BEGIN starts a transaction. COMMIT saves all its steps. ROLLBACK cancels all its steps.", "ACID means atomic, consistent, isolated and durable. Atomic means all steps or none.", "After an error, run ROLLBACK. Do not trust a half-finished transaction."],
       mistakes: ["Forgetting COMMIT. The changes may be lost when the connection closes, and other users cannot see them.", "Thinking ROLLBACK can undo changes after COMMIT. After COMMIT, the changes are permanent.", "Thinking an error always cancels the whole transaction. In SQLite, only the failed statement is undone, so you must ROLLBACK."],
@@ -41,9 +113,42 @@ export const transactionsIndexes: TrackModule = {
     lesson("constraints", "Constraints that protect data", 13, {
       summary: "Constraints are rules you attach to a table. The database checks them on every insert and update, and it rejects data that breaks a rule. This keeps bad data out, whatever program writes it.",
       sections: [
-        sec("PRIMARY KEY, NOT NULL and UNIQUE", ["A constraint is a rule on a column. A PRIMARY KEY identifies each row. It must be unique and must not be empty. NOT NULL means the column cannot be empty. UNIQUE means no two rows can share a value.", "If an insert breaks a rule, the database stops it and gives an error. SQLite says \"UNIQUE constraint failed\" or \"NOT NULL constraint failed\". PostgreSQL says \"duplicate key value violates unique constraint\". No row is saved."], { title: "Unique email, optional phone", code: "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, phone TEXT UNIQUE);\nINSERT INTO students (id, name, email, phone) VALUES (1, 'Asha', 'asha@example.com', '9800000001');\nINSERT INTO students (id, name, email, phone) VALUES (2, 'Ravi', 'ravi@example.com', NULL);\nINSERT INTO students (id, name, email, phone) VALUES (3, 'Meena', 'meena@example.com', NULL);\nINSERT INTO students (id, name, email, phone) VALUES (4, 'Imran', 'imran@example.com', '9800000002');\n\nSELECT id, name, phone FROM students WHERE phone IS NULL ORDER BY id;\n", explanation: "The phone column is UNIQUE, but it allows many NULL values. NULL means unknown, so two unknowns are not equal. Add NOT NULL if every row must have a value. Result (id, name, phone: 2, Ravi, NULL / 3, Meena, NULL)" }),
-        sec("CHECK and DEFAULT", ["CHECK tests a condition on each new or changed row. If the condition is false, the database rejects the row with a \"CHECK constraint failed\" error. PostgreSQL says the row \"violates check constraint\". Trap: if the condition is NULL (unknown), the row is accepted.", "DEFAULT gives a value when an INSERT leaves the column out. It does not stop you from giving your own value. It also does not replace an explicit NULL. Use NOT NULL with DEFAULT to make sure a column always has a value."], { title: "Score range and default status", code: "CREATE TABLE marks (id INTEGER PRIMARY KEY, student TEXT NOT NULL, subject TEXT NOT NULL, score INTEGER CHECK (score >= 0 AND score <= 100), status TEXT NOT NULL DEFAULT 'pending');\nINSERT INTO marks (id, student, subject, score, status) VALUES (1, 'Asha', 'Maths', 82, 'passed');\nINSERT INTO marks (id, student, subject, score) VALUES (2, 'Ravi', 'Maths', 35);\nINSERT INTO marks (id, student, subject) VALUES (3, 'Meena', 'Maths');\nINSERT INTO marks (id, student, subject, score) VALUES (4, 'Imran', 'Maths', 100);\n\nSELECT id, student, score, status FROM marks ORDER BY id;\n", explanation: "Rows 2, 3 and 4 left out status, so DEFAULT filled it in. Row 3 has no score. NULL passes the CHECK, so the row is stored. A score of 120 would be rejected. Result (id, student, score, status: 1, Asha, 82, passed / 2, Ravi, 35, pending / 3, Meena, NULL, pending / 4, Imran, 100, pending)" }),
-        sec("FOREIGN KEY and why the database must enforce", ["A FOREIGN KEY links a column to the key of another table. Here, a student's dept_id must match a real department id. A bad link gives \"FOREIGN KEY constraint failed\" in SQLite. Trap: SQLite does not enforce this unless you run PRAGMA foreign_keys = ON on each connection. PostgreSQL always enforces it.", "Do not trust only the app. An app check can have a bug. Another app, a script or an import can skip it. Anyone can write to the table directly. A rule inside the database protects the data from every path."], { title: "Students must belong to a department", code: "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, dept_id INTEGER NOT NULL REFERENCES departments (id));\nINSERT INTO departments (id, name) VALUES (1, 'Computer'), (2, 'Civil'), (3, 'Physics');\nINSERT INTO students (id, name, dept_id) VALUES (1, 'Asha', 1), (2, 'Ravi', 1), (3, 'Meena', 2), (4, 'Imran', 1);\n\nSELECT d.name AS department, COUNT(s.id) AS students FROM departments d LEFT JOIN students s ON s.dept_id = d.id GROUP BY d.id, d.name ORDER BY d.name;\n", explanation: "Every student points to a real department. Inserting a student with dept_id 9 would fail, because no department 9 exists. The check needs foreign keys to be enforced. Result (department, students: Civil, 1 / Computer, 3 / Physics, 0)" }),
+        sec("PRIMARY KEY, NOT NULL and UNIQUE", ["A constraint is a rule on a column."], { title: "Unique email, optional phone", code: "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, phone TEXT UNIQUE);\nINSERT INTO students (id, name, email, phone) VALUES (1, 'Asha', 'asha@example.com', '9800000001');\nINSERT INTO students (id, name, email, phone) VALUES (2, 'Ravi', 'ravi@example.com', NULL);\nINSERT INTO students (id, name, email, phone) VALUES (3, 'Meena', 'meena@example.com', NULL);\nINSERT INTO students (id, name, email, phone) VALUES (4, 'Imran', 'imran@example.com', '9800000002');\n\nSELECT id, name, phone FROM students WHERE phone IS NULL ORDER BY id;\n", explanation: "The phone column is UNIQUE, but it allows many NULL values. NULL means unknown, so two unknowns are not equal. Add NOT NULL if every row must have a value. Result (id, name, phone: 2, Ravi, NULL / 3, Meena, NULL)" }, {
+          bullets: [
+            "A PRIMARY KEY identifies each row.",
+            "It must be unique and must not be empty.",
+            "NOT NULL means the column cannot be empty.",
+            "UNIQUE means no two rows can share a value.",
+            "If an insert breaks a rule, the database stops it and gives an error.",
+            "SQLite says \"UNIQUE constraint failed\" or \"NOT NULL constraint failed\".",
+            "PostgreSQL says \"duplicate key value violates unique constraint\".",
+            "No row is saved.",
+          ],
+        }),
+        sec("CHECK and DEFAULT", ["CHECK tests a condition on each new or changed row."], { title: "Score range and default status", code: "CREATE TABLE marks (id INTEGER PRIMARY KEY, student TEXT NOT NULL, subject TEXT NOT NULL, score INTEGER CHECK (score >= 0 AND score <= 100), status TEXT NOT NULL DEFAULT 'pending');\nINSERT INTO marks (id, student, subject, score, status) VALUES (1, 'Asha', 'Maths', 82, 'passed');\nINSERT INTO marks (id, student, subject, score) VALUES (2, 'Ravi', 'Maths', 35);\nINSERT INTO marks (id, student, subject) VALUES (3, 'Meena', 'Maths');\nINSERT INTO marks (id, student, subject, score) VALUES (4, 'Imran', 'Maths', 100);\n\nSELECT id, student, score, status FROM marks ORDER BY id;\n", explanation: "Rows 2, 3 and 4 left out status, so DEFAULT filled it in. Row 3 has no score. NULL passes the CHECK, so the row is stored. A score of 120 would be rejected. Result (id, student, score, status: 1, Asha, 82, passed / 2, Ravi, 35, pending / 3, Meena, NULL, pending / 4, Imran, 100, pending)" }, {
+          bullets: [
+            "If the condition is false, the database rejects the row with a \"CHECK constraint failed\" error.",
+            "PostgreSQL says the row \"violates check constraint\".",
+            "Trap: if the condition is NULL (unknown), the row is accepted.",
+            "DEFAULT gives a value when an INSERT leaves the column out.",
+            "It does not stop you from giving your own value.",
+            "It also does not replace an explicit NULL.",
+            "Use NOT NULL with DEFAULT to make sure a column always has a value.",
+          ],
+        }),
+        sec("FOREIGN KEY and why the database must enforce", ["A FOREIGN KEY links a column to the key of another table."], { title: "Students must belong to a department", code: "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, dept_id INTEGER NOT NULL REFERENCES departments (id));\nINSERT INTO departments (id, name) VALUES (1, 'Computer'), (2, 'Civil'), (3, 'Physics');\nINSERT INTO students (id, name, dept_id) VALUES (1, 'Asha', 1), (2, 'Ravi', 1), (3, 'Meena', 2), (4, 'Imran', 1);\n\nSELECT d.name AS department, COUNT(s.id) AS students FROM departments d LEFT JOIN students s ON s.dept_id = d.id GROUP BY d.id, d.name ORDER BY d.name;\n", explanation: "Every student points to a real department. Inserting a student with dept_id 9 would fail, because no department 9 exists. The check needs foreign keys to be enforced. Result (department, students: Civil, 1 / Computer, 3 / Physics, 0)" }, {
+          bullets: [
+            "Here, a student's dept_id must match a real department id.",
+            "A bad link gives \"FOREIGN KEY constraint failed\" in SQLite.",
+            "Trap: SQLite does not enforce this unless you run PRAGMA foreign_keys = ON on each connection.",
+            "PostgreSQL always enforces it.",
+            "Do not trust only the app.",
+            "An app check can have a bug.",
+            "Another app, a script or an import can skip it.",
+            "Anyone can write to the table directly.",
+            "A rule inside the database protects the data from every path.",
+          ],
+        }),
       ],
       takeaways: ["PRIMARY KEY, NOT NULL, UNIQUE, CHECK and FOREIGN KEY reject bad rows with an error. DEFAULT fills missing values.", "UNIQUE and CHECK both accept NULL. Add NOT NULL when a value is required.", "Put rules in the database, because every app, script and import must follow them."],
       mistakes: ["Thinking UNIQUE blocks repeated NULL values. Most databases, including SQLite and PostgreSQL, allow many NULLs in a UNIQUE column.", "Assuming foreign keys always work in SQLite. They are off until you run PRAGMA foreign_keys = ON on the connection.", "Believing DEFAULT replaces an explicit NULL. DEFAULT works only when the column is left out of the INSERT."],
@@ -57,9 +162,44 @@ export const transactionsIndexes: TrackModule = {
     lesson("indexes", "Indexes and how queries get faster", 13, {
       summary: "An index is a sorted lookup structure, like the index at the back of a book. It makes searches faster but slows writes and uses space. A composite index depends on column order. A UNIQUE index also blocks duplicates.",
       sections: [
-        sec("What an index is, and CREATE INDEX", ["A book has an index at the back. It lists a word and its page numbers. You jump to the page. You do not read every page. A database index works the same way.", "Without an index, the database reads every row. This is a scan. With an index on a column, it jumps to matching rows. Use CREATE INDEX name ON table(column). The database keeps the index updated for you."], { title: "Index on city, then check it exists", code: "CREATE TABLE students (id INTEGER, name TEXT, city TEXT);\nINSERT INTO students VALUES (1, 'Asha', 'Pune');\nINSERT INTO students VALUES (2, 'Ravi', 'Patna');\nINSERT INTO students VALUES (3, 'Meena', 'Pune');\nINSERT INTO students VALUES (4, 'Imran', 'Kota');\nINSERT INTO students VALUES (5, 'Sita', 'Patna');\nINSERT INTO students VALUES (6, 'John', 'Pune');\nCREATE INDEX idx_students_city ON students(city);\n\nSELECT name, tbl_name FROM sqlite_master WHERE type = 'index' ORDER BY name;\n", explanation: "The setup creates an index on the city column. SQLite keeps a list of its objects in sqlite_master. This query reads that list. PostgreSQL uses a view called pg_indexes instead. Result (name, tbl_name: idx_students_city, students)" }),
-        sec("SEARCH or SCAN, and column order", ["Put EXPLAIN QUERY PLAN before a SELECT in SQLite. It shows how the database will run the query. SCAN means it reads every row. SEARCH ... USING INDEX means it jumps through an index. PostgreSQL uses EXPLAIN and says Seq Scan or Index Scan.", "A composite index uses many columns, like (city, status). Order matters. It is sorted by city first, then by status inside each city. It helps a filter on city, or on city and status. It does not help a filter on status alone."], { title: "Composite index on city, status", code: "CREATE TABLE orders (id INTEGER, city TEXT, status TEXT, amount INTEGER);\nINSERT INTO orders VALUES (1, 'Pune', 'open', 500);\nINSERT INTO orders VALUES (2, 'Pune', 'closed', 300);\nINSERT INTO orders VALUES (3, 'Patna', 'open', 700);\nINSERT INTO orders VALUES (4, 'Pune', 'open', 250);\nINSERT INTO orders VALUES (5, 'Kota', 'closed', 900);\nINSERT INTO orders VALUES (6, 'Patna', 'closed', 100);\nCREATE INDEX idx_orders_city_status ON orders(city, status);\n\nSELECT id, amount FROM orders WHERE city = 'Pune' AND status = 'open' ORDER BY id;\n", explanation: "This filter uses both index columns, city first. Add EXPLAIN QUERY PLAN before the SELECT to see a SEARCH using the index. On very small tables the database may still choose a scan. Plan wording changes between versions. Result (id, amount: 1, 500 / 4, 250)" }),
-        sec("Cost on writes, when not to index, UNIQUE", ["An index is not free. Every INSERT, UPDATE or DELETE must also update the index. It also uses disk space. Do not index tiny tables, columns you rarely filter on, or columns with very few different values, like a yes/no flag.", "A UNIQUE index also blocks duplicate values. A second row with the same value fails with an error. NULL is different. SQLite and PostgreSQL both allow many NULL values in a unique index. A PRIMARY KEY is also backed by a unique index."], { title: "UNIQUE index on email", code: "CREATE TABLE users (id INTEGER, name TEXT, email TEXT);\nCREATE UNIQUE INDEX idx_users_email ON users(email);\nINSERT INTO users VALUES (1, 'Asha', 'asha@example.com');\nINSERT INTO users VALUES (2, 'Ravi', 'ravi@example.com');\nINSERT INTO users VALUES (3, 'Meena', 'meena@example.com');\nINSERT INTO users VALUES (4, 'Imran', NULL);\nINSERT INTO users VALUES (5, 'Sita', NULL);\n\nSELECT id, name FROM users WHERE email = 'ravi@example.com' ORDER BY id;\n", explanation: "The unique index lets this lookup find one row fast. It also guarantees no two users share an email. Inserting asha@example.com again would fail. The two NULL emails are allowed. Result (id, name: 2, Ravi)" }),
+        sec("What an index is, and CREATE INDEX", ["A book has an index at the back."], { title: "Index on city, then check it exists", code: "CREATE TABLE students (id INTEGER, name TEXT, city TEXT);\nINSERT INTO students VALUES (1, 'Asha', 'Pune');\nINSERT INTO students VALUES (2, 'Ravi', 'Patna');\nINSERT INTO students VALUES (3, 'Meena', 'Pune');\nINSERT INTO students VALUES (4, 'Imran', 'Kota');\nINSERT INTO students VALUES (5, 'Sita', 'Patna');\nINSERT INTO students VALUES (6, 'John', 'Pune');\nCREATE INDEX idx_students_city ON students(city);\n\nSELECT name, tbl_name FROM sqlite_master WHERE type = 'index' ORDER BY name;\n", explanation: "The setup creates an index on the city column. SQLite keeps a list of its objects in sqlite_master. This query reads that list. PostgreSQL uses a view called pg_indexes instead. Result (name, tbl_name: idx_students_city, students)" }, {
+          bullets: [
+            "It lists a word and its page numbers.",
+            "You jump to the page.",
+            "You do not read every page.",
+            "A database index works the same way.",
+            "Without an index, the database reads every row.",
+            "This is a scan.",
+            "With an index on a column, it jumps to matching rows.",
+            "Use CREATE INDEX name ON table(column).",
+            "The database keeps the index updated for you.",
+          ],
+        }),
+        sec("SEARCH or SCAN, and column order", ["Put EXPLAIN QUERY PLAN before a SELECT in SQLite."], { title: "Composite index on city, status", code: "CREATE TABLE orders (id INTEGER, city TEXT, status TEXT, amount INTEGER);\nINSERT INTO orders VALUES (1, 'Pune', 'open', 500);\nINSERT INTO orders VALUES (2, 'Pune', 'closed', 300);\nINSERT INTO orders VALUES (3, 'Patna', 'open', 700);\nINSERT INTO orders VALUES (4, 'Pune', 'open', 250);\nINSERT INTO orders VALUES (5, 'Kota', 'closed', 900);\nINSERT INTO orders VALUES (6, 'Patna', 'closed', 100);\nCREATE INDEX idx_orders_city_status ON orders(city, status);\n\nSELECT id, amount FROM orders WHERE city = 'Pune' AND status = 'open' ORDER BY id;\n", explanation: "This filter uses both index columns, city first. Add EXPLAIN QUERY PLAN before the SELECT to see a SEARCH using the index. On very small tables the database may still choose a scan. Plan wording changes between versions. Result (id, amount: 1, 500 / 4, 250)" }, {
+          bullets: [
+            "It shows how the database will run the query.",
+            "SCAN means it reads every row.",
+            "A plan that says SEARCH and names an index uses that index to narrow the rows it visits.",
+            "PostgreSQL uses EXPLAIN and says Seq Scan or Index Scan.",
+            "A composite index uses many columns, like (city, status).",
+            "Order matters.",
+            "It is sorted by city first, then by status inside each city.",
+            "It helps a filter on city, or on city and status.",
+            "It does not help a filter on status alone.",
+          ],
+        }),
+        sec("Cost on writes, when not to index, UNIQUE", ["An index is not free."], { title: "UNIQUE index on email", code: "CREATE TABLE users (id INTEGER, name TEXT, email TEXT);\nCREATE UNIQUE INDEX idx_users_email ON users(email);\nINSERT INTO users VALUES (1, 'Asha', 'asha@example.com');\nINSERT INTO users VALUES (2, 'Ravi', 'ravi@example.com');\nINSERT INTO users VALUES (3, 'Meena', 'meena@example.com');\nINSERT INTO users VALUES (4, 'Imran', NULL);\nINSERT INTO users VALUES (5, 'Sita', NULL);\n\nSELECT id, name FROM users WHERE email = 'ravi@example.com' ORDER BY id;\n", explanation: "The unique index lets this lookup find one row fast. It also guarantees no two users share an email. Inserting asha@example.com again would fail. The two NULL emails are allowed. Result (id, name: 2, Ravi)" }, {
+          bullets: [
+            "Every INSERT, UPDATE or DELETE must also update the index.",
+            "It also uses disk space.",
+            "Do not index tiny tables, columns you rarely filter on, or columns with very few different values, like a yes/no flag.",
+            "A UNIQUE index also blocks duplicate values.",
+            "A second row with the same value fails with an error.",
+            "NULL is different.",
+            "SQLite and PostgreSQL both allow many NULL values in a unique index.",
+            "A PRIMARY KEY is also backed by a unique index.",
+          ],
+        }),
       ],
       takeaways: ["An index lets the database jump to rows instead of reading all of them, like a book index.", "Use EXPLAIN QUERY PLAN to see SEARCH (index used) or SCAN (every row read).", "Indexes slow writes and use space, so add them only for columns you often filter on."],
       mistakes: ["Indexing every column. Each index makes INSERT, UPDATE and DELETE slower and uses more space.", "Expecting an index on (city, status) to help a filter on status alone. The first column must be used.", "Thinking a UNIQUE index blocks many NULL values. SQLite and PostgreSQL allow several NULLs."],

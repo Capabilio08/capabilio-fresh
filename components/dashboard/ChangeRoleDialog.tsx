@@ -17,7 +17,13 @@ export interface Standing {
   total: number | null;
   activity: number | null;
 }
-type Step = "standing" | "reason" | "role";
+type Step = "standing" | "reason" | "role" | "confidence";
+const STEP_LABEL: Record<Step, (skippableYear: boolean) => string> = {
+  standing: () => "",
+  reason: () => "· Step 1 of 2",
+  role: (skippableYear) => (skippableYear ? "· Step 2 of 3" : "· Step 2 of 2"),
+  confidence: () => "· Step 3 of 3",
+};
 
 const BUTTON = "min-h-11 rounded-full px-5 font-lp-body text-[14px] font-semibold transition-[transform,filter,background-color] duration-200 active:scale-[0.98] disabled:opacity-45";
 const PRIMARY = `${BUTTON} bg-app-orange text-white shadow-[0_12px_24px_-12px_rgb(255_87_1/0.8)] hover:brightness-105 disabled:shadow-none`;
@@ -26,8 +32,12 @@ const QUIET = `${BUTTON} border border-app-border bg-app-card hover:bg-app-backg
 /**
  * Dashboard only. A student who wants another main role first sees where they stand in the current one (closing the window keeps it), then gives
  * a reason, then names the new role in their own words. The server allows 3 changes in all and records each reason. Plan B has its own flow and is not counted.
+ *
+ * A 1st/2nd year is asked one more thing before the role actually changes: whether they are sure about it, or still finding out what it is.
+ * Saying "still exploring" keeps today's behaviour (the role changes, no assessment yet). Saying "I'm sure" gets them the same immediate
+ * assessment a 3rd year or later always gets for a role change, since the point of waiting was uncertainty, not their year.
  */
-export function ChangeRoleDialog({ standing, currentRoleId, planBRoleId, left, limit }: { standing: Standing; currentRoleId: string; planBRoleId: string | null; left: number; limit: number }) {
+export function ChangeRoleDialog({ standing, currentRoleId, planBRoleId, left, limit, skippableYear }: { standing: Standing; currentRoleId: string; planBRoleId: string | null; left: number; limit: number; skippableYear: boolean }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -44,17 +54,18 @@ export function ChangeRoleDialog({ standing, currentRoleId, planBRoleId, left, l
   const reasonReady = reason !== null && (reason !== "other" || trimmed.length >= MIN_OTHER_DETAILS);
   const excluded: Record<string, string> = { [currentRoleId]: "This is your current role.", ...(planBRoleId ? { [planBRoleId]: "This is your Plan B role. Pick a different one." } : {}) };
 
-  const submit = async () => {
+  const submit = async (confident?: boolean) => {
     if (!reason || !picked) return;
     setBusy(true);
     setError(null);
-    const r = await send("POST", "/api/career-intent/role-change", { careerId: picked.careerId, reason, details: trimmed || undefined, typed: picked.typed });
+    const r = await send("POST", "/api/career-intent/role-change", { careerId: picked.careerId, reason, details: trimmed || undefined, typed: picked.typed, confident });
     setBusy(false);
     if (!r.ok) return setError(r.error ?? "Something went wrong. Please try again.");
     close();
     if (r.data?.assessNow) router.push("/assessment?retake=1");
     else router.refresh();
   };
+  const choosePicked = () => (skippableYear ? setStep("confidence") : void submit());
 
   return (
     <>
@@ -65,7 +76,7 @@ export function ChangeRoleDialog({ standing, currentRoleId, planBRoleId, left, l
         <div className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
           <div className="overflow-y-auto px-5 pb-5 pt-6 sm:px-8">
             <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full text-app-muted transition-colors hover:bg-app-background hover:text-app-charcoal"><X size={18} aria-hidden /></button>
-            <p className="font-lp-body text-[12px] font-semibold text-app-muted">Role change {step === "standing" ? "" : step === "reason" ? "· Step 1 of 2" : "· Step 2 of 2"}</p>
+            <p className="font-lp-body text-[12px] font-semibold text-app-muted">Role change {STEP_LABEL[step](skippableYear)}</p>
 
             {step === "standing" && (
               <>
@@ -105,6 +116,15 @@ export function ChangeRoleDialog({ standing, currentRoleId, planBRoleId, left, l
                 {picked && <p className="mt-4 rounded-xl bg-app-background px-3.5 py-2.5 font-lp-body text-[12.5px] text-app-charcoal/80">{standing.roleName} becomes {picked.name}. This uses 1 of your {left} remaining changes.</p>}
               </>
             )}
+
+            {step === "confidence" && picked && (
+              <>
+                <h2 id={titleId} className="mt-1 pr-8 font-lp-display text-[26px] font-semibold leading-tight tracking-tight text-balance">Are you sure about {picked.name}?</h2>
+                <p className="mt-2 font-lp-body text-[13.5px] leading-relaxed text-app-muted">
+                  If you already know what a {picked.name} does day to day and you are confident this is the role for you, we can assess you for it right now and tell you honestly where you stand. If you are still finding out what the role involves, that is fine too — we will come back to the assessment later, once you have had time to explore.
+                </p>
+              </>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border bg-app-card px-5 py-4 sm:px-8">
@@ -112,7 +132,8 @@ export function ChangeRoleDialog({ standing, currentRoleId, planBRoleId, left, l
             <div className="flex gap-2">
               {step === "standing" && <><button type="button" onClick={close} className={PRIMARY}>Continue with {standing.roleName}</button><button type="button" onClick={() => setStep("reason")} className={QUIET}>I still want to change</button></>}
               {step === "reason" && <><button type="button" onClick={() => setStep("standing")} className={QUIET}>Back</button><button type="button" disabled={!reasonReady} onClick={() => setStep("role")} className={`${PRIMARY} inline-flex items-center gap-2`}>Next <ArrowRight size={16} aria-hidden /></button></>}
-              {step === "role" && <><button type="button" onClick={() => setStep("reason")} disabled={busy} className={QUIET}>Back</button><button type="button" disabled={!picked || busy} onClick={submit} className={PRIMARY}>{busy ? "Changing" : "Change my role"}</button></>}
+              {step === "role" && <><button type="button" onClick={() => setStep("reason")} disabled={busy} className={QUIET}>Back</button><button type="button" disabled={!picked || busy} onClick={choosePicked} className={PRIMARY}>{busy ? "Changing" : skippableYear ? "Next" : "Change my role"}</button></>}
+              {step === "confidence" && <><button type="button" onClick={() => setStep("role")} disabled={busy} className={QUIET}>Back</button><button type="button" disabled={busy} onClick={() => void submit(false)} className={QUIET}>I'm still exploring it</button><button type="button" disabled={busy} onClick={() => void submit(true)} className={PRIMARY}>{busy ? "Changing" : "Yes, I'm sure — assess me"}</button></>}
             </div>
           </div>
         </div>

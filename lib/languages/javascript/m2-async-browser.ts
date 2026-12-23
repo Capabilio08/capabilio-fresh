@@ -8,16 +8,30 @@ export const jsModern: TrackModule = {
     lesson("classes-js", "Classes", 12, {
       summary: "A class is a blueprint for objects that share data and behaviour. Frameworks such as React and Angular and most Node.js codebases use classes and objects heavily.",
       sections: [
-        sec("Defining a class", [
-          "A class has a constructor that sets up each new object and methods that act on it. this refers to the object being worked on. Create objects with new. extends builds a class on top of another, and super calls the parent's version.",
-        ], {
+        sec("Defining a class", ["A class has a constructor that sets up each new object and methods that act on it. this refers to the object being worked on."], {
           title: "A class and a subclass",
           code: 'class Account {\n  constructor(owner, balance = 0) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(amount) {\n    this.balance += amount;\n    return this;\n  }\n}\nclass Savings extends Account {\n  addInterest() {\n    this.balance = Math.round(this.balance * 1.04);\n  }\n}\nconst s = new Savings("Asha", 1000);\ns.deposit(500).addInterest();\nconsole.log(s.owner, s.balance);\n',
           explanation: "Savings inherits deposit from Account and adds interest. 1500 plus 4 percent is 1560. Output: Asha 1560.",
+        }, {
+          table: {
+            caption: "Imagine a class called Student",
+            headers: ["Term","Concrete example"],
+            rows: [
+              ["Class","Student describes the data and actions available to every student."],
+              ["Object","Asha and Ravi are two separate instances of Student."],
+              ["Field","Asha has a score of 80. Ravi has a score of 65."],
+              ["Method","A passed() method checks whether that object’s score reaches 50."],
+            ],
+          },
+          note: {"kind":"note","text":"Create objects with new. extends builds a class on top of another, and super calls the parent's version."},
         }),
-        sec("Classes and plain objects", [
-          "A class is mostly a tidy way to build objects that share methods. Many JavaScript programs use plain objects and functions instead, and both styles are normal. Use a class when you need many similar objects with behaviour, and a plain object for simple data. Private fields start with # and cannot be read from outside the class.",
-        ]),
+        sec("Classes and plain objects", ["A class is mostly a tidy way to build objects that share methods."], undefined, {
+          bullets: [
+            "Many JavaScript programs use plain objects and functions instead, and both styles are normal.",
+            "Use a class when you need many similar objects with behaviour, and a plain object for simple data.",
+            "Private fields start with # and cannot be read from outside the class.",
+          ],
+        }),
       ],
       takeaways: ["constructor sets up each object.", "this is the object a method is called on.", "extends and super reuse a parent class."],
       mistakes: ["Forgetting new when creating an object.", "Using a method as a callback and losing this.", "Calling this before super in a subclass constructor."],
@@ -30,16 +44,22 @@ export const jsModern: TrackModule = {
     lesson("errors-js", "Handling errors", 10, {
       summary: "Errors will happen: bad input, missing data, a failed request. try and catch let a program deal with them instead of crashing.",
       sections: [
-        sec("try, catch and finally", [
-          "Code that might fail goes in try. If it throws, execution jumps to catch, which receives the error. finally runs either way, which is the place to clean up. Throw your own errors with throw new Error(\"message\") when a function receives something it cannot use.",
-        ], {
+        sec("try, catch and finally", ["Code that might fail goes in try."], {
           title: "Validate and catch",
           code: 'function parseAge(text) {\n  const age = Number(text);\n  if (Number.isNaN(age) || age < 0) {\n    throw new Error("Invalid age: " + text);\n  }\n  return age;\n}\nfor (const input of ["21", "abc"]) {\n  try {\n    console.log("age", parseAge(input));\n  } catch (e) {\n    console.log(e.message);\n  } finally {\n    console.log("checked", input);\n  }\n}\n',
           explanation: "The bad input throws and is caught, and finally runs both times. Output: age 21, checked 21, Invalid age: abc, checked abc.",
+        }, {
+          bullets: [
+            "If it throws, execution jumps to catch, which receives the error. finally runs either way, which is the place to clean up.",
+            "Throw your own errors with throw new Error(\"message\") when a function receives something it cannot use.",
+          ],
         }),
-        sec("Error types and rethrowing", [
-          "JavaScript has built-in error types such as TypeError, RangeError and SyntaxError, and you can write your own by extending Error. Catch an error only when you can do something useful with it, such as showing a message or retrying. If you cannot handle it, let it continue upward by throwing it again; a swallowed error is a bug that is hard to find later.",
-        ]),
+        sec("Error types and rethrowing", ["JavaScript has built-in error types such as TypeError, RangeError and SyntaxError, and you can write your own by extending Error."], undefined, {
+          bullets: [
+            "Catch an error only when you can do something useful with it, such as showing a message or retrying.",
+            "If you cannot handle it, let it continue upward by throwing it again; a swallowed error is a bug that is hard to find later.",
+          ],
+        }),
       ],
       takeaways: ["try holds risky code and catch handles the error.", "finally always runs.", "Throw an Error with a clear message for bad input."],
       mistakes: ["Catching an error and ignoring it silently.", "Throwing plain strings instead of Error objects.", "Wrapping huge blocks of code in one try."],
@@ -52,19 +72,28 @@ export const jsModern: TrackModule = {
     lesson("async-js", "Promises and async/await", 16, {
       summary: "Some work takes time: a network request, a timer, a file read. JavaScript does not stop and wait; it uses promises so the page stays responsive.",
       sections: [
-        sec("Promises", [
-          "A promise stands for a value that will arrive later. It is pending, then either fulfilled with a value or rejected with an error. .then handles success, .catch handles failure and Promise.all waits for several promises together.",
-        ], {
+        sec("Promises", ["A promise stands for a value that will arrive later."], {
           title: "A promise",
           code: 'const wait = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));\nconsole.log("start");\nwait(100, "done").then((v) => console.log(v));\nconsole.log("end");\n',
           explanation: "The synchronous lines run first and the timer result arrives later. Output: start, end, done.",
+        }, {
+          table: {
+            caption: "What happens while a request is waiting?",
+            headers: ["Stage","What the program can do"],
+            rows: [
+              ["Start","Ask a server for a list of courses."],
+              ["Await","If the result is pending, pause this operation. Other ready work can run."],
+              ["Resume","Once the request succeeds, use the returned course list. Handle an error if it fails."],
+            ],
+          },
+          note: {"kind":"note","text":"It is pending, then either fulfilled with a value or rejected with an error. .then handles success, .catch handles failure and Promise.all waits for several promises together."},
         }),
-        sec("async and await", [
-          "An async function always returns a promise, and inside it await pauses until a promise settles, so asynchronous code reads like normal top-to-bottom code. Use try and catch around await to handle rejections.",
-        ], {
+        sec("async and await", ["An async function always returns a promise, and inside it await pauses until a promise settles, so asynchronous code reads like normal top-to-bottom code."], {
           title: "async/await",
           code: 'const wait = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));\nasync function main() {\n  try {\n    const a = await wait(50, "profile");\n    const [b, c] = await Promise.all([wait(50, "jobs"), wait(30, "alerts")]);\n    console.log(a, b, c);\n    await Promise.reject(new Error("server down"));\n  } catch (e) {\n    console.log("failed:", e.message);\n  }\n}\nmain();\n',
           explanation: "The first await finishes, then two requests run together, then the rejection is caught. Output: profile jobs alerts, then failed: server down.",
+        }, {
+          note: {"kind":"note","text":"Use try and catch around await to handle rejections."},
         }),
       ],
       takeaways: ["A promise is a value that arrives later.", "await pauses an async function, not the whole program.", "Promise.all runs independent work together."],
@@ -86,16 +115,22 @@ export const jsBrowser: TrackModule = {
     lesson("dom-js", "The DOM", 12, {
       summary: "The browser turns an HTML page into a tree of objects called the DOM. JavaScript reads and changes that tree, and the page updates at once.",
       sections: [
-        sec("Selecting and changing", [
-          "document.querySelector finds the first element matching a CSS selector and querySelectorAll finds all of them. Then change its textContent, its classList or its style. Prefer textContent over innerHTML for text, because innerHTML with user input can allow script injection.",
-        ], {
+        sec("Selecting and changing", ["document.querySelector finds the first element matching a CSS selector and querySelectorAll finds all of them."], {
           title: "Change a heading",
           code: `<h1 id="title">Loading…</h1>\n<ul id="list"></ul>\n<script>\n  document.querySelector("#title").textContent = "Open roles";\n  const list = document.querySelector("#list");\n  for (const role of ["Frontend", "Backend", "Data"]) {\n    const li = document.createElement("li");\n    li.textContent = role;\n    list.append(li);\n  }\n</script>`,
           explanation: "The heading text is replaced and three list items are created and added to the page.",
+        }, {
+          bullets: [
+            "Then change its textContent, its classList or its style.",
+            "Prefer textContent over innerHTML for text, because innerHTML with user input can allow script injection.",
+          ],
         }),
-        sec("Classes and styles", [
-          "element.classList.add, remove and toggle change CSS classes, which is better than setting styles one by one because the look stays in your stylesheet. Read form values with input.value. Wrap page-changing code in a function so you can run it again after the data changes, and keep the data separate from the DOM so the page is easy to redraw.",
-        ]),
+        sec("Classes and styles", ["element.classList.add, remove and toggle change CSS classes, which is better than setting styles one by one because the look stays in your stylesheet."], undefined, {
+          bullets: [
+            "Read form values with input.value.",
+            "Wrap page-changing code in a function so you can run it again after the data changes, and keep the data separate from the DOM so the page is easy to redraw.",
+          ],
+        }),
       ],
       takeaways: ["querySelector finds elements with CSS selectors.", "textContent changes text safely.", "createElement and append build new elements."],
       mistakes: ["Running the script before the element exists in the page.", "Using innerHTML with text typed by a user.", "Forgetting that querySelector returns null when nothing matches."],
@@ -108,16 +143,22 @@ export const jsBrowser: TrackModule = {
     lesson("events-js", "Events", 12, {
       summary: "Events are things that happen on a page: a click, a key press, a form submit. You attach a function that runs when the event occurs.",
       sections: [
-        sec("Listening for events", [
-          "element.addEventListener(\"click\", handler) runs the handler each time that element is clicked. The handler receives an event object. For a form, listen for submit and call event.preventDefault() so the browser does not reload the page.",
-        ], {
+        sec("Listening for events", ["element.addEventListener(\"click\", handler) runs the handler each time that element is clicked."], {
           title: "A counter button and a form",
           code: `<button id="b">Clicked 0 times</button>\n<form id="f"><input id="n" placeholder="Your name"> <button>Greet</button></form>\n<p id="out"></p>\n<script>\n  let count = 0;\n  const b = document.querySelector("#b");\n  b.addEventListener("click", () => { count++; b.textContent = "Clicked " + count + " times"; });\n  document.querySelector("#f").addEventListener("submit", (e) => {\n    e.preventDefault();\n    document.querySelector("#out").textContent = "Hello, " + document.querySelector("#n").value + "!";\n  });\n</script>`,
           explanation: "The first button counts clicks. Submitting the form shows a greeting without reloading, because preventDefault stops the default action.",
+        }, {
+          bullets: [
+            "The handler receives an event object.",
+            "For a form, listen for submit and call event.preventDefault() so the browser does not reload the page.",
+          ],
         }),
-        sec("Event delegation", [
-          "Instead of adding a listener to every item in a list, add one to the parent and look at event.target to see which child was clicked. It works for items added later and uses less memory. Other common events are input (each keystroke), change, keydown, mouseover and DOMContentLoaded, which fires when the page has been read.",
-        ]),
+        sec("Event delegation", ["Instead of adding a listener to every item in a list, add one to the parent and look at event.target to see which child was clicked."], undefined, {
+          bullets: [
+            "It works for items added later and uses less memory.",
+            "Other common events are input (each keystroke), change, keydown, mouseover and DOMContentLoaded, which fires when the page has been read.",
+          ],
+        }),
       ],
       takeaways: ["addEventListener attaches a handler to an event.", "The handler gets an event object.", "preventDefault stops the browser's default action."],
       mistakes: ["Calling the function instead of passing it: addEventListener(\"click\", f()).", "Forgetting preventDefault on a form and losing the page state.", "Adding the same listener again and again in a loop."],
@@ -130,19 +171,25 @@ export const jsBrowser: TrackModule = {
     lesson("storage-fetch", "Storage and talking to servers", 14, {
       summary: "Pages can remember small things in the browser and fetch data from servers. This is how a job board loads listings and a to-do app keeps your tasks.",
       sections: [
-        sec("localStorage", [
-          "localStorage keeps text under a key, even after the page is closed. It stores only strings, so use JSON.stringify and JSON.parse for objects. It is not private or safe for secrets: any script on the page can read it, and it can be empty or blocked, so always have a fallback.",
-        ], {
+        sec("localStorage", ["localStorage keeps text under a key, even after the page is closed."], {
           title: "Remember a task list",
           code: `<ul id="l"></ul><button id="a">Add task</button>\n<script>\n  let tasks = [];\n  try { tasks = JSON.parse(localStorage.getItem("tasks") || "[]"); } catch (e) { tasks = []; }\n  const draw = () => { document.querySelector("#l").innerHTML = ""; tasks.forEach((t) => { const li = document.createElement("li"); li.textContent = t; document.querySelector("#l").append(li); }); };\n  document.querySelector("#a").addEventListener("click", () => {\n    tasks.push("Task " + (tasks.length + 1));\n    try { localStorage.setItem("tasks", JSON.stringify(tasks)); } catch (e) {}\n    draw();\n  });\n  draw();\n</script>`,
           explanation: "Each click adds a task and saves the list. The reads and writes are wrapped in try because storage can be blocked.",
+        }, {
+          bullets: [
+            "It stores only strings, so use JSON.stringify and JSON.parse for objects.",
+            "It is not private or safe for secrets: any script on the page can read it, and it can be empty or blocked, so always have a fallback.",
+          ],
         }),
-        sec("fetch", [
-          "fetch(url) returns a promise for a response. Check response.ok, because a 404 or 500 does not reject by itself, then call response.json() for the data. Put the call in an async function with try and catch to handle network failures.",
-        ], {
+        sec("fetch", ["fetch(url) returns a promise for a response."], {
           title: "A fetch helper",
           code: `<p id="s">Not loaded</p>\n<script>\n  async function load(url) {\n    try {\n      const res = await fetch(url);\n      if (!res.ok) throw new Error("HTTP " + res.status);\n      return await res.json();\n    } catch (e) {\n      return { error: e.message };\n    }\n  }\n  load("/does-not-exist.json").then((r) => { document.querySelector("#s").textContent = r.error ? "Failed: " + r.error : "Loaded"; });\n</script>`,
           explanation: "A missing file does not throw by itself; the ok check turns it into an error that the catch turns into a message.",
+        }, {
+          bullets: [
+            "Check response.ok, because a 404 or 500 does not reject by itself, then call response.json() for the data.",
+            "Put the call in an async function with try and catch to handle network failures.",
+          ],
         }),
       ],
       takeaways: ["localStorage keeps strings between visits.", "Check response.ok after fetch.", "Wrap storage and network calls in try and catch."],

@@ -9,9 +9,36 @@ export const iteratorsGenerators: TrackModule = {
     lesson("iterables", "Iterables and for...of", 12, {
       summary: "for...of walks over the values of any iterable. An iterable is an object with a Symbol.iterator method. Spread, destructuring and entries() all use this same idea.",
       sections: [
-        sec("for...of and for...in are different", ["for...of gives you the values of an iterable. An iterable is something you can loop over, like an array or a string. Strings give one character at a time.", "for...in gives you keys, not values. Keys are always strings, even for arrays. It also visits inherited enumerable properties, which can surprise you. Use for...in for plain objects, and for...of for arrays."], { title: "Values versus keys", code: "const colors = [\"red\", \"green\", \"blue\"];\n\nfor (const c of colors) {\n  console.log(\"of:\", c);\n}\n\nfor (const i in colors) {\n  console.log(\"in:\", i, typeof i);\n}\n\nfor (const ch of \"Hi\") {\n  console.log(\"char:\", ch);\n}\n", explanation: "for...of prints each colour. for...in prints the index positions, and typeof shows they are strings. The string \"Hi\" is also iterable. Output: of: red / of: green / of: blue / in: 0 string / in: 1 string / in: 2 string / char: H / char: i" }),
-        sec("What makes something iterable", ["An object is iterable if it has a method named Symbol.iterator. Symbol.iterator is a special built-in key. That method must return an iterator.", "An iterator is an object with a next() method. Each call to next() returns an object with value and done. When done is true, the loop stops. A plain object has no such method, so for...of throws a TypeError."], { title: "Make your own iterable", code: "const countdown = {\n  from: 3,\n  [Symbol.iterator]() {\n    let n = this.from;\n    return {\n      next() {\n        if (n > 0) {\n          return { value: n--, done: false };\n        }\n        return { value: undefined, done: true };\n      }\n    };\n  }\n};\n\nfor (const x of countdown) console.log(x);\n\ntry {\n  for (const x of { a: 1 }) console.log(x);\n} catch (e) {\n  console.log(e.constructor.name);\n}\n", explanation: "The loop calls next() again and again until done is true. The plain object { a: 1 } has no Symbol.iterator, so JavaScript throws a TypeError. Output: 3 / 2 / 1 / TypeError" }),
-        sec("Spread, destructuring and entries()", ["Spread (...) and array destructuring both use the iterator. Destructuring means pulling values into variables, like const [a, b] = list. So they work on any iterable, not only arrays.", "The entries() method on an array returns an iterator of [index, value] pairs. It is not an array. Use destructuring in the loop to get both parts. This is cleaner than a counter variable."], { title: "One idea, many uses", code: "const letters = {\n  [Symbol.iterator]() {\n    return [\"x\", \"y\", \"z\"][Symbol.iterator]();\n  }\n};\n\nconst [first, second] = letters;\nconsole.log(first, second);\nconsole.log([...letters]);\nconsole.log(Math.max(...[4, 9, 2]));\n\nfor (const [i, v] of [\"a\", \"b\", \"c\"].entries()) {\n  console.log(i, v);\n}\n", explanation: "The letters object is not an array, yet destructuring and spread both work on it. They call its Symbol.iterator method. entries() gives index and value together. Output: x y / [ 'x', 'y', 'z' ] / 9 / 0 a / 1 b / 2 c" }),
+        sec("for...of and for...in are different", ["for...of gives you the values of an iterable."], { title: "Values versus keys", code: "const colors = [\"red\", \"green\", \"blue\"];\n\nfor (const c of colors) {\n  console.log(\"of:\", c);\n}\n\nfor (const i in colors) {\n  console.log(\"in:\", i, typeof i);\n}\n\nfor (const ch of \"Hi\") {\n  console.log(\"char:\", ch);\n}\n", explanation: "for...of prints each colour. for...in prints the index positions, and typeof shows they are strings. The string \"Hi\" is also iterable. Output: of: red / of: green / of: blue / in: 0 string / in: 1 string / in: 2 string / char: H / char: i" }, {
+          bullets: [
+            "An iterable is something you can loop over, like an array or a string.",
+            "Strings give one character at a time.",
+            "for...in gives you keys, not values.",
+            "Keys are always strings, even for arrays.",
+            "It also visits inherited enumerable properties, which can surprise you.",
+            "Use for...in for plain objects, and for...of for arrays.",
+          ],
+        }),
+        sec("What makes something iterable", ["An object is iterable if it has a method named Symbol.iterator."], { title: "Make your own iterable", code: "const countdown = {\n  from: 3,\n  [Symbol.iterator]() {\n    let n = this.from;\n    return {\n      next() {\n        if (n > 0) {\n          return { value: n--, done: false };\n        }\n        return { value: undefined, done: true };\n      }\n    };\n  }\n};\n\nfor (const x of countdown) console.log(x);\n\ntry {\n  for (const x of { a: 1 }) console.log(x);\n} catch (e) {\n  console.log(e.constructor.name);\n}\n", explanation: "The loop calls next() again and again until done is true. The plain object { a: 1 } has no Symbol.iterator, so JavaScript throws a TypeError. Output: 3 / 2 / 1 / TypeError" }, {
+          bullets: [
+            "Symbol.iterator is a special built-in key.",
+            "That method must return an iterator.",
+            "An iterator is an object with a next() method.",
+            "Each call to next() returns an object with value and done.",
+            "When done is true, the loop stops.",
+            "A plain object has no such method, so for...of throws a TypeError.",
+          ],
+        }),
+        sec("Spread, destructuring and entries()", ["Spread (...) and array destructuring both use the iterator."], { title: "One idea, many uses", code: "const letters = {\n  [Symbol.iterator]() {\n    return [\"x\", \"y\", \"z\"][Symbol.iterator]();\n  }\n};\n\nconst [first, second] = letters;\nconsole.log(first, second);\nconsole.log([...letters]);\nconsole.log(Math.max(...[4, 9, 2]));\n\nfor (const [i, v] of [\"a\", \"b\", \"c\"].entries()) {\n  console.log(i, v);\n}\n", explanation: "The letters object is not an array, yet destructuring and spread both work on it. They call its Symbol.iterator method. entries() gives index and value together. Output: x y / [ 'x', 'y', 'z' ] / 9 / 0 a / 1 b / 2 c" }, {
+          bullets: [
+            "Destructuring means pulling values into variables, like const [a, b] = list.",
+            "So they work on any iterable, not only arrays.",
+            "The entries() method on an array returns an iterator of [index, value] pairs.",
+            "It is not an array.",
+            "Use destructuring in the loop to get both parts.",
+            "This is cleaner than a counter variable.",
+          ],
+        }),
       ],
       takeaways: ["for...of gives values from an iterable. for...in gives string keys.", "An iterable has a Symbol.iterator method that returns an object with next().", "Spread, destructuring and array entries() all work through the iterator."],
       mistakes: ["Using for...in on an array and expecting values. You get index strings, so i + 1 joins text instead of adding.", "Using for...of on a plain object. It has no Symbol.iterator, so JavaScript throws a TypeError.", "Thinking entries() returns an array. It returns an iterator, so you loop over it or spread it."],
@@ -25,9 +52,47 @@ export const iteratorsGenerators: TrackModule = {
     lesson("generators", "Generator functions", 14, {
       summary: "A generator function can pause and resume. It gives values one at a time, only when asked. This lets you build infinite sequences safely and send values back in.",
       sections: [
-        sec("function*, yield, next() and done", ["A generator function is written with function*. When you call it, the body does not run. You get a generator object. Think of it as a remote control for the function.", "Call next() on that object. The body runs until it meets yield, then pauses. next() returns an object with value and done. When the function ends, done becomes true. A return value shows up once, then value is undefined."], { title: "Calling next() again and again", code: "function* three() {\n  yield 1;\n  yield 2;\n  return 99;\n}\n\nconst g = three();\nconsole.log(g.next());\nconsole.log(g.next());\nconsole.log(g.next());\nconsole.log(g.next());\n", explanation: "The first two calls pause at yield, so done is false. The third call reaches return, so done is true. The fourth call has nothing left to give. Output: { value: 1, done: false } / { value: 2, done: false } / { value: 99, done: true } / { value: undefined, done: true }" }),
-        sec("Lazy infinite sequences with take", ["Generators are lazy. They make a value only when someone asks for it. So a generator can have while (true) and never run out. This is safe if you never ask for all the values.", "A helper called take stops after a fixed count. Here take is itself a generator. When for...of stops early, it closes the source generator. A trap: spreading an infinite generator with [...] never ends."], { title: "Take three from an endless counter", code: "function* naturals() {\n  let n = 1;\n  while (true) {\n    console.log(\"making\", n);\n    yield n;\n    n++;\n  }\n}\n\nfunction* take(count, source) {\n  if (count <= 0) return;\n  for (const x of source) {\n    yield x;\n    if (--count === 0) return;\n  }\n}\n\nfor (const v of take(3, naturals())) {\n  console.log(\"got\", v);\n}\n", explanation: "The lines \"making\" and \"got\" alternate. This shows each number is made only when the loop asks for it. After three values, take returns and the counter stops. Output: making 1 / got 1 / making 2 / got 2 / making 3 / got 3" }),
-        sec("yield* and passing a value into next", ["yield* hands control to another iterable, such as another generator. Every value from it is passed out as if you had yielded it yourself. When it finishes, your generator continues on the next line.", "next(value) sends a value back in. That value becomes the result of the paused yield expression. The value in the very first next() call is ignored. No yield is waiting for it yet."], { title: "Delegating and receiving a name", code: "function* inner() {\n  yield \"a\";\n  yield \"b\";\n}\n\nfunction* outer() {\n  yield \"start\";\n  yield* inner();\n  const name = yield \"name?\";\n  console.log(\"hello\", name);\n}\n\nconst g = outer();\nconsole.log(g.next().value);\nconsole.log(g.next().value);\nconsole.log(g.next().value);\nconsole.log(g.next().value);\nconsole.log(g.next(\"Asha\").done);\n", explanation: "The values a and b come from inner through yield*. The call next(\"Asha\") resumes the paused yield \"name?\", so name becomes Asha. Then the function ends and done is true. Output: start / a / b / name? / hello Asha / true" }),
+        sec("function*, yield, next() and done", ["A generator function is written with function*."], { title: "Calling next() again and again", code: "function* three() {\n  yield 1;\n  yield 2;\n  return 99;\n}\n\nconst g = three();\nconsole.log(g.next());\nconsole.log(g.next());\nconsole.log(g.next());\nconsole.log(g.next());\n", explanation: "The first two calls pause at yield, so done is false. The third call reaches return, so done is true. The fourth call has nothing left to give. Output: { value: 1, done: false } / { value: 2, done: false } / { value: 99, done: true } / { value: undefined, done: true }" }, {
+          table: {
+            caption: "A generator that yields 2 and then 4",
+            headers: ["Request","What happens"],
+            rows: [
+              ["First value","Run up to the first yield and pause at 2."],
+              ["Next value","Resume where the generator paused and yield 4."],
+              ["Next value","Reach the end. There are no more values to produce."],
+            ],
+          },
+          bullets: [
+            "When you call it, the body does not run.",
+            "You get a generator object.",
+            "Think of it as a remote control for the function.",
+            "Call next() on that object.",
+            "The body runs until it meets yield, then pauses. next() returns an object with value and done.",
+            "When the function ends, done becomes true.",
+            "A return value shows up once, then value is undefined.",
+          ],
+        }),
+        sec("Lazy infinite sequences with take", ["Generators are lazy."], { title: "Take three from an endless counter", code: "function* naturals() {\n  let n = 1;\n  while (true) {\n    console.log(\"making\", n);\n    yield n;\n    n++;\n  }\n}\n\nfunction* take(count, source) {\n  if (count <= 0) return;\n  for (const x of source) {\n    yield x;\n    if (--count === 0) return;\n  }\n}\n\nfor (const v of take(3, naturals())) {\n  console.log(\"got\", v);\n}\n", explanation: "The lines \"making\" and \"got\" alternate. This shows each number is made only when the loop asks for it. After three values, take returns and the counter stops. Output: making 1 / got 1 / making 2 / got 2 / making 3 / got 3" }, {
+          bullets: [
+            "They make a value only when someone asks for it.",
+            "So a generator can have while (true) and never run out.",
+            "This is safe if you never ask for all the values.",
+            "A helper called take stops after a fixed count.",
+            "Here take is itself a generator.",
+            "When for...of stops early, it closes the source generator.",
+            "A trap: spreading an infinite generator with [...] never ends.",
+          ],
+        }),
+        sec("yield* and passing a value into next", ["yield* hands control to another iterable, such as another generator."], { title: "Delegating and receiving a name", code: "function* inner() {\n  yield \"a\";\n  yield \"b\";\n}\n\nfunction* outer() {\n  yield \"start\";\n  yield* inner();\n  const name = yield \"name?\";\n  console.log(\"hello\", name);\n}\n\nconst g = outer();\nconsole.log(g.next().value);\nconsole.log(g.next().value);\nconsole.log(g.next().value);\nconsole.log(g.next().value);\nconsole.log(g.next(\"Asha\").done);\n", explanation: "The values a and b come from inner through yield*. The call next(\"Asha\") resumes the paused yield \"name?\", so name becomes Asha. Then the function ends and done is true. Output: start / a / b / name? / hello Asha / true" }, {
+          bullets: [
+            "Every value from it is passed out as if you had yielded it yourself.",
+            "When it finishes, your generator continues on the next line.",
+            "next(value) sends a value back in.",
+            "That value becomes the result of the paused yield expression.",
+            "The value in the very first next() call is ignored.",
+            "No yield is waiting for it yet.",
+          ],
+        }),
       ],
       takeaways: ["function* returns a generator object; the body runs only when you call next().", "Generators are lazy, so infinite sequences are safe if you take only a few values.", "yield* passes values from another iterable. next(value) sends a value into a paused yield."],
       mistakes: ["Thinking that calling a generator function runs its body. It only creates the generator object.", "Spreading or looping over an infinite generator with no stop condition. The program never ends.", "Passing a value to the first next() and expecting the generator to receive it. That first value is ignored."],
@@ -41,9 +106,36 @@ export const iteratorsGenerators: TrackModule = {
     lesson("closures-patterns", "Closures in real code", 12, {
       summary: "A closure is a function that remembers variables from where it was made. Use it for counters, private data, memoize, once, and the last-call-wins idea. In loops, let gives each turn its own variable. var does not.",
       sections: [
-        sec("Counter factory and private state", ["A closure is a function that remembers the variables around it. It keeps them even after the outer function has finished running.", "A factory is a function that makes other functions. Each call creates a fresh variable. So two counters never mix their numbers. This also gives private state: data that outside code cannot touch."], { title: "Two counters and a private balance", code: "function makeCounter() {\n  let count = 0;\n  return function () {\n    count += 1;\n    return count;\n  };\n}\nconst a = makeCounter();\nconst b = makeCounter();\na();\na();\nconsole.log(a(), b());\n\nfunction makeAccount(start) {\n  let balance = start;\n  return {\n    deposit(n) { balance += n; return balance; },\n    show() { return balance; }\n  };\n}\nconst acc = makeAccount(100);\nacc.deposit(50);\nconsole.log(acc.show(), acc.balance);\n", explanation: "Each counter has its own count. The balance is not a property of acc, so acc.balance is undefined. Only deposit and show can reach it. Output: 3 1 / 150 undefined" }),
-        sec("Memoize and once", ["Memoize means: remember the answer for each input. The cache (a store of saved answers) lives in the closure. If the same input comes again, we skip the work.", "Once means: run a function only the first time. Later calls return the saved value. Real limit: this memoize handles one simple argument. Its cache never shrinks, so memory can keep growing."], { title: "Saving answers and running once", code: "function memoize(fn) {\n  const cache = new Map();\n  return function (n) {\n    if (cache.has(n)) return cache.get(n);\n    const result = fn(n);\n    cache.set(n, result);\n    return result;\n  };\n}\nlet calls = 0;\nconst square = memoize(function (n) {\n  calls++;\n  return n * n;\n});\nsquare(4); square(4); square(5);\nconsole.log('calls:', calls);\n\nfunction once(fn) {\n  let done = false, value;\n  return function () {\n    if (!done) { done = true; value = fn(); }\n    return value;\n  };\n}\nconst init = once(() => { console.log('setup'); return 42; });\nconsole.log(init(), init());\n", explanation: "The real work runs only for new inputs, so calls counts them. The setup message appears one time, even though init is called twice. Output: calls: 2 / setup / 42 42" }),
-        sec("Last call wins, and the loop trap", ["Debounce means: when calls come fast, only the last one counts. Real debounce uses setTimeout to wait. Here we skip the timer and use a manual flush. The closure still keeps the latest value.", "Now the trap. A var variable belongs to the whole function, so every loop turn shares one i. A let variable is new on each turn. Closures made inside the loop then see different values."], { title: "var against let, and a latest-only wrapper", code: "const fnsVar = [];\nconst fnsLet = [];\nfor (var i = 0; i < 3; i++) fnsVar.push(() => i);\nfor (let j = 0; j < 3; j++) fnsLet.push(() => j);\nconsole.log(fnsVar.map(f => f()), fnsLet.map(f => f()));\n\nfunction lastOnly(fn) {\n  let latest;\n  return {\n    call(x) { latest = x; },\n    flush() { fn(latest); }\n  };\n}\nconst search = lastOnly(t => console.log('search:', t));\nsearch.call('j');\nsearch.call('ja');\nsearch.call('jav');\nsearch.flush();\n", explanation: "The var functions all read the same i, after the loop ended. Each let function keeps its own j. The search function runs once, with only the last text. Output: [ 3, 3, 3 ] [ 0, 1, 2 ] / search: jav" }),
+        sec("Counter factory and private state", ["A closure is a function that remembers the variables around it."], { title: "Two counters and a private balance", code: "function makeCounter() {\n  let count = 0;\n  return function () {\n    count += 1;\n    return count;\n  };\n}\nconst a = makeCounter();\nconst b = makeCounter();\na();\na();\nconsole.log(a(), b());\n\nfunction makeAccount(start) {\n  let balance = start;\n  return {\n    deposit(n) { balance += n; return balance; },\n    show() { return balance; }\n  };\n}\nconst acc = makeAccount(100);\nacc.deposit(50);\nconsole.log(acc.show(), acc.balance);\n", explanation: "Each counter has its own count. The balance is not a property of acc, so acc.balance is undefined. Only deposit and show can reach it. Output: 3 1 / 150 undefined" }, {
+          bullets: [
+            "It keeps them even after the outer function has finished running.",
+            "A factory is a function that makes other functions.",
+            "Each call creates a fresh variable.",
+            "So two counters never mix their numbers.",
+            "This also gives private state: data that outside code cannot touch.",
+          ],
+        }),
+        sec("Memoize and once", ["Memoize means: remember the answer for each input."], { title: "Saving answers and running once", code: "function memoize(fn) {\n  const cache = new Map();\n  return function (n) {\n    if (cache.has(n)) return cache.get(n);\n    const result = fn(n);\n    cache.set(n, result);\n    return result;\n  };\n}\nlet calls = 0;\nconst square = memoize(function (n) {\n  calls++;\n  return n * n;\n});\nsquare(4); square(4); square(5);\nconsole.log('calls:', calls);\n\nfunction once(fn) {\n  let done = false, value;\n  return function () {\n    if (!done) { done = true; value = fn(); }\n    return value;\n  };\n}\nconst init = once(() => { console.log('setup'); return 42; });\nconsole.log(init(), init());\n", explanation: "The real work runs only for new inputs, so calls counts them. The setup message appears one time, even though init is called twice. Output: calls: 2 / setup / 42 42" }, {
+          bullets: [
+            "The cache (a store of saved answers) lives in the closure.",
+            "If the same input comes again, we skip the work.",
+            "Once means: run a function only the first time.",
+            "Later calls return the saved value.",
+            "Real limit: this memoize handles one simple argument.",
+            "Its cache never shrinks, so memory can keep growing.",
+          ],
+        }),
+        sec("Last call wins, and the loop trap", ["Debounce means: when calls come fast, only the last one counts."], { title: "var against let, and a latest-only wrapper", code: "const fnsVar = [];\nconst fnsLet = [];\nfor (var i = 0; i < 3; i++) fnsVar.push(() => i);\nfor (let j = 0; j < 3; j++) fnsLet.push(() => j);\nconsole.log(fnsVar.map(f => f()), fnsLet.map(f => f()));\n\nfunction lastOnly(fn) {\n  let latest;\n  return {\n    call(x) { latest = x; },\n    flush() { fn(latest); }\n  };\n}\nconst search = lastOnly(t => console.log('search:', t));\nsearch.call('j');\nsearch.call('ja');\nsearch.call('jav');\nsearch.flush();\n", explanation: "The var functions all read the same i, after the loop ended. Each let function keeps its own j. The search function runs once, with only the last text. Output: [ 3, 3, 3 ] [ 0, 1, 2 ] / search: jav" }, {
+          bullets: [
+            "Real debounce uses setTimeout to wait.",
+            "Here we skip the timer and use a manual flush.",
+            "The closure still keeps the latest value.",
+            "Now the trap.",
+            "A var variable belongs to the whole function, so every loop turn shares one i.",
+            "A let variable is new on each turn.",
+            "Closures made inside the loop then see different values.",
+          ],
+        }),
       ],
       takeaways: ["A closure keeps the variables of the place where the function was made.", "Every call to a factory makes new private variables, so results never mix.", "Use let in loops when functions must remember each turn's value."],
       mistakes: ["Putting the cache or counter variable inside the returned function. It then resets on every call and remembers nothing.", "Thinking a closure copies the value. It keeps the variable itself, so later changes are visible.", "Using var in a loop and expecting each callback to keep its own number. They all share one variable."],
@@ -57,9 +149,41 @@ export const iteratorsGenerators: TrackModule = {
     lesson("modules-js", "Modules: import and export", 12, {
       summary: "A module is one file with its own private scope. It shares only what it exports. Other files get it with require. Learn named and default style, the exports trap, and circular imports.",
       sections: [
-        sec("Why modules exist and module scope", ["A big program in one file is hard to read. Modules fix this. A module is one file that does one job. Other files can reuse it.", "Each module has its own private scope. A variable you declare in a file stays in that file. It does not leak to other files. Node wraps every CommonJS file in a function to do this."], { title: "Variables stay private", code: "var secret = 42;\n\nconsole.log(typeof globalThis.secret);\nconsole.log(typeof module);\nconsole.log(typeof exports);\nconsole.log(typeof require);\nconsole.log(this === module.exports);\n", explanation: "The var is not global, because the file is wrapped in a function. That function gives each file module, exports and require. At the top of a file, this is module.exports. Output: undefined / object / object / function / true" }),
-        sec("export, require and default vs named", ["In CommonJS, you share things by adding them to module.exports. Another file calls require to get that object. The short name exports points to the same object at the start.", "A named export adds a property: exports.add = .... The other file picks it by name. A default export is one main value. In CommonJS you write module.exports = value. Modern ES modules use export and import with default and named forms. They need a .mjs file or type module in package.json."], { title: "exports is only a shortcut", code: "const { basename } = require('path');\nconsole.log(basename('/docs/notes.txt'));\n\nexports.add = (a, b) => a + b;\nconsole.log(exports === module.exports);\n\nexports = { lost: true };\nconsole.log(exports === module.exports);\nconsole.log(Object.keys(module.exports));\n", explanation: "The first lines pick one named item from the core module path. Then exports is set to a new object. It no longer points to module.exports. Other files only receive module.exports, so lost is never shared. Output: notes.txt / true / false / [ 'add' ]" }),
-        sec("Circular imports", ["A circular import happens when file A requires file B, and B requires A. Node cannot finish both first. B gets A's exports as they are so far. That object may be half empty.", "A second trap: if A later writes module.exports = something new, B still holds the old object. Avoid cycles. Move shared code into a third file. Or call require inside a function, when it is needed. This program requires its own file to show the idea."], { title: "A half-filled exports object", code: "exports.early = 'ready';\nconst partial = require(__filename);\nconsole.log(Object.keys(partial));\n\nmodule.exports = { final: true };\nconsole.log(partial === module.exports);\nconsole.log(Object.keys(partial));\nconsole.log(Object.keys(require(__filename)));\n", explanation: "Requiring the file while it is still loading returns the exports so far. This is what a cycle gives. After module.exports is replaced, the old object is stale. A new require gets the new object. Output: [ 'early' ] / false / [ 'early' ] / [ 'final' ]" }),
+        sec("Why modules exist and module scope", ["A big program in one file is hard to read."], { title: "Variables stay private", code: "var secret = 42;\n\nconsole.log(typeof globalThis.secret);\nconsole.log(typeof module);\nconsole.log(typeof exports);\nconsole.log(typeof require);\nconsole.log(this === module.exports);\n", explanation: "The var is not global, because the file is wrapped in a function. That function gives each file module, exports and require. At the top of a file, this is module.exports. Output: undefined / object / object / function / true" }, {
+          bullets: [
+            "Modules fix this.",
+            "A module is one file that does one job.",
+            "Other files can reuse it.",
+            "Each module has its own private scope.",
+            "A variable you declare in a file stays in that file.",
+            "It does not leak to other files.",
+            "Node wraps every CommonJS file in a function to do this.",
+          ],
+        }),
+        sec("export, require and default vs named", ["In CommonJS, you share things by adding them to module.exports."], { title: "exports is only a shortcut", code: "const { basename } = require('path');\nconsole.log(basename('/docs/notes.txt'));\n\nexports.add = (a, b) => a + b;\nconsole.log(exports === module.exports);\n\nexports = { lost: true };\nconsole.log(exports === module.exports);\nconsole.log(Object.keys(module.exports));\n", explanation: "The first lines pick one named item from the core module path. Then exports is set to a new object. It no longer points to module.exports. Other files only receive module.exports, so lost is never shared. Output: notes.txt / true / false / [ 'add' ]" }, {
+          bullets: [
+            "Another file calls require to get that object.",
+            "The short name exports points to the same object at the start.",
+            "For example, exports.add = (a, b) => a + b; makes an add function available by name.",
+            "The other file picks it by name.",
+            "A default export is one main value.",
+            "In CommonJS you write module.exports = value.",
+            "Modern ES modules use export and import with default and named forms.",
+            "They need a .mjs file or type module in package.json.",
+          ],
+        }),
+        sec("Circular imports", ["A circular import happens when file A requires file B, and B requires A."], { title: "A half-filled exports object", code: "exports.early = 'ready';\nconst partial = require(__filename);\nconsole.log(Object.keys(partial));\n\nmodule.exports = { final: true };\nconsole.log(partial === module.exports);\nconsole.log(Object.keys(partial));\nconsole.log(Object.keys(require(__filename)));\n", explanation: "Requiring the file while it is still loading returns the exports so far. This is what a cycle gives. After module.exports is replaced, the old object is stale. A new require gets the new object. Output: [ 'early' ] / false / [ 'early' ] / [ 'final' ]" }, {
+          bullets: [
+            "Node cannot finish both first.",
+            "B gets A's exports as they are so far.",
+            "That object may be half empty.",
+            "A second trap: if A later writes module.exports = something new, B still holds the old object.",
+            "Avoid cycles.",
+            "Move shared code into a third file.",
+            "Or call require inside a function, when it is needed.",
+            "This program requires its own file to show the idea.",
+          ],
+        }),
       ],
       takeaways: ["Each file is a module with private variables. Only exports are shared.", "require returns module.exports. Never assign to exports alone to replace it.", "Circular imports give half-filled objects. Avoid them by using a third file."],
       mistakes: ["Writing exports = { ... } and wondering why other files get an empty object. Use module.exports = { ... } instead.", "Using require with a default-style export as if it were named, such as const { hello } = require('./a') when a exports one function.", "Thinking a var in one file is visible in another file without exporting it. It is not."],

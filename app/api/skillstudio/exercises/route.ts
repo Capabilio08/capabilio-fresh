@@ -5,12 +5,12 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { requireUser } from "@/lib/api/require-user";
 import { failureResponse, overLimit } from "@/lib/assess/http";
 import { publicExercise, type TopicSource } from "@/lib/practice/practice";
-import { exercisesFor, loadExercises, loadProgress, recentlyFailed, resolveTopic } from "@/lib/practice/server";
+import { exercisesFor, loadOrSeedExercises, loadProgress, recentlyFailed, resolveTopic } from "@/lib/practice/server";
 
 // Writing and verifying a lesson's exercises runs after the response, and a slow shared runner can take minutes.
 export const maxDuration = 300;
 
-const key = z.string().regex(/^[a-z0-9][a-z0-9-]{1,80}$/);
+const key = z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/); // a track key can be a single letter: "c"
 const Query = z.union([
   z.object({ nodeKey: key }).strict().transform((q): TopicSource => ({ kind: "topic", nodeKey: q.nodeKey })),
   z.object({ track: key, lessonKey: key }).strict().transform((q): TopicSource => ({ kind: "track", track: q.track, lessonKey: q.lessonKey })),
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
     const topic = await resolveTopic(service, auth.userId, source.data);
     if (!topic) return NextResponse.json({ status: "none" });
 
-    const stored = await loadExercises(service, topic.key);
+    const stored = await loadOrSeedExercises(service, topic);
     if (stored.length > 0) {
       const progress = await loadProgress(service, auth.userId, stored.map((e) => e.id));
       return NextResponse.json({ status: "ready", language: topic.language, exercises: stored.map(publicExercise), progress });

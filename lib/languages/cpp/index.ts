@@ -9,7 +9,8 @@ import { oopAdvanced } from "./m8-oop-advanced";
 import { templatesModule } from "./m9-templates";
 import { dataStructures } from "./m10-data-structures";
 import { interviewCpp } from "./m13-interview";
-import { basics, functions } from "./m1-basics-functions";
+import { basics } from "./m1-basics";
+import { functions } from "./m1-basics-functions";
 import { stl, memory } from "./m2-stl-memory";
 import { oop, practice } from "./m3-oop-practice";
 

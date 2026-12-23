@@ -23,6 +23,9 @@ export const RoleChangeBodySchema = z
     reason: z.enum(REASON_VALUES),
     details: z.string().trim().max(MAX_DETAILS).optional(),
     typed: z.string().max(160).optional(),
+    /** The student said they are sure about this role, not just exploring it. Only changes anything for a 1st/2nd year: it is what
+     * turns on an immediate assessment for them, the same one a 3rd year or later always gets. */
+    confident: z.boolean().optional(),
   })
   .strict()
   .refine((b) => b.reason !== "other" || (b.details?.length ?? 0) >= MIN_OTHER_DETAILS, { message: "Tell us in a sentence why you want to change.", path: ["details"] });

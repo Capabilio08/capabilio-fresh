@@ -9,9 +9,36 @@ export const typesDeep: TrackModule = {
     lesson("type-sizes", "Sizes and ranges of types", 12, {
       summary: "Each integer type has a size in bytes and a range of values it can hold. Use sizeof and limits.h to see them. Use stdint.h types like int32_t when you need an exact size.",
       sections: [
-        sec("sizeof: how many bytes a type uses", ["Memory is counted in bytes. The sizeof operator tells you how many bytes a type or a variable uses. It gives a value of type size_t, an unsigned type. Print it with %zu.", "C does not fix the size of most types. sizeof(char) is always 1. The others depend on the machine and compiler. For example, long is often 8 bytes on Linux but 4 bytes on 64-bit Windows. Never guess. Ask sizeof."], { title: "Print the sizes of the basic types", code: "#include <stdio.h>\n\nint main(void) {\n    int x = 5;\n\n    printf(\"char: %zu\\n\", sizeof(char));\n    printf(\"short: %zu\\n\", sizeof(short));\n    printf(\"int: %zu\\n\", sizeof(int));\n    printf(\"long: %zu\\n\", sizeof(long));\n    printf(\"long long: %zu\\n\", sizeof(long long));\n    printf(\"x: %zu\\n\", sizeof x);\n    return 0;\n}\n", explanation: "sizeof works on a type name, with brackets, or on a variable. The output may differ on another machine, especially for long. Output: char: 1 / short: 2 / int: 4 / long: 8 / long long: 8 / x: 4" }),
-        sec("Ranges and limits.h", ["The size decides the range, which is the smallest and largest value a type can hold. The header limits.h gives these as names: INT_MIN, INT_MAX, LONG_MAX, LLONG_MAX, and more. CHAR_BIT is the number of bits in one byte.", "C only promises minimums. short and int hold at least 16 bits. long holds at least 32 bits. long long holds at least 64 bits. Going past the range of a signed type is undefined behaviour: anything can happen. An unsigned type wraps around instead, and that is well defined."], { title: "Print ranges and see unsigned wrap-around", code: "#include <stdio.h>\n#include <limits.h>\n\nint main(void) {\n    printf(\"CHAR_BIT: %d\\n\", CHAR_BIT);\n    printf(\"short: %d to %d\\n\", SHRT_MIN, SHRT_MAX);\n    printf(\"int: %d to %d\\n\", INT_MIN, INT_MAX);\n    printf(\"long max: %ld\\n\", LONG_MAX);\n    printf(\"long long max: %lld\\n\", LLONG_MAX);\n    printf(\"unsigned int max: %u\\n\", UINT_MAX);\n\n    unsigned char c = UCHAR_MAX;\n    c++;\n    printf(\"c after c++: %d\\n\", c);\n    return 0;\n}\n", explanation: "Each format matches its type: %d for int, %ld for long, %lld for long long, %u for unsigned int. The unsigned char goes from its maximum back to a small value. Output: CHAR_BIT: 8 / short: -32768 to 32767 / int: -2147483648 to 2147483647 / long max: 9223372036854775807 / long long max: 9223372036854775807 / unsigned int max: 4294967295 / c after c++: 0" }),
-        sec("Fixed-width types in stdint.h", ["Because int and long change between machines, stdint.h gives types with exact sizes. int32_t is a signed 32-bit integer. int64_t is signed 64-bit. uint8_t is unsigned 8-bit. Their limits are INT32_MAX, INT64_MAX, UINT8_MAX, and so on.", "Range matters when numbers grow. A factorial grows very fast. A value that fits in int64_t may not fit in int32_t. Pick a type whose range holds your largest value. To print an int64_t, cast it to long long and use %lld."], { title: "Choose a type that is big enough", code: "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    int64_t f = 1;\n\n    for (int i = 1; i <= 15; i++) {\n        f *= i;\n    }\n    printf(\"15! = %lld\\n\", (long long)f);\n    printf(\"INT32_MAX = %d\\n\", INT32_MAX);\n    printf(\"Fits in int32_t? %s\\n\",\n           f <= INT32_MAX ? \"yes\" : \"no\");\n\n    uint8_t b = UINT8_MAX;\n    b = b + 1;\n    printf(\"b = %d\\n\", b);\n    return 0;\n}\n", explanation: "The int64_t holds 15! safely, but it is too big for int32_t. The uint8_t b wraps around because it is unsigned. Output: 15! = 1307674368000 / INT32_MAX = 2147483647 / Fits in int32_t? no / b = 0" }),
+        sec("sizeof: how many bytes a type uses", ["Memory is counted in bytes."], { title: "Print the sizes of the basic types", code: "#include <stdio.h>\n\nint main(void) {\n    int x = 5;\n\n    printf(\"char: %zu\\n\", sizeof(char));\n    printf(\"short: %zu\\n\", sizeof(short));\n    printf(\"int: %zu\\n\", sizeof(int));\n    printf(\"long: %zu\\n\", sizeof(long));\n    printf(\"long long: %zu\\n\", sizeof(long long));\n    printf(\"x: %zu\\n\", sizeof x);\n    return 0;\n}\n", explanation: "sizeof works on a type name, with brackets, or on a variable. The output may differ on another machine, especially for long. Output: char: 1 / short: 2 / int: 4 / long: 8 / long long: 8 / x: 4" }, {
+          bullets: [
+            "The sizeof operator tells you how many bytes a type or a variable uses.",
+            "It gives a value of type size_t, an unsigned type.",
+            "Print it with %zu.",
+            "C does not fix the size of most types. sizeof(char) is always 1.",
+            "The others depend on the machine and compiler.",
+            "For example, long is often 8 bytes on Linux but 4 bytes on 64-bit Windows.",
+            "Use sizeof(long) to check the size on your own system.",
+          ],
+        }),
+        sec("Ranges and limits.h", ["The size decides the range, which is the smallest and largest value a type can hold."], { title: "Print ranges and see unsigned wrap-around", code: "#include <stdio.h>\n#include <limits.h>\n\nint main(void) {\n    printf(\"CHAR_BIT: %d\\n\", CHAR_BIT);\n    printf(\"short: %d to %d\\n\", SHRT_MIN, SHRT_MAX);\n    printf(\"int: %d to %d\\n\", INT_MIN, INT_MAX);\n    printf(\"long max: %ld\\n\", LONG_MAX);\n    printf(\"long long max: %lld\\n\", LLONG_MAX);\n    printf(\"unsigned int max: %u\\n\", UINT_MAX);\n\n    unsigned char c = UCHAR_MAX;\n    c++;\n    printf(\"c after c++: %d\\n\", c);\n    return 0;\n}\n", explanation: "Each format matches its type: %d for int, %ld for long, %lld for long long, %u for unsigned int. The unsigned char goes from its maximum back to a small value. Output: CHAR_BIT: 8 / short: -32768 to 32767 / int: -2147483648 to 2147483647 / long max: 9223372036854775807 / long long max: 9223372036854775807 / unsigned int max: 4294967295 / c after c++: 0" }, {
+          bullets: [
+            "The header limits.h gives these as names: INT_MIN, INT_MAX, LONG_MAX, LLONG_MAX, and more.",
+            "CHAR_BIT is the number of bits in one byte.",
+            "C only promises minimums. short and int hold at least 16 bits. long holds at least 32 bits. long long holds at least 64 bits.",
+            "Going past the range of a signed type is undefined behaviour: anything can happen.",
+            "An unsigned type wraps around instead, and that is well defined.",
+          ],
+        }),
+        sec("Fixed-width types in stdint.h", ["Because int and long change between machines, stdint.h gives types with exact sizes. int32_t is a signed 32-bit integer. int64_t is signed 64-bit. uint8_t is unsigned 8-bit."], { title: "Choose a type that is big enough", code: "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    int64_t f = 1;\n\n    for (int i = 1; i <= 15; i++) {\n        f *= i;\n    }\n    printf(\"15! = %lld\\n\", (long long)f);\n    printf(\"INT32_MAX = %d\\n\", INT32_MAX);\n    printf(\"Fits in int32_t? %s\\n\",\n           f <= INT32_MAX ? \"yes\" : \"no\");\n\n    uint8_t b = UINT8_MAX;\n    b = b + 1;\n    printf(\"b = %d\\n\", b);\n    return 0;\n}\n", explanation: "The int64_t holds 15! safely, but it is too big for int32_t. The uint8_t b wraps around because it is unsigned. Output: 15! = 1307674368000 / INT32_MAX = 2147483647 / Fits in int32_t? no / b = 0" }, {
+          bullets: [
+            "Their limits are INT32_MAX, INT64_MAX, UINT8_MAX, and so on.",
+            "Range matters when numbers grow.",
+            "A factorial grows very fast.",
+            "A value that fits in int64_t may not fit in int32_t.",
+            "Pick a type whose range holds your largest value.",
+            "To print an int64_t, cast it to long long and use %lld.",
+          ],
+        }),
       ],
       takeaways: ["Use sizeof and %zu to find sizes. Only sizeof(char) is always 1.", "limits.h gives the real range of each type. Signed overflow is undefined; unsigned wraps.", "Use int32_t, int64_t and similar when you need an exact size."],
       mistakes: ["Assuming int is 4 bytes and long is 8 bytes on every machine. Sizes depend on the platform, so check with sizeof or use stdint.h types.", "Thinking INT_MAX + 1 safely becomes INT_MIN. For signed types this is undefined behaviour. Check the range before you add.", "Printing sizeof with %d, or long long with %d. Use %zu for sizeof and %lld for long long."],
@@ -25,9 +52,40 @@ export const typesDeep: TrackModule = {
     lesson("overflow", "Overflow and wrap-around", 12, {
       summary: "Unsigned integers wrap around by a fixed rule. Signed overflow is undefined behaviour, so you must prevent it. Check before you operate, or do the maths in a wider type.",
       sections: [
-        sec("Unsigned numbers wrap around", ["Every integer type holds a limited range of values. Overflow means the true result does not fit in that range. For unsigned types, C defines what happens. The result wraps around, like a car's trip meter going back to zero.", "The rule is simple. The result is the true value modulo (remainder after dividing by) one more than the maximum. So the maximum plus 1 gives 0. And 0 minus 1 gives the maximum. This is safe, but it is often not what you wanted."], { title: "Wrapping at both ends", code: "#include <stdio.h>\n#include <limits.h>\n\nint main(void)\n{\n    unsigned int big = UINT_MAX;\n    unsigned int zero = 0;\n\n    printf(\"max      = %u\\n\", big);\n    big = big + 1u;\n    printf(\"max + 1  = %u\\n\", big);\n\n    zero = zero - 1u;\n    printf(\"0 - 1    = %u\\n\", zero);\n    return 0;\n}\n", explanation: "UINT_MAX is the largest unsigned int. Adding 1 wraps to the smallest value. Subtracting 1 from 0 wraps to the largest. No error is shown. The program just continues. Output: max      = 4294967295 / max + 1  = 0 / 0 - 1    = 4294967295" }),
-        sec("Signed overflow is undefined", ["For signed types like int, overflow is undefined behaviour. The C standard puts no rule on the result. The program may print a strange number, crash, or behave oddly. The compiler may also assume overflow never happens and remove your checks.", "So you cannot test for overflow after it happens. A test like a + b < a is not reliable for int. Test before the operation instead. Rewrite the sum so it cannot overflow: compare a with INT_MAX - b."], { title: "Check before you add", code: "#include <stdio.h>\n#include <limits.h>\n\nstatic int add_overflows(int a, int b)\n{\n    if (b > 0 && a > INT_MAX - b) return 1;\n    if (b < 0 && a < INT_MIN - b) return 1;\n    return 0;\n}\n\nint main(void)\n{\n    int a = INT_MAX;\n    int b = 1;\n\n    if (add_overflows(a, b))\n        printf(\"a + b would overflow\\n\");\n    else\n        printf(\"sum = %d\\n\", a + b);\n\n    b = -1;\n    if (add_overflows(a, b))\n        printf(\"a + b would overflow\\n\");\n    else\n        printf(\"sum = %d\\n\", a + b);\n    return 0;\n}\n", explanation: "INT_MAX - b never overflows when b is positive. INT_MIN - b never overflows when b is negative. The addition runs only when the check says it is safe. Output: a + b would overflow / sum = 2147483646" }),
-        sec("Use a wider type", ["Another fix is to do the maths in a bigger type. long long is at least 64 bits. It holds values up to about nine quintillion. Two int values multiplied fit easily in it.", "Be careful where you put the cast. In a * b, both are int, so C multiplies as int first. If that overflows, it is too late. Convert one operand before the multiplication. Then C does the whole multiplication in long long."], { title: "Cast before multiplying", code: "#include <stdio.h>\n#include <limits.h>\n\nint main(void)\n{\n    int a = 100000;\n    int b = 100000;\n\n    long long product = (long long)a * b;\n    printf(\"product = %lld\\n\", product);\n\n    if (product > INT_MAX)\n        printf(\"too big to store in an int\\n\");\n    else\n        printf(\"fits in an int\\n\");\n    return 0;\n}\n", explanation: "(long long)a makes the multiplication happen in long long, so nothing overflows. Then we compare the result with INT_MAX before putting it back into an int. Use %lld to print a long long. Output: product = 10000000000 / too big to store in an int" }),
+        sec("Unsigned numbers wrap around", ["Every integer type holds a limited range of values."], { title: "Wrapping at both ends", code: "#include <stdio.h>\n#include <limits.h>\n\nint main(void)\n{\n    unsigned int big = UINT_MAX;\n    unsigned int zero = 0;\n\n    printf(\"max      = %u\\n\", big);\n    big = big + 1u;\n    printf(\"max + 1  = %u\\n\", big);\n\n    zero = zero - 1u;\n    printf(\"0 - 1    = %u\\n\", zero);\n    return 0;\n}\n", explanation: "UINT_MAX is the largest unsigned int. Adding 1 wraps to the smallest value. Subtracting 1 from 0 wraps to the largest. No error is shown. The program just continues. Output: max      = 4294967295 / max + 1  = 0 / 0 - 1    = 4294967295" }, {
+          bullets: [
+            "Overflow means the true result does not fit in that range.",
+            "For unsigned types, C defines what happens.",
+            "The result wraps around, like a car's trip meter going back to zero.",
+            "The rule is simple.",
+            "The result is the true value modulo (remainder after dividing by) one more than the maximum.",
+            "So the maximum plus 1 gives 0.",
+            "And 0 minus 1 gives the maximum.",
+            "This is safe, but it is often not what you wanted.",
+          ],
+        }),
+        sec("Signed overflow is undefined", ["For signed types like int, overflow is undefined behaviour."], { title: "Check before you add", code: "#include <stdio.h>\n#include <limits.h>\n\nstatic int add_overflows(int a, int b)\n{\n    if (b > 0 && a > INT_MAX - b) return 1;\n    if (b < 0 && a < INT_MIN - b) return 1;\n    return 0;\n}\n\nint main(void)\n{\n    int a = INT_MAX;\n    int b = 1;\n\n    if (add_overflows(a, b))\n        printf(\"a + b would overflow\\n\");\n    else\n        printf(\"sum = %d\\n\", a + b);\n\n    b = -1;\n    if (add_overflows(a, b))\n        printf(\"a + b would overflow\\n\");\n    else\n        printf(\"sum = %d\\n\", a + b);\n    return 0;\n}\n", explanation: "INT_MAX - b never overflows when b is positive. INT_MIN - b never overflows when b is negative. The addition runs only when the check says it is safe. Output: a + b would overflow / sum = 2147483646" }, {
+          bullets: [
+            "The C standard puts no rule on the result.",
+            "The program may print a strange number, crash, or behave oddly.",
+            "The compiler may also assume overflow never happens and remove your checks.",
+            "So you cannot test for overflow after it happens.",
+            "A test like a + b < a is not reliable for int.",
+            "Test before the operation instead.",
+            "Rewrite the sum so it cannot overflow: compare a with INT_MAX - b.",
+          ],
+        }),
+        sec("Use a wider type", ["Another fix is to do the maths in a bigger type. long long is at least 64 bits."], { title: "Cast before multiplying", code: "#include <stdio.h>\n#include <limits.h>\n\nint main(void)\n{\n    int a = 100000;\n    int b = 100000;\n\n    long long product = (long long)a * b;\n    printf(\"product = %lld\\n\", product);\n\n    if (product > INT_MAX)\n        printf(\"too big to store in an int\\n\");\n    else\n        printf(\"fits in an int\\n\");\n    return 0;\n}\n", explanation: "(long long)a makes the multiplication happen in long long, so nothing overflows. Then we compare the result with INT_MAX before putting it back into an int. Use %lld to print a long long. Output: product = 10000000000 / too big to store in an int" }, {
+          bullets: [
+            "It holds values up to about nine quintillion.",
+            "Two int values multiplied fit easily in it.",
+            "Be careful where you put the cast.",
+            "In a * b, both are int, so C multiplies as int first.",
+            "If that overflows, it is too late.",
+            "Convert one operand before the multiplication.",
+            "Then C does the whole multiplication in long long.",
+          ],
+        }),
       ],
       takeaways: ["Unsigned overflow wraps around by a fixed rule. Signed overflow is undefined behaviour.", "Check before you operate, for example a > INT_MAX - b. Checking afterwards does not work for signed types.", "Cast to a wider type before the operation, such as (long long)a * b, not after it."],
       mistakes: ["Writing if (a + b < a) to detect signed overflow. The overflow has already happened, and the behaviour is undefined.", "Writing (long long)(a * b). The multiplication runs as int first and may overflow before the cast.", "Thinking an unsigned value can be negative. Writing unsigned a = 3, b = 5 and testing a - b < 0 is never true."],
@@ -41,9 +99,42 @@ export const typesDeep: TrackModule = {
     lesson("conversions", "Type conversion and casting", 12, {
       summary: "C converts types for you, often silently. Small types become int, int mixed with double becomes double, and int divided by int drops the fraction. Casts let you take control. Mixing signed and unsigned is a classic trap.",
       sections: [
-        sec("Implicit conversion and promotion", ["Implicit conversion means the compiler changes a type for you, without being asked. If you mix int and double in one expression, the int becomes a double. If you store a double in an int, the fraction is thrown away. It is not rounded.", "Integer promotion is a related rule. Before arithmetic, types smaller than int, like char and short, become int. So adding two chars is really adding two ints. This is why 100 + 100 does not overflow a char that holds up to 127."], { title: "Promotion and mixed arithmetic", code: "#include <stdio.h>\n\nint main(void) {\n    char a = 100;\n    char b = 100;\n    int sum = a + b;\n    printf(\"sum = %d\\n\", sum);\n    printf(\"size of a: %zu\\n\", sizeof a);\n    printf(\"size of a + b: %zu\\n\", sizeof(a + b));\n\n    int qty = 5;\n    double price = 2.5;\n    double total = qty * price;\n    int cut = total;\n    printf(\"total = %.2f, cut = %d\\n\", total, cut);\n    return 0;\n}\n", explanation: "The sum of two chars is an int, so 200 is safe. qty becomes a double in the multiplication. Storing total in an int cut removes the fraction. Output: sum = 200 / size of a: 1 / size of a + b: 4 / total = 12.50, cut = 12" }),
-        sec("int/int division and casting to double", ["When both sides of / are int, C does integer division. The fraction is dropped, and the result moves toward zero. So 7 / 2 is 3, and -7 / 2 is -3. Storing that result in a double is too late. The fraction is already gone.", "A cast is a type written in brackets before a value, like (double)x. It converts that one value. Cast an operand before the division happens. Then the other int is promoted to double too. Casting the whole result, like (double)(a / b), fixes nothing."], { title: "Where the cast goes", code: "#include <stdio.h>\n\nint main(void) {\n    int total = 7;\n    int count = 2;\n\n    printf(\"int division: %d\\n\", total / count);\n    printf(\"negative: %d\\n\", -total / count);\n\n    double late = total / count;\n    printf(\"stored late: %.2f\\n\", late);\n\n    double wrongCast = (double)(total / count);\n    printf(\"cast too late: %.2f\\n\", wrongCast);\n\n    double good = (double)total / count;\n    printf(\"cast first: %.2f\\n\", good);\n    return 0;\n}\n", explanation: "Only the last line gives the true average. The cast applies to total alone, before the division. Then count is promoted to double as well. Output: int division: 3 / negative: -3 / stored late: 3.00 / cast too late: 3.00 / cast first: 3.50" }),
-        sec("Mixing signed and unsigned", ["Signed types can be negative. Unsigned types cannot. If you mix int with unsigned int in one expression, the int becomes unsigned. A negative value then turns into a very large positive one. Its exact size depends on the bits in unsigned int.", "This causes silent bugs. A comparison like -1 < 1u is false. The value sizeof also has an unsigned type, so the same trap appears there. gcc warns about such comparisons with -Wextra. The example below uses a visible cast to show what the compiler does."], { title: "A negative number turns large", code: "#include <stdio.h>\n\nint main(void) {\n    int s = -1;\n    unsigned int u = 1;\n\n    unsigned int conv = (unsigned int)s;\n    printf(\"conv = %u\\n\", conv);\n\n    if ((unsigned int)s > u) {\n        printf(\"s is bigger than u\\n\");\n    } else {\n        printf(\"s is not bigger than u\\n\");\n    }\n\n    int t = -2;\n    unsigned int sum = u + t;\n    printf(\"sum = %u\\n\", sum);\n    return 0;\n}\n", explanation: "Converting -1 to unsigned gives the largest unsigned value. That is why the comparison says s is bigger. In u + t, the value t is converted the same way, and the sum wraps around. Output: conv = 4294967295 / s is bigger than u / sum = 4294967295" }),
+        sec("Implicit conversion and promotion", ["Implicit conversion means the compiler changes a type for you, without being asked."], { title: "Promotion and mixed arithmetic", code: "#include <stdio.h>\n\nint main(void) {\n    char a = 100;\n    char b = 100;\n    int sum = a + b;\n    printf(\"sum = %d\\n\", sum);\n    printf(\"size of a: %zu\\n\", sizeof a);\n    printf(\"size of a + b: %zu\\n\", sizeof(a + b));\n\n    int qty = 5;\n    double price = 2.5;\n    double total = qty * price;\n    int cut = total;\n    printf(\"total = %.2f, cut = %d\\n\", total, cut);\n    return 0;\n}\n", explanation: "The sum of two chars is an int, so 200 is safe. qty becomes a double in the multiplication. Storing total in an int cut removes the fraction. Output: sum = 200 / size of a: 1 / size of a + b: 4 / total = 12.50, cut = 12" }, {
+          bullets: [
+            "If you mix int and double in one expression, the int becomes a double.",
+            "If you store a double in an int, the fraction is thrown away.",
+            "It is not rounded.",
+            "Integer promotion is a related rule.",
+            "Before arithmetic, types smaller than int, like char and short, become int.",
+            "So adding two chars is really adding two ints.",
+            "This is why 100 + 100 does not overflow a char that holds up to 127.",
+          ],
+        }),
+        sec("int/int division and casting to double", ["When both sides of / are int, C does integer division."], { title: "Where the cast goes", code: "#include <stdio.h>\n\nint main(void) {\n    int total = 7;\n    int count = 2;\n\n    printf(\"int division: %d\\n\", total / count);\n    printf(\"negative: %d\\n\", -total / count);\n\n    double late = total / count;\n    printf(\"stored late: %.2f\\n\", late);\n\n    double wrongCast = (double)(total / count);\n    printf(\"cast too late: %.2f\\n\", wrongCast);\n\n    double good = (double)total / count;\n    printf(\"cast first: %.2f\\n\", good);\n    return 0;\n}\n", explanation: "Only the last line gives the true average. The cast applies to total alone, before the division. Then count is promoted to double as well. Output: int division: 3 / negative: -3 / stored late: 3.00 / cast too late: 3.00 / cast first: 3.50" }, {
+          bullets: [
+            "The fraction is dropped, and the result moves toward zero.",
+            "So 7 / 2 is 3, and -7 / 2 is -3.",
+            "Storing that result in a double is too late.",
+            "The fraction is already gone.",
+            "A cast is a type written in brackets before a value, like (double)x.",
+            "It converts that one value.",
+            "Cast an operand before the division happens.",
+            "Then the other int is promoted to double too.",
+            "Casting the whole result, like (double)(a / b), fixes nothing.",
+          ],
+        }),
+        sec("Mixing signed and unsigned", ["Signed types can be negative."], { title: "A negative number turns large", code: "#include <stdio.h>\n\nint main(void) {\n    int s = -1;\n    unsigned int u = 1;\n\n    unsigned int conv = (unsigned int)s;\n    printf(\"conv = %u\\n\", conv);\n\n    if ((unsigned int)s > u) {\n        printf(\"s is bigger than u\\n\");\n    } else {\n        printf(\"s is not bigger than u\\n\");\n    }\n\n    int t = -2;\n    unsigned int sum = u + t;\n    printf(\"sum = %u\\n\", sum);\n    return 0;\n}\n", explanation: "Converting -1 to unsigned gives the largest unsigned value. That is why the comparison says s is bigger. In u + t, the value t is converted the same way, and the sum wraps around. Output: conv = 4294967295 / s is bigger than u / sum = 4294967295" }, {
+          bullets: [
+            "Unsigned types cannot.",
+            "If you mix int with unsigned int in one expression, the int becomes unsigned.",
+            "A negative value then turns into a very large positive one.",
+            "Its exact size depends on the bits in unsigned int.",
+            "This causes silent bugs.",
+            "A comparison like -1 < 1u is false.",
+            "The value sizeof also has an unsigned type, so the same trap appears there. gcc warns about such comparisons with -Wextra.",
+            "The example below uses a visible cast to show what the compiler does.",
+          ],
+        }),
       ],
       takeaways: ["Small types become int before arithmetic. int mixed with double becomes double.", "Integer division drops the fraction. Cast one operand to double before the division.", "Mixing signed with unsigned turns negative values into huge ones. Avoid it."],
       mistakes: ["Writing double avg = sum / n; with int variables. The division happens in int first, so the fraction is already lost.", "Writing (double)(sum / n) and thinking it is fixed. The cast comes after the integer division. Write (double)sum / n.", "Using an unsigned counter in a loop like for (unsigned i = 3; i >= 0; i--). It is never below zero, so the loop never ends."],
@@ -57,9 +148,41 @@ export const typesDeep: TrackModule = {
     lesson("float-precision", "How floating point really works", 12, {
       summary: "Computers store decimals in binary, so many values like 0.1 are only close, not exact. Use double by default. Compare with a tolerance. Use %.2f to show two decimals.",
       sections: [
-        sec("float and double", ["C has two common types for numbers with a decimal point. They are float and double. A float usually takes 4 bytes. A double usually takes 8 bytes.", "More bytes means more digits are kept. A float keeps about 7 correct digits. A double keeps about 15. Use double unless you have a strong reason. A number like 1.5f with the letter f is a float. A plain 1.5 is a double."], { title: "Same maths, different precision", code: "#include <stdio.h>\n\nint main(void)\n{\n    float f = 1.0f / 3.0f;\n    double d = 1.0 / 3.0;\n\n    printf(\"float bytes: %zu\\n\", sizeof(float));\n    printf(\"double bytes: %zu\\n\", sizeof(double));\n    printf(\"float : %.10f\\n\", f);\n    printf(\"double: %.10f\\n\", d);\n    return 0;\n}\n", explanation: "Both lines compute one third. Look at the digits after the first few. The float goes wrong sooner. sizeof gives a size_t, so we print it with %zu. Output: float bytes: 4 / double bytes: 8 / float : 0.3333333433 / double: 0.3333333333" }),
-        sec("Why 0.1 + 0.2 is not 0.3", ["Computers store numbers in binary, base 2. In base 10, one third needs endless digits: 0.333... In base 2, the number 0.1 also needs endless digits.", "The computer must cut those digits off. So it stores a value very close to 0.1, but not exactly 0.1. Adding two such values gives a tiny error. The result is not exactly the double nearest to 0.3."], { title: "Looking at the hidden error", code: "#include <stdio.h>\n\nint main(void)\n{\n    double a = 0.1;\n    double b = 0.2;\n    double sum = a + b;\n\n    printf(\"sum : %.20f\\n\", sum);\n    printf(\"0.3 : %.20f\\n\", 0.3);\n\n    if (sum == 0.3) {\n        printf(\"equal\\n\");\n    } else {\n        printf(\"not equal\\n\");\n    }\n    return 0;\n}\n", explanation: "Printing 20 digits shows what is really stored. The two values differ far down. So the == test fails. This is not a C bug. Every language using binary floating point behaves this way. Output: sum : 0.30000000000000004441 / 0.3 : 0.29999999999999998890 / not equal" }),
-        sec("Compare with a tolerance, print with %.2f", ["Do not test two floating values with ==. Instead, find the difference. If the difference is smaller than a tiny number, treat them as equal. That tiny number is called the tolerance, or epsilon.", "A fixed epsilon works well for small numbers near 1. For huge numbers, the error is bigger, so you need a larger tolerance. To show a value, use %.2f. It rounds only the printed text. The variable keeps its full value."], { title: "Tolerance check and clean output", code: "#include <stdio.h>\n\nint main(void)\n{\n    double sum = 0.1 + 0.2;\n    double eps = 1e-9;\n    double diff = sum - 0.3;\n\n    if (diff < 0) {\n        diff = -diff;\n    }\n    if (diff < eps) {\n        printf(\"close enough\\n\");\n    } else {\n        printf(\"different\\n\");\n    }\n\n    printf(\"shown: %.2f\\n\", sum);\n    printf(\"stored: %.20f\\n\", sum);\n    return 0;\n}\n", explanation: "We make diff positive by hand, so no maths library is needed. The test passes because diff is far below 1e-9. The %.2f line shows two decimals, but the stored value is unchanged. Output: close enough / shown: 0.30 / stored: 0.30000000000000004441" }),
+        sec("float and double", ["C has two common types for numbers with a decimal point."], { title: "Same maths, different precision", code: "#include <stdio.h>\n\nint main(void)\n{\n    float f = 1.0f / 3.0f;\n    double d = 1.0 / 3.0;\n\n    printf(\"float bytes: %zu\\n\", sizeof(float));\n    printf(\"double bytes: %zu\\n\", sizeof(double));\n    printf(\"float : %.10f\\n\", f);\n    printf(\"double: %.10f\\n\", d);\n    return 0;\n}\n", explanation: "Both lines compute one third. Look at the digits after the first few. The float goes wrong sooner. sizeof gives a size_t, so we print it with %zu. Output: float bytes: 4 / double bytes: 8 / float : 0.3333333433 / double: 0.3333333333" }, {
+          bullets: [
+            "They are float and double.",
+            "A float usually takes 4 bytes.",
+            "A double usually takes 8 bytes.",
+            "More bytes means more digits are kept.",
+            "A float keeps about 7 correct digits.",
+            "A double keeps about 15.",
+            "Use double unless you have a strong reason.",
+            "A number like 1.5f with the letter f is a float.",
+            "A plain 1.5 is a double.",
+          ],
+        }),
+        sec("Why 0.1 + 0.2 is not 0.3", ["Computers store numbers in binary, base 2."], { title: "Looking at the hidden error", code: "#include <stdio.h>\n\nint main(void)\n{\n    double a = 0.1;\n    double b = 0.2;\n    double sum = a + b;\n\n    printf(\"sum : %.20f\\n\", sum);\n    printf(\"0.3 : %.20f\\n\", 0.3);\n\n    if (sum == 0.3) {\n        printf(\"equal\\n\");\n    } else {\n        printf(\"not equal\\n\");\n    }\n    return 0;\n}\n", explanation: "Printing 20 digits shows what is really stored. The two values differ far down. So the == test fails. This is not a C bug. Every language using binary floating point behaves this way. Output: sum : 0.30000000000000004441 / 0.3 : 0.29999999999999998890 / not equal" }, {
+          bullets: [
+            "In base 10, one third needs endless digits: 0.333...",
+            "In base 2, the number 0.1 also needs endless digits.",
+            "The computer must cut those digits off.",
+            "So it stores a value very close to 0.1, but not exactly 0.1.",
+            "Adding two such values gives a tiny error.",
+            "The result is not exactly the double nearest to 0.3.",
+          ],
+        }),
+        sec("Compare with a tolerance, print with %.2f", ["Do not test two floating values with ==."], { title: "Tolerance check and clean output", code: "#include <stdio.h>\n\nint main(void)\n{\n    double sum = 0.1 + 0.2;\n    double eps = 1e-9;\n    double diff = sum - 0.3;\n\n    if (diff < 0) {\n        diff = -diff;\n    }\n    if (diff < eps) {\n        printf(\"close enough\\n\");\n    } else {\n        printf(\"different\\n\");\n    }\n\n    printf(\"shown: %.2f\\n\", sum);\n    printf(\"stored: %.20f\\n\", sum);\n    return 0;\n}\n", explanation: "We make diff positive by hand, so no maths library is needed. The test passes because diff is far below 1e-9. The %.2f line shows two decimals, but the stored value is unchanged. Output: close enough / shown: 0.30 / stored: 0.30000000000000004441" }, {
+          bullets: [
+            "Instead, find the difference.",
+            "If the difference is smaller than a tiny number, treat them as equal.",
+            "That tiny number is called the tolerance, or epsilon.",
+            "A fixed epsilon works well for small numbers near 1.",
+            "For huge numbers, the error is bigger, so you need a larger tolerance.",
+            "To show a value, use %.2f.",
+            "It rounds only the printed text.",
+            "The variable keeps its full value.",
+          ],
+        }),
       ],
       takeaways: ["Prefer double. A float keeps only about 7 correct digits.", "Many decimals, such as 0.1, cannot be stored exactly in binary.", "Never use == on floating values. Check that the difference is below a tolerance."],
       mistakes: ["Using == or != to compare calculated floating values. Tiny errors make the test fail.", "Writing double x = 1 / 3; and expecting 0.333. Both numbers are int, so the result is 0.", "Thinking %.2f changes the variable. It only rounds the text that is printed."],

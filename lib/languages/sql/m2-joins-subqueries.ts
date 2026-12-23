@@ -11,19 +11,33 @@ export const joins: TrackModule = {
     lesson("inner-left", "INNER and LEFT JOIN", 14, {
       summary: "A join combines rows from two tables where a condition matches. INNER JOIN keeps only matches; LEFT JOIN keeps every row of the left table and fills the gaps with NULL.",
       sections: [
-        sec("INNER JOIN", [
-          "Tables are related by keys: here employee.dept holds a department code that appears as dept.code. JOIN ... ON states the matching condition. A row with no match on the other side disappears from an inner join, so Mira in 'Ops' vanishes because there is no Ops department row.",
-        ], {
+        sec("INNER JOIN", ["Tables are related by keys: here employee.dept holds a department code that appears as dept.code."], {
           title: "Employees with their city",
           code: EMP + DEPT + "SELECT e.name, d.city FROM employee e JOIN dept d ON e.dept = d.code ORDER BY e.name;",
           explanation: "Five employees match a department; Mira (Ops) has no dept row and is left out. The result lists Asha, Dev, Kim, Ravi, Zed with their cities.",
+        }, {
+          table: {
+            caption: "Two students, one submission from Asha. Match by student ID.",
+            headers: ["Join","Rows returned"],
+            rows: [
+              ["INNER JOIN","Asha and her submission. Ravi has no match."],
+              ["LEFT JOIN from students","Asha and her submission, plus Ravi with NULL in the submission columns."],
+            ],
+          },
+          bullets: [
+            "INNER JOIN connects the tables. ON specifies which column values must match.",
+            "A row with no match on the other side disappears from an inner join, so Mira in 'Ops' vanishes because there is no Ops department row.",
+          ],
         }),
-        sec("LEFT JOIN and counting zero", [
-          "LEFT JOIN keeps all rows from the left table; columns from the right are NULL where nothing matched. It is the tool for 'including those with none'. Count a column from the right table, COUNT(e.id), not COUNT(*), so unmatched rows count as zero.",
-        ], {
+        sec("LEFT JOIN and counting zero", ["LEFT JOIN keeps all rows from the left table; columns from the right are NULL where nothing matched."], {
           title: "Headcount per department",
           code: EMP + DEPT + "SELECT d.code, COUNT(e.id) AS people FROM dept d LEFT JOIN employee e ON e.dept = d.code GROUP BY d.code ORDER BY d.code;",
           explanation: "Fin has no employees, so it still appears with 0: Fin 0, HR 2, IT 3.",
+        }, {
+          bullets: [
+            "It is the tool for 'including those with none'.",
+            "Count a column from the right table, COUNT(e.id), not COUNT(*), so unmatched rows count as zero.",
+          ],
         }),
       ],
       takeaways: ["JOIN ... ON relates rows by a condition.", "INNER JOIN drops non-matches; LEFT JOIN keeps the left side.", "Count a right-table column to get zeros right."],
@@ -37,19 +51,22 @@ export const joins: TrackModule = {
     lesson("join-patterns", "Self joins, anti-joins and UNION", 14, {
       summary: "Joining a table to itself finds related rows; NOT EXISTS finds rows with no match; UNION stacks the results of two queries.",
       sections: [
-        sec("Self join", [
-          "To compare rows within one table, join it to itself using two aliases. Adding a.id < b.id keeps each pair once and avoids pairing a row with itself.",
-        ], {
+        sec("Self join", ["To compare rows within one table, join it to itself using two aliases."], {
           title: "Pairs with the same salary",
           code: EMP + "SELECT a.name, b.name FROM employee a JOIN employee b ON a.salary = b.salary AND a.id < b.id;",
           explanation: "Only Ravi and Zed share a salary (80000), so the single pair Ravi, Zed is returned.",
+        }, {
+          note: {"kind":"note","text":"Adding a.id < b.id keeps each pair once and avoids pairing a row with itself."},
         }),
-        sec("Anti-join and UNION", [
-          "To find rows with no match, use WHERE NOT EXISTS (a correlated subquery) or a LEFT JOIN with WHERE right.key IS NULL. UNION combines two result sets and removes duplicates; UNION ALL keeps them and is faster. Both queries must return the same number of columns of compatible types.",
-        ], {
+        sec("Anti-join and UNION", ["To find rows with no match, use WHERE NOT EXISTS (a correlated subquery) or a LEFT JOIN with WHERE right.key IS NULL."], {
           title: "Departments with no employees",
           code: EMP + DEPT + "SELECT d.code FROM dept d WHERE NOT EXISTS (SELECT 1 FROM employee e WHERE e.dept = d.code);",
           explanation: "Only Fin has no matching employee, so the result is Fin.",
+        }, {
+          bullets: [
+            "UNION combines two result sets and removes duplicates; UNION ALL keeps them and is faster.",
+            "Both queries must return the same number of columns of compatible types.",
+          ],
         }),
       ],
       takeaways: ["A self join needs two aliases.", "NOT EXISTS finds rows with no match.", "UNION removes duplicates; UNION ALL keeps them."],
@@ -71,12 +88,12 @@ export const subqueries: TrackModule = {
     lesson("subqueries", "Subqueries", 14, {
       summary: "A subquery is a SELECT inside another statement. It can return a single value, a list or a table, and a correlated one runs once per outer row.",
       sections: [
-        sec("Scalar and correlated subqueries", [
-          "A subquery that returns one value can be compared directly: salary > (SELECT AVG(salary) FROM employee). A correlated subquery refers to the outer row, so it is evaluated for each row; this is how you compare a row with its own group.",
-        ], {
+        sec("Scalar and correlated subqueries", ["A subquery that returns one value can be compared directly: salary > (SELECT AVG(salary) FROM employee)."], {
           title: "Above the overall average",
           code: EMP + "SELECT name FROM employee WHERE salary > (SELECT AVG(salary) FROM employee) ORDER BY name;",
           explanation: "The overall average is about 65833; Mira, Ravi and Zed earn more.",
+        }, {
+          note: {"kind":"note","text":"A correlated subquery refers to the outer row, so it is evaluated for each row; this is how you compare a row with its own group."},
         }),
         sec("Above the department average", [
           "In a correlated version the inner query is filtered by the outer row's department, so each person is compared with their own department.",
@@ -84,6 +101,8 @@ export const subqueries: TrackModule = {
           title: "Above their own department",
           code: EMP + "SELECT name FROM employee e WHERE salary > (SELECT AVG(salary) FROM employee WHERE dept = e.dept) ORDER BY name;",
           explanation: "IT averages about 73333 (Ravi and Zed beat it), HR averages 52500 (Dev beats it) and Ops has one person who equals their own average. The result is Dev, Ravi, Zed.",
+        }, {
+          note: {"kind":"tip","text":"Compute the average for IT alone first. Check which IT salaries exceed that number."},
         }),
       ],
       takeaways: ["A scalar subquery returns one value.", "A correlated subquery depends on the outer row.", "IN and EXISTS test membership with a subquery."],
@@ -97,19 +116,22 @@ export const subqueries: TrackModule = {
     lesson("ctes", "Common table expressions (WITH)", 12, {
       summary: "A WITH clause names an intermediate result so the main query can use it. It makes long queries readable and allows a step to be reused.",
       sections: [
-        sec("Naming a step", [
-          "WITH name AS (SELECT ...) defines a temporary named result that lasts for one statement. You can define several, separated by commas, and later ones can use earlier ones. Think of each CTE as one step of your reasoning, written in order.",
-        ], {
+        sec("Naming a step", ["WITH name AS (SELECT ...) defines a temporary named result that lasts for one statement."], {
           title: "Departments and their averages",
           code: EMP + "WITH dept_avg AS (SELECT dept, AVG(salary) AS avg_salary FROM employee GROUP BY dept)\nSELECT e.name FROM employee e JOIN dept_avg d ON d.dept = e.dept WHERE e.salary > d.avg_salary ORDER BY e.name;",
           explanation: "Same question as the correlated subquery, but built in two readable steps. Result: Dev, Ravi, Zed.",
+        }, {
+          bullets: [
+            "You can define several, separated by commas, and later ones can use earlier ones.",
+            "Think of each CTE as one step of your reasoning, written in order.",
+          ],
         }),
-        sec("Recursive CTEs", [
-          "WITH RECURSIVE repeats a query using its own previous output, which is how SQL walks hierarchies such as managers and reports, or generates a series of numbers. It has an anchor query, a recursive part joined with UNION ALL, and must have a condition that ends it.",
-        ], {
+        sec("Recursive CTEs", ["WITH RECURSIVE repeats a query using its own previous output, which is how SQL walks hierarchies such as managers and reports, or generates a series of numbers."], {
           title: "Generating numbers",
           code: "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 5)\nSELECT SUM(x) AS total, COUNT(*) AS how_many FROM n;",
           explanation: "The recursion produces 1 to 5, whose sum is 15 and count is 5: 15, 5.",
+        }, {
+          note: {"kind":"note","text":"It has an anchor query, a recursive part joined with UNION ALL, and must have a condition that ends it."},
         }),
       ],
       takeaways: ["WITH names a step for one statement.", "Several CTEs can build on each other.", "WITH RECURSIVE walks hierarchies and generates series."],

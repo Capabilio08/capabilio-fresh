@@ -1,4 +1,4 @@
-import type { TheoryLesson } from "@/lib/skillstudio/lesson-content";
+import type { RichLesson } from "./types";
 import { allLessons, type Track } from "./types";
 
 /**
@@ -6,9 +6,9 @@ import { allLessons, type Track } from "./types";
  * questions, so shipping their answers with the page would let a student read the test's answers out of the page data. The server marks each answer
  * instead (app/api/languages/check) and reveals the explanation only after the student has answered.
  */
-export type PublicLesson = Omit<TheoryLesson, "check"> & { check: { question: string; options: string[] }[] };
+export type PublicLesson = Omit<RichLesson, "check"> & { check: { question: string; options: string[] }[] };
 
-export const publicLesson = (l: TheoryLesson): PublicLesson => ({ ...l, check: l.check.map(({ question, options }) => ({ question, options })) });
+export const publicLesson = (l: RichLesson): PublicLesson => ({ ...l, check: l.check.map(({ question, options }) => ({ question, options })) });
 
 export interface CheckVerdict { correct: boolean; answerIndex: number; why: string; moduleKey: string }
 

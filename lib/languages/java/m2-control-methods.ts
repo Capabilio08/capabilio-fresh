@@ -8,20 +8,35 @@ export const control: TrackModule = {
     lesson("if-switch", "Decisions: if and switch", 10, {
       summary: "if chooses by a boolean condition. switch chooses by value, and modern Java has a switch expression with arrows that returns a value and needs no break.",
       sections: [
-        sec("if and else", [
-          "The condition of an if must be a boolean expression. Chain else if for more cases. Always use braces: it prevents the classic bug where a second line looks like part of the if but is not.",
-        ], {
+        sec("if and else", ["The condition of an if must be a boolean expression."], {
           title: "Grade from marks",
           code: 'public class Main {\n    public static void main(String[] args) {\n        int marks = 72;\n        String grade;\n        if (marks >= 90) {\n            grade = "A";\n        } else if (marks >= 70) {\n            grade = "B";\n        } else {\n            grade = "C";\n        }\n        System.out.println(grade);\n    }\n}\n',
           explanation: "Tests run top to bottom and only the first match runs. 72 gives B.",
+        }, {
+          table: {
+            caption: "Trace a pass rule with a cutoff of 50",
+            headers: ["Score","score >= 50","Branch taken"],
+            rows: [
+              ["49","False","else → Try again"],
+              ["50","True","if → Pass"],
+              ["51","True","if → Pass"],
+            ],
+          },
+          bullets: [
+            "Chain else if for more cases.",
+            "Always use braces: it prevents the classic bug where a second line looks like part of the if but is not.",
+          ],
         }),
-        sec("switch expressions", [
-          "The older switch statement falls through without break. The arrow form, case 1 -> ..., never falls through and, used as an expression, produces a value. The compiler checks that every possible value is covered, or that there is a default.",
-          "switch works on int, char, String and enum values.",
-        ], {
+        sec("switch expressions", ["The older switch statement falls through without break."], {
           title: "Day name",
           code: 'public class Main {\n    public static void main(String[] args) {\n        int day = 3;\n        String name = switch (day) {\n            case 1 -> "Mon";\n            case 2 -> "Tue";\n            case 3 -> "Wed";\n            default -> "Other";\n        };\n        System.out.println(name);\n    }\n}\n',
           explanation: "The switch yields a value that is assigned to name. Output: Wed.",
+        }, {
+          bullets: [
+            "The arrow form, case 1 -> ..., never falls through and, used as an expression, produces a value.",
+            "The compiler checks that every possible value is covered, or that there is a default.",
+            "switch works on int, char, String and enum values.",
+          ],
         }),
       ],
       takeaways: ["Conditions must be boolean.", "Arrow-form switch does not fall through and can return a value.", "Always use braces on if and else."],
@@ -35,19 +50,29 @@ export const control: TrackModule = {
     lesson("loops", "Loops: for, while, do-while and for-each", 12, {
       summary: "Java has the same three loops as C, plus a for-each loop that visits every element of an array or collection without an index.",
       sections: [
-        sec("for, while and do-while", [
-          "Use for when you know how many times to repeat, while when the count depends on a condition, and do-while when the body must run at least once. Off-by-one errors are the usual bug: decide whether the last value is included and pick < or <= on purpose.",
-        ], {
+        sec("for, while and do-while", ["Use for when you know how many times to repeat, while when the count depends on a condition, and do-while when the body must run at least once."], {
           title: "Sum of 1 to n",
           code: 'public class Main {\n    public static void main(String[] args) {\n        int sum = 0;\n        for (int i = 1; i <= 10; i++) {\n            sum += i;\n        }\n        System.out.println(sum);\n    }\n}\n',
           explanation: "i runs from 1 to 10 inclusive and sum accumulates the values. Output: 55.",
+        }, {
+          table: {
+            caption: "Trace a loop that starts at 0 and repeats while i < 3",
+            headers: ["i","Condition","Next step"],
+            rows: [
+              ["0","True","Run the body and increase i to 1."],
+              ["1","True","Run the body and increase i to 2."],
+              ["2","True","Run the body and increase i to 3."],
+              ["3","False","Stop. The body ran three times."],
+            ],
+          },
+          note: {"kind":"note","text":"Off-by-one errors are the usual bug: decide whether the last value is included and pick < or <= on purpose."},
         }),
-        sec("The enhanced for loop", [
-          "for (int x : numbers) visits each element in order and gives you its value. It is the cleanest way to read every item, but it hides the index, so use a normal for loop when you need the position or want to change elements.",
-        ], {
+        sec("The enhanced for loop", ["for (int x : numbers) visits each element in order and gives you its value."], {
           title: "Largest in an array",
           code: 'public class Main {\n    public static void main(String[] args) {\n        int[] numbers = {4, 17, 9, 2};\n        int best = numbers[0];\n        for (int x : numbers) {\n            if (x > best) {\n                best = x;\n            }\n        }\n        System.out.println(best);\n    }\n}\n',
           explanation: "Each element is compared with the best so far. Output: 17.",
+        }, {
+          note: {"kind":"note","text":"It is the cleanest way to read every item, but it hides the index, so use a normal for loop when you need the position or want to change elements."},
         }),
       ],
       takeaways: ["for for counted loops, while for condition loops, do-while to run once at least.", "for-each reads every element without an index.", "Check the first and last values to avoid off-by-one errors."],
@@ -61,19 +86,19 @@ export const control: TrackModule = {
     lesson("break-nested", "break, continue, labels and nested loops", 12, {
       summary: "break leaves a loop and continue skips to the next pass. A label lets break or continue target an outer loop, which C cannot do without a goto.",
       sections: [
-        sec("break and continue", [
-          "break ends the nearest loop or switch. continue skips the rest of the current pass. In nested loops they affect only the innermost loop unless you give them a label.",
-        ], {
+        sec("break and continue", ["break ends the nearest loop or switch. continue skips the rest of the current pass."], {
           title: "Stars in a triangle",
           code: 'public class Main {\n    public static void main(String[] args) {\n        for (int r = 1; r <= 4; r++) {\n            StringBuilder row = new StringBuilder();\n            for (int c = 1; c <= r; c++) {\n                row.append(\'*\');\n            }\n            System.out.println(row);\n        }\n    }\n}\n',
           explanation: "Row r holds r stars. This prints a right triangle of 1, 2, 3 and 4 stars.",
+        }, {
+          note: {"kind":"note","text":"In nested loops they affect only the innermost loop unless you give them a label."},
         }),
-        sec("Labelled break", [
-          "Putting a label before a loop, such as search:, lets break search; leave both loops at once. This is handy for finding a pair in a grid, though a method that returns early often reads better.",
-        ], {
+        sec("Labelled break", ["Putting a label before a loop, such as search:, lets break search; leave both loops at once."], {
           title: "Find a pair",
           code: 'public class Main {\n    public static void main(String[] args) {\n        int[] a = {2, 7, 11, 15};\n        int target = 18;\n        search:\n        for (int i = 0; i < a.length; i++) {\n            for (int j = i + 1; j < a.length; j++) {\n                if (a[i] + a[j] == target) {\n                    System.out.println(a[i] + " " + a[j]);\n                    break search;\n                }\n            }\n        }\n    }\n}\n',
           explanation: "7 and 11 add to 18. break search leaves both loops. Output: 7 11.",
+        }, {
+          note: {"kind":"note","text":"This is handy for finding a pair in a grid, though a method that returns early often reads better."},
         }),
       ],
       takeaways: ["break and continue act on the innermost loop by default.", "A label lets them target an outer loop.", "Nested loops multiply: n times m passes."],
@@ -95,20 +120,26 @@ export const methods: TrackModule = {
     lesson("methods", "Methods and overloading", 12, {
       summary: "A method packages a task with a name, parameters and a return type. Java passes everything by value, and overloading lets several methods share a name.",
       sections: [
-        sec("Defining and calling methods", [
-          "A method has an access modifier, a return type, a name and parameters. Methods that belong to the class rather than an object are static. return sends a value back; a void method returns nothing.",
-          "Arguments are always copied. For a primitive that is the value; for an object it is a copy of the reference, so the method can change the object's contents but cannot make the caller's variable refer to a different object.",
-        ], {
+        sec("Defining and calling methods", ["A method has an access modifier, a return type, a name and parameters."], {
           title: "A method with a return value",
           code: 'public class Main {\n    static int max(int a, int b) {\n        return a > b ? a : b;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(max(8, 13));\n    }\n}\n',
           explanation: "max returns the larger of its two arguments. Output: 13.",
+        }, {
+          bullets: [
+            "Methods that belong to the class rather than an object are static. return sends a value back; a void method returns nothing.",
+            "Arguments are always copied.",
+            "For a primitive that is the value; for an object it is a copy of the reference, so the method can change the object's contents but cannot make the caller's variable refer to a different object.",
+          ],
         }),
-        sec("Overloading", [
-          "Several methods can share a name if their parameter lists differ in number or type. The compiler picks the best match from the arguments. The return type alone does not distinguish overloads.",
-        ], {
+        sec("Overloading", ["Several methods can share a name if their parameter lists differ in number or type."], {
           title: "Overloaded area",
           code: 'public class Main {\n    static double area(double r) {\n        return Math.PI * r * r;\n    }\n\n    static double area(double w, double h) {\n        return w * h;\n    }\n\n    public static void main(String[] args) {\n        System.out.printf("%.2f %.1f%n", area(1.0), area(3.0, 4.0));\n    }\n}\n',
           explanation: "One call gets the circle version and the other the rectangle version. Output: 3.14 12.0.",
+        }, {
+          bullets: [
+            "The compiler picks the best match from the arguments.",
+            "The return type alone does not distinguish overloads.",
+          ],
         }),
       ],
       takeaways: ["Java is always pass by value.", "An object argument passes a copy of the reference.", "Overloads differ in parameter lists, not return type."],
@@ -122,19 +153,34 @@ export const methods: TrackModule = {
     lesson("recursion", "Recursion", 14, {
       summary: "A recursive method calls itself on a smaller problem. It needs a base case, and deep recursion can overflow the call stack.",
       sections: [
-        sec("Base case and recursive case", [
-          "Factorial: n! is n times (n-1)!, and 0! is 1. The base case returns directly; the recursive case moves toward it. Each call has its own frame on the stack. Missing the base case causes a StackOverflowError.",
-        ], {
+        sec("Base case and recursive case", ["Factorial: n! is n times (n-1)!, and 0! is 1."], {
           title: "Factorial",
           code: 'public class Main {\n    static long factorial(int n) {\n        if (n <= 1) {\n            return 1;\n        }\n        return n * factorial(n - 1);\n    }\n\n    public static void main(String[] args) {\n        System.out.println(factorial(5));\n    }\n}\n',
           explanation: "factorial(5) is 5 x 4 x 3 x 2 x 1. Output: 120.",
+        }, {
+          table: {
+            caption: "Trace a recursive sum from 3 down to 0",
+            headers: ["Call","What happens"],
+            rows: [
+              ["sum(3)","Wait for 3 + sum(2)."],
+              ["sum(2)","Wait for 2 + sum(1)."],
+              ["sum(1)","Wait for 1 + sum(0)."],
+              ["sum(0)","Return 0. This stopping rule is the base case."],
+              ["Return values","The waiting calls finish in reverse order, returning 1, then 3, then 6."],
+            ],
+          },
+          bullets: [
+            "The base case returns directly; the recursive case moves toward it.",
+            "Each call has its own frame on the stack.",
+            "Missing the base case causes a StackOverflowError.",
+          ],
         }),
-        sec("Avoiding repeated work", [
-          "A naive recursive Fibonacci recomputes the same values exponentially often. Storing results in an array or map (memoisation) makes it linear.",
-        ], {
+        sec("Avoiding repeated work", ["A naive recursive Fibonacci recomputes the same values exponentially often."], {
           title: "Memoised Fibonacci",
           code: 'public class Main {\n    static long fib(int n, long[] memo) {\n        if (n <= 1) {\n            return n;\n        }\n        if (memo[n] != 0) {\n            return memo[n];\n        }\n        memo[n] = fib(n - 1, memo) + fib(n - 2, memo);\n        return memo[n];\n    }\n\n    public static void main(String[] args) {\n        System.out.println(fib(50, new long[51]));\n    }\n}\n',
           explanation: "Each value is computed once and stored. Output: 12586269025.",
+        }, {
+          note: {"kind":"note","text":"Storing results in an array or map (memoisation) makes it linear."},
         }),
       ],
       takeaways: ["Every recursion needs a base case and progress toward it.", "Deep recursion can throw StackOverflowError.", "Memoisation removes repeated subproblems."],

@@ -9,9 +9,51 @@ export const algorithms: TrackModule = {
     lesson("complexity-big-o", "Counting work: Big O", 12, {
       summary: "Big O describes how the work grows when the input grows. We count steps, not seconds. You will meet O(1), O(n), O(n^2) and O(log n). You will also see why list.insert(0) is slow and why sets and dicts are fast.",
       sections: [
-        sec("Counting steps: O(1), O(n), O(n^2)", ["Big O is a way to say how much work a program does as the input gets bigger. We call the input size n. We count steps, because seconds change from one computer to another.", "O(1) means the work stays the same for any n. O(n) means the work grows in line with n. O(n^2) means the work grows with n times n, which is a loop inside a loop. Doubling n makes O(n^2) work four times bigger."], { title: "Count the steps", code: "data = [7, 8, 9]\nprint(\"O(1): first item is\", data[0])\n\nfor n in (10, 20, 40):\n    linear = 0\n    for i in range(n):\n        linear += 1\n    square = 0\n    for i in range(n):\n        for j in range(n):\n            square += 1\n    print(n, linear, square)\n", explanation: "Reading data[0] is one step, even for a huge list. The single loop runs n times. The nested loop runs n times n. Watch the last two columns as n doubles. Output: O(1): first item is 7 / 10 10 100 / 20 20 400 / 40 40 1600" }),
-        sec("O(log n): halving the work", ["O(log n) means each step throws away half of the data. Doubling n adds only one extra step. This is why it stays small even for huge inputs. One million items need about 20 steps.", "Binary search uses this idea. It looks at the middle item of a sorted list. Then it keeps only the half that can hold the target. Trap: the list must be sorted. On an unsorted list, binary search gives wrong answers."], { title: "Binary search with a step counter", code: "def binary_search(items, target):\n    low, high = 0, len(items) - 1\n    steps = 0\n    while low <= high:\n        steps += 1\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid, steps\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1, steps\n\nfor n in (1000, 1000000):\n    items = list(range(n))\n    print(n, binary_search(items, n - 1))\n", explanation: "The function returns the position and the number of steps. The list is 1000 times bigger in the second run. Compare how few extra steps it needs. Output: 1000 (999, 10) / 1000000 (999999, 20)" }),
-        sec("Lists, dicts and sets", ["A list keeps items in a row. list.append adds at the end, so no other item moves. It is O(1) on average. Sometimes Python must grow the row, but that is rare and cheap overall. list.insert(0, x) adds at the front. Every item must move one place right. That is O(n).", "Checking x in a list looks at items one by one. That is O(n). A set or a dict uses a hash table. It jumps almost straight to the item. A lookup is O(1) on average. The price is extra memory, and set items or dict keys must be hashable, like numbers and strings."], { title: "Shifting and lookups", code: "front = []\nmoved = 0\nfor i in range(1000):\n    moved += len(front)\n    front.insert(0, i)\nprint(\"insert(0) moved\", moved, \"items\")\n\nback = []\nfor i in range(1000):\n    back.append(i)\nprint(\"append moved 0 items\")\n\nnames = [\"a\" + str(i) for i in range(1000)]\nname_set = set(names)\nages = dict.fromkeys(names, 20)\nprint(\"a999\" in names)\nprint(\"a999\" in name_set)\nprint(ages[\"a999\"])\n", explanation: "The counter adds the size of the list before each insert(0), because each item moves. The three lookups give the same answer. The list scans up to 1000 items. The set and dict do not. Output: insert(0) moved 499500 items / append moved 0 items / True / True / 20" }),
+        sec("Counting steps: O(1), O(n), O(n^2)", ["Big O is a way to say how much work a program does as the input gets bigger."], { title: "Count the steps", code: "data = [7, 8, 9]\nprint(\"O(1): first item is\", data[0])\n\nfor n in (10, 20, 40):\n    linear = 0\n    for i in range(n):\n        linear += 1\n    square = 0\n    for i in range(n):\n        for j in range(n):\n            square += 1\n    print(n, linear, square)\n", explanation: "Reading data[0] is one step, even for a huge list. The single loop runs n times. The nested loop runs n times n. Watch the last two columns as n doubles. Output: O(1): first item is 7 / 10 10 100 / 20 20 400 / 40 40 1600" }, {
+          table: {
+            caption: "What happens when the input grows?",
+            headers: ["Work","10 items","100 items"],
+            rows: [
+              ["O(1) • read one array slot","1 read","1 read"],
+              ["O(n) • visit every item","10 visits","100 visits"],
+              ["O(n²) • compare every item with every item, including itself","100 comparisons","10,000 comparisons"],
+            ],
+          },
+          bullets: [
+            "We call the input size n.",
+            "We count steps, because seconds change from one computer to another.",
+            "O(1) means the work stays the same for any n.",
+            "O(n) means the work grows in line with n.",
+            "O(n^2) means the work grows with n times n, which is a loop inside a loop.",
+            "Doubling n makes O(n^2) work four times bigger.",
+          ],
+        }),
+        sec("O(log n): halving the work", ["O(log n) means each step throws away half of the data."], { title: "Binary search with a step counter", code: "def binary_search(items, target):\n    low, high = 0, len(items) - 1\n    steps = 0\n    while low <= high:\n        steps += 1\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid, steps\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1, steps\n\nfor n in (1000, 1000000):\n    items = list(range(n))\n    print(n, binary_search(items, n - 1))\n", explanation: "The function returns the position and the number of steps. The list is 1000 times bigger in the second run. Compare how few extra steps it needs. Output: 1000 (999, 10) / 1000000 (999999, 20)" }, {
+          bullets: [
+            "Doubling n adds only one extra step.",
+            "This is why it stays small even for huge inputs.",
+            "One million items need about 20 steps.",
+            "Binary search uses this idea.",
+            "It looks at the middle item of a sorted list.",
+            "Then it keeps only the half that can hold the target.",
+            "Trap: the list must be sorted.",
+            "On an unsorted list, binary search gives wrong answers.",
+          ],
+        }),
+        sec("Lists, dicts and sets", ["A list keeps items in a row. list.append adds at the end, so no other item moves."], { title: "Shifting and lookups", code: "front = []\nmoved = 0\nfor i in range(1000):\n    moved += len(front)\n    front.insert(0, i)\nprint(\"insert(0) moved\", moved, \"items\")\n\nback = []\nfor i in range(1000):\n    back.append(i)\nprint(\"append moved 0 items\")\n\nnames = [\"a\" + str(i) for i in range(1000)]\nname_set = set(names)\nages = dict.fromkeys(names, 20)\nprint(\"a999\" in names)\nprint(\"a999\" in name_set)\nprint(ages[\"a999\"])\n", explanation: "The counter adds the size of the list before each insert(0), because each item moves. The three lookups give the same answer. The list scans up to 1000 items. The set and dict do not. Output: insert(0) moved 499500 items / append moved 0 items / True / True / 20" }, {
+          bullets: [
+            "It is O(1) on average.",
+            "Sometimes Python must grow the row, but that is rare and cheap overall. list.insert(0, x) adds at the front.",
+            "Every item must move one place right.",
+            "That is O(n).",
+            "Checking x in a list looks at items one by one.",
+            "That is O(n).",
+            "A set or a dict uses a hash table.",
+            "It jumps almost straight to the item.",
+            "A lookup is O(1) on average.",
+            "The price is extra memory, and set items or dict keys must be hashable, like numbers and strings.",
+          ],
+        }),
       ],
       takeaways: ["Big O counts how steps grow with input size n, not seconds.", "O(1) is flat, O(log n) grows very slowly, O(n) grows evenly, O(n^2) grows fast.", "Use append, not insert(0). Use a set or dict when you check membership often."],
       mistakes: ["Thinking O(1) means one line of code. It means the work does not grow with n.", "Running binary search on an unsorted list. It needs sorted data, or it can miss items.", "Using `x in some_list` inside a loop on big data. That hides an O(n^2) program. Use a set."],
@@ -25,9 +67,41 @@ export const algorithms: TrackModule = {
     lesson("search-sort-algos", "Searching and sorting by hand", 15, {
       summary: "Linear search checks items one by one. Binary search halves a sorted list each step. Bubble, insertion and merge sort show three ways to put a list in order. Python's own sorted() is best in real work.",
       sections: [
-        sec("Linear and binary search", ["Linear search looks at each item from the start. It stops when it finds the target. It works on any list. But for n items, it may need n checks.", "Binary search needs a sorted list. It checks the middle item and throws away half the list. The list must be sorted, or the answer can be wrong. The bisect module does the same job. It gives the position where the target belongs, so you must check that item yourself."], { title: "Three ways to search", code: "from bisect import bisect_left\n\ndef linear(items, target):\n    for i, x in enumerate(items):\n        if x == target:\n            return i\n    return -1\n\ndef binary(items, target):\n    lo, hi = 0, len(items) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\ndata = [3, 8, 15, 22, 40, 51, 67]\nprint(linear(data, 40), binary(data, 40), binary(data, 9))\nfor t in (22, 9):\n    p = bisect_left(data, t)\n    print(t, p, p < len(data) and data[p] == t)\n", explanation: "Both functions return -1 when the target is missing. bisect_left gives an insertion point, so the program checks that data[p] really equals t. It also checks p is inside the list. Output: 4 4 -1 / 22 3 True / 9 2 False" }),
-        sec("Bubble sort and insertion sort", ["Bubble sort compares neighbours and swaps them if they are in the wrong order. After each pass, the biggest item reaches the end. If a pass makes no swap, the list is sorted and we stop.", "Insertion sort takes one item at a time. It slides bigger items to the right. Then it drops the item in its place. Both sorts are slow on big lists, because they need about n times n steps. They are good for learning and for very small lists."], { title: "Two simple sorts", code: "def bubble(a):\n    a = list(a)\n    n = len(a)\n    for end in range(n - 1, 0, -1):\n        swapped = False\n        for i in range(end):\n            if a[i] > a[i + 1]:\n                a[i], a[i + 1] = a[i + 1], a[i]\n                swapped = True\n        if not swapped:\n            break\n    return a\n\ndef insertion(a):\n    a = list(a)\n    for i in range(1, len(a)):\n        key = a[i]\n        j = i - 1\n        while j >= 0 and a[j] > key:\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = key\n    return a\n\nnums = [5, 2, 9, 1, 5, 6]\nprint(bubble(nums), insertion(nums), nums)\n", explanation: "Each function first makes a copy with list(a). So the original nums stays unchanged. Insertion sort moves items right while they are bigger than key, then places key. Output: [1, 2, 5, 5, 6, 9] [1, 2, 5, 5, 6, 9] [5, 2, 9, 1, 5, 6]" }),
-        sec("Merge sort", ["Merge sort splits the list in two halves. It sorts each half by calling itself. Then it merges the two sorted halves into one. A function that calls itself is called recursive.", "Merge sort takes about n times log n steps. That is much faster than bubble sort on big lists. The cost is extra memory for the new lists. A list with 0 or 1 items is already sorted. This is the base case, and it stops the recursion."], { title: "Merge sort in Python", code: "def merge(left, right):\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    return out + left[i:] + right[j:]\n\ndef merge_sort(a):\n    if len(a) <= 1:\n        return a\n    mid = len(a) // 2\n    return merge(merge_sort(a[:mid]), merge_sort(a[mid:]))\n\nnums = [38, 27, 43, 3, 9, 82, 10]\nprint(merge_sort(nums))\nprint(merge_sort([]), merge_sort([7]))\nprint(merge_sort(nums) == sorted(nums))\n", explanation: "merge takes the smaller front item each time. When one list ends, the rest of the other list is added. Using <= keeps equal items in their old order. The last line compares with Python's sorted(). Output: [3, 9, 10, 27, 38, 43, 82] / [] [7] / True" }),
+        sec("Linear and binary search", ["Linear search looks at each item from the start."], { title: "Three ways to search", code: "from bisect import bisect_left\n\ndef linear(items, target):\n    for i, x in enumerate(items):\n        if x == target:\n            return i\n    return -1\n\ndef binary(items, target):\n    lo, hi = 0, len(items) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\ndata = [3, 8, 15, 22, 40, 51, 67]\nprint(linear(data, 40), binary(data, 40), binary(data, 9))\nfor t in (22, 9):\n    p = bisect_left(data, t)\n    print(t, p, p < len(data) and data[p] == t)\n", explanation: "Both functions return -1 when the target is missing. bisect_left gives an insertion point, so the program checks that data[p] really equals t. It also checks p is inside the list. Output: 4 4 -1 / 22 3 True / 9 2 False" }, {
+          bullets: [
+            "It stops when it finds the target.",
+            "It works on any list.",
+            "But for n items, it may need n checks.",
+            "Binary search needs a sorted list.",
+            "It checks the middle item and throws away half the list.",
+            "The list must be sorted, or the answer can be wrong.",
+            "The bisect module does the same job.",
+            "It gives the position where the target belongs, so you must check that item yourself.",
+          ],
+        }),
+        sec("Bubble sort and insertion sort", ["Bubble sort compares neighbours and swaps them if they are in the wrong order."], { title: "Two simple sorts", code: "def bubble(a):\n    a = list(a)\n    n = len(a)\n    for end in range(n - 1, 0, -1):\n        swapped = False\n        for i in range(end):\n            if a[i] > a[i + 1]:\n                a[i], a[i + 1] = a[i + 1], a[i]\n                swapped = True\n        if not swapped:\n            break\n    return a\n\ndef insertion(a):\n    a = list(a)\n    for i in range(1, len(a)):\n        key = a[i]\n        j = i - 1\n        while j >= 0 and a[j] > key:\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = key\n    return a\n\nnums = [5, 2, 9, 1, 5, 6]\nprint(bubble(nums), insertion(nums), nums)\n", explanation: "Each function first makes a copy with list(a). So the original nums stays unchanged. Insertion sort moves items right while they are bigger than key, then places key. Output: [1, 2, 5, 5, 6, 9] [1, 2, 5, 5, 6, 9] [5, 2, 9, 1, 5, 6]" }, {
+          bullets: [
+            "After each pass, the biggest item reaches the end.",
+            "If a pass makes no swap, the list is sorted and we stop.",
+            "Insertion sort takes one item at a time.",
+            "It slides bigger items to the right.",
+            "Then it drops the item in its place.",
+            "Both sorts are slow on big lists, because they need about n times n steps.",
+            "They are good for learning and for very small lists.",
+          ],
+        }),
+        sec("Merge sort", ["Merge sort splits the list in two halves."], { title: "Merge sort in Python", code: "def merge(left, right):\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    return out + left[i:] + right[j:]\n\ndef merge_sort(a):\n    if len(a) <= 1:\n        return a\n    mid = len(a) // 2\n    return merge(merge_sort(a[:mid]), merge_sort(a[mid:]))\n\nnums = [38, 27, 43, 3, 9, 82, 10]\nprint(merge_sort(nums))\nprint(merge_sort([]), merge_sort([7]))\nprint(merge_sort(nums) == sorted(nums))\n", explanation: "merge takes the smaller front item each time. When one list ends, the rest of the other list is added. Using <= keeps equal items in their old order. The last line compares with Python's sorted(). Output: [3, 9, 10, 27, 38, 43, 82] / [] [7] / True" }, {
+          bullets: [
+            "It sorts each half by calling itself.",
+            "Then it merges the two sorted halves into one.",
+            "A function that calls itself is called recursive.",
+            "Merge sort takes about n times log n steps.",
+            "That is much faster than bubble sort on big lists.",
+            "The cost is extra memory for the new lists.",
+            "A list with 0 or 1 items is already sorted.",
+            "This is the base case, and it stops the recursion.",
+          ],
+        }),
       ],
       takeaways: ["Binary search works only on a sorted list. It is much faster than linear search on big lists.", "bisect_left gives a position, not a yes or no. Check the item at that position.", "Bubble and insertion sort are simple but slow. Merge sort is faster but uses extra memory."],
       mistakes: ["Using binary search on an unsorted list. It can return -1 even when the item is in the list.", "Writing lo = mid instead of lo = mid + 1. The loop may never end.", "Forgetting the base case in merge_sort. The function then calls itself forever and raises RecursionError."],
@@ -41,9 +115,49 @@ export const algorithms: TrackModule = {
     lesson("two-pointers-windows", "Two pointers and sliding windows", 14, {
       summary: "Two pointers are two index variables that move through a list. A sliding window is a range that grows or shrinks as it moves. Both avoid slow nested loops and often solve a problem in one pass.",
       sections: [
-        sec("Pair sum on a sorted list", ["A pointer here is just an index. Put one pointer at the start and one at the end. Add the two numbers. This is the two-pointer method.", "If the total is too small, move the left pointer right. That makes the total bigger. If the total is too big, move the right pointer left. Each step drops one choice, so we need only one pass. This works only because the list is sorted."], { title: "Find two numbers with a given sum", code: "def pair_sum(nums, target):\n    left = 0\n    right = len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return (left, right)\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return None\n\ndata = [1, 3, 4, 6, 8, 11]\nprint(pair_sum(data, 10))\nprint(pair_sum(data, 20))\n", explanation: "The function returns the two positions, or None if no pair exists. The loop stops when the pointers meet. It never checks the same pair twice. Output: (2, 3) / None" }),
-        sec("Remove duplicates with slow and fast", ["Here both pointers start at the left and move the same way. The fast pointer reads every item. The slow pointer marks the end of the unique part we have built so far.", "When fast sees a new value, move slow one step and copy the value there. The list must be sorted, so equal values sit side by side. The work happens inside the same list. Items after the unique part are not cleaned up, so use the returned count."], { title: "Unique values in place", code: "def remove_duplicates(nums):\n    if not nums:\n        return 0\n    slow = 0\n    for fast in range(1, len(nums)):\n        if nums[fast] != nums[slow]:\n            slow += 1\n            nums[slow] = nums[fast]\n    return slow + 1\n\ndata = [1, 1, 2, 2, 2, 3, 5, 5]\ncount = remove_duplicates(data)\nprint(count)\nprint(data[:count])\nprint(data)\n", explanation: "The first part of the list holds the unique values. The last print shows the old leftover items at the end. This is why we cut the list with the count. Output: 4 / [1, 2, 3, 5] / [1, 2, 3, 5, 2, 3, 5, 5]" }),
-        sec("Fixed and variable windows", ["A window is a block of neighbouring items. In a fixed window the size k never changes. Slide it one step: add the new item on the right and subtract the old item on the left. You do not add all k items again. The size k must not be larger than the list.", "A variable window changes size. The right end always moves forward. The left end moves only when a rule breaks. For the longest substring without repeats, we remember the last place of each letter. If a letter repeats inside the window, we move the left end past its old place."], { title: "Best fixed sum and longest unique text", code: "def best_fixed(nums, k):\n    window = sum(nums[:k])\n    best = window\n    for i in range(k, len(nums)):\n        window += nums[i] - nums[i - k]\n        best = max(best, window)\n    return best\n\ndef longest_unique(text):\n    last = {}\n    start = 0\n    best = 0\n    for end, ch in enumerate(text):\n        if ch in last and last[ch] >= start:\n            start = last[ch] + 1\n        last[ch] = end\n        best = max(best, end - start + 1)\n    return best\n\nprint(best_fixed([2, 1, 5, 1, 3, 2], 3))\nprint(longest_unique(\"abcabcbb\"))\nprint(longest_unique(\"pwwkew\"))\n", explanation: "The first function keeps a running sum of k items. The second keeps start and end of the window. The window length is end - start + 1. Output: 9 / 3 / 3" }),
+        sec("Pair sum on a sorted list", ["A pointer here is just an index."], { title: "Find two numbers with a given sum", code: "def pair_sum(nums, target):\n    left = 0\n    right = len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return (left, right)\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return None\n\ndata = [1, 3, 4, 6, 8, 11]\nprint(pair_sum(data, 10))\nprint(pair_sum(data, 20))\n", explanation: "The function returns the two positions, or None if no pair exists. The loop stops when the pointers meet. It never checks the same pair twice. Output: (2, 3) / None" }, {
+          table: {
+            caption: "Slide a window of width 3 across [2, 4, 1, 5]",
+            headers: ["Window","Calculation","Sum"],
+            rows: [
+              ["[2, 4, 1]","2 + 4 + 1","7"],
+              ["[4, 1, 5]","Subtract the outgoing 2 and add the incoming 5 to the previous sum.","10"],
+            ],
+          },
+          bullets: [
+            "Put one pointer at the start and one at the end.",
+            "Add the two numbers.",
+            "This is the two-pointer method.",
+            "If the total is too small, move the left pointer right.",
+            "That makes the total bigger.",
+            "If the total is too big, move the right pointer left.",
+            "Each step drops one choice, so we need only one pass.",
+            "This works only because the list is sorted.",
+          ],
+        }),
+        sec("Remove duplicates with slow and fast", ["Here both pointers start at the left and move the same way."], { title: "Unique values in place", code: "def remove_duplicates(nums):\n    if not nums:\n        return 0\n    slow = 0\n    for fast in range(1, len(nums)):\n        if nums[fast] != nums[slow]:\n            slow += 1\n            nums[slow] = nums[fast]\n    return slow + 1\n\ndata = [1, 1, 2, 2, 2, 3, 5, 5]\ncount = remove_duplicates(data)\nprint(count)\nprint(data[:count])\nprint(data)\n", explanation: "The first part of the list holds the unique values. The last print shows the old leftover items at the end. This is why we cut the list with the count. Output: 4 / [1, 2, 3, 5] / [1, 2, 3, 5, 2, 3, 5, 5]" }, {
+          bullets: [
+            "The fast pointer reads every item.",
+            "The slow pointer marks the end of the unique part we have built so far.",
+            "When fast sees a new value, move slow one step and copy the value there.",
+            "The list must be sorted, so equal values sit side by side.",
+            "The work happens inside the same list.",
+            "Items after the unique part are not cleaned up, so use the returned count.",
+          ],
+        }),
+        sec("Fixed and variable windows", ["A window is a block of neighbouring items."], { title: "Best fixed sum and longest unique text", code: "def best_fixed(nums, k):\n    window = sum(nums[:k])\n    best = window\n    for i in range(k, len(nums)):\n        window += nums[i] - nums[i - k]\n        best = max(best, window)\n    return best\n\ndef longest_unique(text):\n    last = {}\n    start = 0\n    best = 0\n    for end, ch in enumerate(text):\n        if ch in last and last[ch] >= start:\n            start = last[ch] + 1\n        last[ch] = end\n        best = max(best, end - start + 1)\n    return best\n\nprint(best_fixed([2, 1, 5, 1, 3, 2], 3))\nprint(longest_unique(\"abcabcbb\"))\nprint(longest_unique(\"pwwkew\"))\n", explanation: "The first function keeps a running sum of k items. The second keeps start and end of the window. The window length is end - start + 1. Output: 9 / 3 / 3" }, {
+          bullets: [
+            "In a fixed window the size k never changes.",
+            "Slide it one step: add the new item on the right and subtract the old item on the left.",
+            "You do not add all k items again.",
+            "The size k must not be larger than the list.",
+            "A variable window changes size.",
+            "The right end always moves forward.",
+            "The left end moves only when a rule breaks.",
+            "For the longest substring without repeats, we remember the last place of each letter.",
+            "If a letter repeats inside the window, we move the left end past its old place.",
+          ],
+        }),
       ],
       takeaways: ["Pair sum with two pointers needs a sorted list. The total tells you which pointer to move.", "For duplicates, fast reads every item and slow marks the end of the unique part.", "A fixed window updates its sum by adding one item and removing one. A variable window moves its left end only when a rule breaks."],
       mistakes: ["Using the two-pointer pair sum on an unsorted list. The moves then give wrong answers, so sort first or use another method.", "Printing the whole list after removing duplicates in place. The tail still has old values, so use the returned count.", "Moving the left end of the window back when a letter's old place is outside the window. The left end must never go backward."],
@@ -57,9 +171,45 @@ export const algorithms: TrackModule = {
     lesson("memo-dp", "Memoisation and dynamic programming", 15, {
       summary: "Dynamic programming solves a big problem by saving answers to small repeated problems. You can save them with lru_cache (top-down) or fill a table (bottom-up). We use stairs, coins and strings.",
       sections: [
-        sec("Overlapping subproblems and lru_cache", ["Climbing stairs: you climb n steps, taking 1 or 2 steps at a time. The ways to reach step n equal the ways to reach n-1 plus n-2.", "Plain recursion solves the same small problem again and again. These repeats are called overlapping subproblems. Memoisation means saving each answer the first time. functools.lru_cache does this for you. Its arguments must be hashable, so lists will not work."], { title: "Stairs with and without a cache", code: "from functools import lru_cache\n\ncalls = [0]\n\ndef ways_slow(n):\n    calls[0] += 1\n    if n <= 2:\n        return n\n    return ways_slow(n - 1) + ways_slow(n - 2)\n\n@lru_cache(maxsize=None)\ndef ways_fast(n):\n    if n <= 2:\n        return n\n    return ways_fast(n - 1) + ways_fast(n - 2)\n\nprint(\"slow answer\", ways_slow(20), \"calls\", calls[0])\nprint(\"fast answer\", ways_fast(20))\nprint(\"fast misses\", ways_fast.cache_info().misses)\n", explanation: "Both functions give the same answer. The slow one makes thousands of calls. The cached one computes each value of n only once. A miss is a call that had to compute. Output: slow answer 10946 calls 13529 / fast answer 10946 / fast misses 20" }),
-        sec("Bottom-up table: coin change", ["Bottom-up means you skip recursion. You fill a table from the smallest case upward. Each cell uses cells you already filled.", "Coin change asks for the fewest coins that make an amount. Do not pick the biggest coin first. That greedy idea can fail. The table checks every coin for every amount, so it is correct."], { title: "Fewest coins with a table", code: "def min_coins(coins, amount):\n    big = amount + 1\n    table = [0] + [big] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and table[a - c] + 1 < table[a]:\n                table[a] = table[a - c] + 1\n    return table[amount] if table[amount] != big else -1\n\ndef greedy(coins, amount):\n    count = 0\n    for c in sorted(coins, reverse=True):\n        count += amount // c\n        amount %= c\n    return count\n\nprint(\"table\", min_coins([1, 5, 6, 9], 11))\nprint(\"greedy\", greedy([1, 5, 6, 9], 11))\nprint(\"impossible\", min_coins([2], 3))\n", explanation: "table[a] holds the fewest coins for amount a. The value big means not reachable yet. The greedy answer is worse here. We return -1 when no way exists. Output: table 2 / greedy 3 / impossible -1" }),
-        sec("Longest common subsequence", ["A subsequence keeps the order of letters but may skip some. It is not the same as a substring, which must be continuous. The longest common subsequence (LCS) is the longest one found in both strings.", "Use a 2D table. Cell [i][j] is the LCS length of the first i letters of a and the first j letters of b. If the letters match, add 1 to the diagonal cell. If not, take the larger of the cell above and the cell to the left."], { title: "LCS length with a 2D table", code: "def lcs(a, b):\n    rows = len(a) + 1\n    cols = len(b) + 1\n    table = [[0] * cols for _ in range(rows)]\n    for i in range(1, rows):\n        for j in range(1, cols):\n            if a[i - 1] == b[j - 1]:\n                table[i][j] = table[i - 1][j - 1] + 1\n            else:\n                table[i][j] = max(table[i - 1][j],\n                                  table[i][j - 1])\n    return table[len(a)][len(b)]\n\nprint(lcs(\"ABCBDAB\", \"BDCABA\"))\nprint(lcs(\"python\", \"typhon\"))\nprint(lcs(\"abc\", \"xyz\"))\n", explanation: "The table has one extra row and column of zeros for empty strings. Each cell is filled once, so the work is about len(a) times len(b). Plain recursion would take far longer. Output: 4 / 4 / 0" }),
+        sec("Overlapping subproblems and lru_cache", ["Climbing stairs: you climb n steps, taking 1 or 2 steps at a time."], { title: "Stairs with and without a cache", code: "from functools import lru_cache\n\ncalls = [0]\n\ndef ways_slow(n):\n    calls[0] += 1\n    if n <= 2:\n        return n\n    return ways_slow(n - 1) + ways_slow(n - 2)\n\n@lru_cache(maxsize=None)\ndef ways_fast(n):\n    if n <= 2:\n        return n\n    return ways_fast(n - 1) + ways_fast(n - 2)\n\nprint(\"slow answer\", ways_slow(20), \"calls\", calls[0])\nprint(\"fast answer\", ways_fast(20))\nprint(\"fast misses\", ways_fast.cache_info().misses)\n", explanation: "Both functions give the same answer. The slow one makes thousands of calls. The cached one computes each value of n only once. A miss is a call that had to compute. Output: slow answer 10946 calls 13529 / fast answer 10946 / fast misses 20" }, {
+          table: {
+            caption: "How remembering results saves work",
+            headers: ["Step","Fibonacci example"],
+            rows: [
+              ["Rule","F(0) = 0 and F(1) = 1. Add the two previous values for each later term."],
+              ["Repeated work","F(5) needs F(4) and F(3). Computing F(4) also needs F(3)."],
+              ["Memoisation","Save F(3) = 2 the first time. Look it up the next time."],
+              ["Build from the bottom","Start at 0 and 1. Fill the next values in order to get 1, 2, 3 and 5."],
+            ],
+          },
+          bullets: [
+            "The ways to reach step n equal the ways to reach n-1 plus n-2.",
+            "Plain recursion solves the same small problem again and again.",
+            "These repeats are called overlapping subproblems.",
+            "Memoisation means saving each answer the first time. functools.lru_cache does this for you.",
+            "Its arguments must be hashable, so lists will not work.",
+          ],
+        }),
+        sec("Bottom-up table: coin change", ["Bottom-up means you skip recursion."], { title: "Fewest coins with a table", code: "def min_coins(coins, amount):\n    big = amount + 1\n    table = [0] + [big] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and table[a - c] + 1 < table[a]:\n                table[a] = table[a - c] + 1\n    return table[amount] if table[amount] != big else -1\n\ndef greedy(coins, amount):\n    count = 0\n    for c in sorted(coins, reverse=True):\n        count += amount // c\n        amount %= c\n    return count\n\nprint(\"table\", min_coins([1, 5, 6, 9], 11))\nprint(\"greedy\", greedy([1, 5, 6, 9], 11))\nprint(\"impossible\", min_coins([2], 3))\n", explanation: "table[a] holds the fewest coins for amount a. The value big means not reachable yet. The greedy answer is worse here. We return -1 when no way exists. Output: table 2 / greedy 3 / impossible -1" }, {
+          bullets: [
+            "You fill a table from the smallest case upward.",
+            "Each cell uses cells you already filled.",
+            "Coin change asks for the fewest coins that make an amount.",
+            "Do not pick the biggest coin first.",
+            "That greedy idea can fail.",
+            "The table checks every coin for every amount, so it is correct.",
+          ],
+        }),
+        sec("Longest common subsequence", ["A subsequence keeps the order of letters but may skip some."], { title: "LCS length with a 2D table", code: "def lcs(a, b):\n    rows = len(a) + 1\n    cols = len(b) + 1\n    table = [[0] * cols for _ in range(rows)]\n    for i in range(1, rows):\n        for j in range(1, cols):\n            if a[i - 1] == b[j - 1]:\n                table[i][j] = table[i - 1][j - 1] + 1\n            else:\n                table[i][j] = max(table[i - 1][j],\n                                  table[i][j - 1])\n    return table[len(a)][len(b)]\n\nprint(lcs(\"ABCBDAB\", \"BDCABA\"))\nprint(lcs(\"python\", \"typhon\"))\nprint(lcs(\"abc\", \"xyz\"))\n", explanation: "The table has one extra row and column of zeros for empty strings. Each cell is filled once, so the work is about len(a) times len(b). Plain recursion would take far longer. Output: 4 / 4 / 0" }, {
+          bullets: [
+            "It is not the same as a substring, which must be continuous.",
+            "The longest common subsequence (LCS) is the longest one found in both strings.",
+            "Use a 2D table.",
+            "Cell [i][j] is the LCS length of the first i letters of a and the first j letters of b.",
+            "If the letters match, add 1 to the diagonal cell.",
+            "If not, take the larger of the cell above and the cell to the left.",
+          ],
+        }),
       ],
       takeaways: ["Overlapping subproblems means the same small question is asked many times. Save each answer once.", "lru_cache is top-down memoisation. Bottom-up fills a table from small cases and avoids deep recursion.", "Greedy can fail for coin change. A table that tries every coin is always correct."],
       mistakes: ["Passing a list to a function with lru_cache. Lists are not hashable, so Python raises TypeError. Use a tuple.", "Trusting the biggest-coin-first idea for coin change. It fails for some coin sets, such as 1, 3 and 4.", "Mixing up subsequence and substring in LCS. A subsequence may skip letters, so it need not be continuous."],

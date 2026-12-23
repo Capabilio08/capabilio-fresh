@@ -32,9 +32,9 @@ export async function POST(request: Request) {
   if (!limit.allowed) return rateLimitedResponse(limit.remaining);
   const parsed = await parseBody(request, RoleChangeBodySchema);
   if ("error" in parsed) return parsed.error;
-  const { careerId, reason, details, typed } = parsed.body;
+  const { careerId, reason, details, typed, confident } = parsed.body;
   const service = createServiceClient();
-  const result = await changePrimaryRole(service, auth.userId, { careerId, reason, details });
+  const result = await changePrimaryRole(service, auth.userId, { careerId, reason, details, confident });
   if (!result.ok) return respond(result);
   if (typed) await rememberStudentAlias(service as unknown as Db, careerId, typed).catch(() => undefined);
   after(() => warmPrimaryCareerPool(auth.userId));

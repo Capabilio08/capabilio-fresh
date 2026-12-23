@@ -84,6 +84,9 @@ export function publicExercise(e: StoredExercise): PublicExercise {
 }
 
 export type TopicSource = { kind: "topic"; nodeKey: string } | { kind: "track"; track: string; lessonKey: string };
+/** Lessons about ideas and setup, not code a learner can write: no coding exercise is made for them, and their questions finish the step. */
+const CONCEPT_ONLY = new Set(["c:what-is-c", "c:c-vs-cpp", "c:setup-compiler", "java:what-is-java", "java:java-vs-cpp", "java:setup-jdk", "python:what-is-python", "python:python-vs-others", "python:setup-python", "cpp:what-is-cpp", "cpp:cpp-vs-c", "cpp:setup-cpp", "javascript:what-is-js", "javascript:js-vs-java", "javascript:setup-js", "csharp:what-is-csharp", "csharp:csharp-vs-java", "csharp:setup-csharp"]);
+export const hasCodingPractice = (track: string, lessonKey: string): boolean => !CONCEPT_ONLY.has(`${track}:${lessonKey}`);
 export const topicKeyFor = (s: TopicSource): string => (s.kind === "topic" ? `topic:${s.nodeKey}` : `track:${s.track}:${s.lessonKey}`);
 
 const LANGUAGE_NAME: Record<RunnableLanguage, string> = { python: "Python 3", java: "Java 21 (class Main with public static void main)", c: "C (gcc, C17)", cpp: "C++ (g++, C++17)", javascript: "JavaScript (Node 20)", typescript: "TypeScript", csharp: "C# (.NET 10, class Program with static void Main)" };

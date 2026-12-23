@@ -11,7 +11,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { TRACKS } from "@/lib/languages";
 import { allLessons } from "@/lib/languages/types";
 import { judge0Configured } from "@/lib/code-execution/judge0";
-import { isExerciseLanguage, topicKeyFor } from "@/lib/practice/practice";
+import { hasCodingPractice, isExerciseLanguage, topicKeyFor } from "@/lib/practice/practice";
 import { generateVerified, storeExercises, type TopicInfo } from "@/lib/practice/server";
 import { untyped } from "@/lib/org/db";
 
@@ -36,6 +36,7 @@ for (const track of TRACKS) {
   if (!isExerciseLanguage(track.runnerLanguage, judge0Configured())) { skipped.set(track.title, allLessons(track).length); continue; }
   for (const l of allLessons(track)) {
     if (onlyLesson && l.key !== onlyLesson) continue;
+    if (!hasCodingPractice(track.key, l.key)) continue;
     const key = topicKeyFor({ kind: "track", track: track.key, lessonKey: l.key });
     if ((stored.get(key) ?? 0) >= MIN_STORED && !onlyLesson) continue;
     todo.push({ key, title: l.title, summary: l.lesson.summary, language: track.runnerLanguage as TopicInfo["language"] });

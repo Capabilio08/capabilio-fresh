@@ -580,8 +580,10 @@ export async function startSession(db: Db, userId: string, layer: Layer, opts: {
     }
     if (careerId) {
       const start = await startRating(db);
-      // Every new role assessment starts at the start rating (400), whatever the student was rated in this role before: a role they move to starts fresh.
-      await db.from("student_career_elo").upsert({ student_id: userId, career_id: careerId, rating: start }, { onConflict: "student_id,career_id" });
+      // A role the student has no rating for yet starts at the base rating — their first-ever assessment, or a role they have just
+      // switched into (role-switch.ts itself never sets one, so this is what gives a newly entered role its fresh start). A role they
+      // already have a rating for keeps it: ignoreDuplicates skips the write instead of wiping a retake back to the base rating.
+      await db.from("student_career_elo").upsert({ student_id: userId, career_id: careerId, rating: start }, { onConflict: "student_id,career_id", ignoreDuplicates: true });
       const { data: elo } = await db.from("student_career_elo").select("rating").eq("student_id", userId).eq("career_id", careerId).single();
       startingElo = elo?.rating ?? start;
     }

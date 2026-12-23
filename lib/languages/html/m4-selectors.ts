@@ -9,9 +9,35 @@ export const selectorsDeep: TrackModule = {
     lesson("combinators-pseudo", "Combinators and pseudo-classes", 13, {
       summary: "Combinators pick elements by their place in the page. Pseudo-classes pick elements by state or position. Attribute selectors pick by HTML attributes. Commas let one rule style many selectors.",
       sections: [
-        sec("Combinators: pick by family", ["A combinator is a symbol between two selectors. It says how the two elements are related. A space is the descendant combinator. It matches any depth inside.", "The symbol > matches direct children only. The symbol + matches the very next sibling. A sibling shares the same parent. The symbol ~ matches all later siblings with the same parent."], { title: "Four combinators in one page", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Combinators</title><style>\ndiv p{color:blue}\ndiv>p{font-weight:bold}\nh2+p{background:#ff9}\nh2~p{border-left:4px solid green;padding-left:6px}\n</style></head><body>\n<h2>Head</h2>\n<p>P1 after h2</p>\n<p>P2 after h2</p>\n<div><p>P3 child</p><section><p>P4 deep</p></section></div>\n</body></html>\n", explanation: "P3 and P4 are blue, because both are inside the div. Only P3 is bold, because P4 is not a direct child. Only P1 has the yellow background, because + takes just the next sibling. P1 and P2 get a green left line." }),
-        sec("Pseudo-classes: pick by state or position", ["A pseudo-class starts with a colon. It matches an element in a certain state or place. :hover matches while the mouse is over it. :focus matches the element that has keyboard focus, such as a link reached with the Tab key.", "Position pseudo-classes use the parent's list of children. :first-child and :last-child match the first and last. :nth-child(2) matches the second. :not() matches elements that do not fit the selector inside it. Trap: touch screens have no real hover, so never hide key content behind :hover."], { title: "Position and state in a menu", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Pseudo</title><style>\nul{padding:0;list-style:none}\na{color:inherit}\nli:first-child{font-weight:bold}\nli:last-child{color:red}\nli:nth-child(2){background:#ff9}\nli:not(:last-child){border-bottom:1px solid gray}\na:hover{background:#cfc}\na:focus{outline:3px solid blue}\n</style></head><body><ul>\n<li><a href=\"#\">Home</a></li><li><a href=\"#\">Courses</a></li><li><a href=\"#\">Fees</a></li><li><a href=\"#\">Contact</a></li></ul>\n</body></html>\n", explanation: "Home is bold. Courses has a yellow background. Contact is red. The first three items have a grey line below, because they are not the last child. A link turns light green on hover and gets a blue outline on focus." }),
-        sec("Attribute selectors and grouping", ["An attribute selector matches an HTML attribute. Write it in square brackets, like input[type=text]. It matches only inputs that have type=\"text\" written in the HTML. An input with no type attribute does not match, even though browsers treat it as text.", "Grouping puts a comma between selectors. They share one block of declarations. Trap: if one selector in the group is invalid, the browser drops the whole rule. Check each selector for typing mistakes."], { title: "Style inputs by type", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Attributes</title><style>\nh1,h2{color:navy;font-family:Arial}\ninput[type=text]{background:#efe}\ninput[type=email],input[type=password]{background:#eef}\n</style></head><body>\n<h1>Join</h1><h2>Form</h2>\n<form>\n<label for=\"n\">Name</label> <input id=\"n\" type=\"text\"><br>\n<label for=\"e\">Email</label> <input id=\"e\" type=\"email\"><br>\n<label for=\"p\">Pass</label> <input id=\"p\" type=\"password\"></form>\n</body></html>\n", explanation: "The h1 and h2 are both navy and use Arial, from one rule. The name box is light green. The email and password boxes are light blue, from one grouped rule." }),
+        sec("Combinators: pick by family", ["A combinator is a symbol between two selectors."], { title: "Four combinators in one page", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Combinators</title><style>\ndiv p{color:blue}\ndiv>p{font-weight:bold}\nh2+p{background:#ff9}\nh2~p{border-left:4px solid green;padding-left:6px}\n</style></head><body>\n<h2>Head</h2>\n<p>P1 after h2</p>\n<p>P2 after h2</p>\n<div><p>P3 child</p><section><p>P4 deep</p></section></div>\n</body></html>\n", explanation: "P3 and P4 are blue, because both are inside the div. Only P3 is bold, because P4 is not a direct child. Only P1 has the yellow background, because + takes just the next sibling. P1 and P2 get a green left line." }, {
+          bullets: [
+            "It says how the two elements are related.",
+            "A space is the descendant combinator.",
+            "It matches any depth inside.",
+            "The symbol > matches direct children only.",
+            "The symbol + matches the very next sibling.",
+            "A sibling shares the same parent.",
+            "The symbol ~ matches all later siblings with the same parent.",
+          ],
+        }),
+        sec("Pseudo-classes: pick by state or position", ["A pseudo-class starts with a colon."], { title: "Position and state in a menu", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Pseudo</title><style>\nul{padding:0;list-style:none}\na{color:inherit}\nli:first-child{font-weight:bold}\nli:last-child{color:red}\nli:nth-child(2){background:#ff9}\nli:not(:last-child){border-bottom:1px solid gray}\na:hover{background:#cfc}\na:focus{outline:3px solid blue}\n</style></head><body><ul>\n<li><a href=\"#\">Home</a></li><li><a href=\"#\">Courses</a></li><li><a href=\"#\">Fees</a></li><li><a href=\"#\">Contact</a></li></ul>\n</body></html>\n", explanation: "Home is bold. Courses has a yellow background. Contact is red. The first three items have a grey line below, because they are not the last child. A link turns light green on hover and gets a blue outline on focus." }, {
+          bullets: [
+            "It matches an element in a certain state or place. :hover matches while the mouse is over it. :focus matches the element that has keyboard focus, such as a link reached with the Tab key.",
+            "Position pseudo-classes use the parent's list of children. :first-child and :last-child match the first and last. :nth-child(2) matches the second. :not() matches elements that do not fit the selector inside it.",
+            "Trap: touch screens have no real hover, so never hide key content behind :hover.",
+          ],
+        }),
+        sec("Attribute selectors and grouping", ["An attribute selector matches an HTML attribute."], { title: "Style inputs by type", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Attributes</title><style>\nh1,h2{color:navy;font-family:Arial}\ninput[type=text]{background:#efe}\ninput[type=email],input[type=password]{background:#eef}\n</style></head><body>\n<h1>Join</h1><h2>Form</h2>\n<form>\n<label for=\"n\">Name</label> <input id=\"n\" type=\"text\"><br>\n<label for=\"e\">Email</label> <input id=\"e\" type=\"email\"><br>\n<label for=\"p\">Pass</label> <input id=\"p\" type=\"password\"></form>\n</body></html>\n", explanation: "The h1 and h2 are both navy and use Arial, from one rule. The name box is light green. The email and password boxes are light blue, from one grouped rule." }, {
+          bullets: [
+            "Write it in square brackets, like input[type=text].",
+            "It matches only inputs that have type=\"text\" written in the HTML.",
+            "An input with no type attribute does not match, even though browsers treat it as text.",
+            "Grouping puts a comma between selectors.",
+            "They share one block of declarations.",
+            "Trap: if one selector in the group is invalid, the browser drops the whole rule.",
+            "Check each selector for typing mistakes.",
+          ],
+        }),
       ],
       takeaways: ["Space means any depth, > means direct child, + means next sibling, ~ means all later siblings.", "Pseudo-classes such as :hover, :focus, :first-child and :not() match by state or position.", "Attribute selectors match written attributes. One invalid selector in a comma group breaks the whole rule."],
       mistakes: ["Using a space when you mean >. A space also matches deeper descendants, not only direct children.", "Thinking h2+p styles all paragraphs after the h2. It styles only the one right after it. Use ~ for all.", "Writing input[type=text] and expecting it to match an input with no type attribute. It does not match."],
@@ -25,9 +51,43 @@ export const selectorsDeep: TrackModule = {
     lesson("specificity-cascade", "Specificity and the cascade", 14, {
       summary: "When many rules match one element, the browser scores each selector. Higher specificity wins. On a tie, the later rule wins. Some properties inherit. Use DevTools to see which rule won and why.",
       sections: [
-        sec("How specificity is counted", ["Many rules can match one element. The browser must choose one value. It gives each selector a score called specificity. A more specific rule points at the element more exactly, so it wins.", "Count four groups, strongest first: inline style, ids, classes, elements. Classes also include attributes like [type] and pseudo-classes like :hover. Compare group by group. One id beats ten classes. If scores tie, the rule written later wins. This is source order."], { title: "Three paragraphs, three winners", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Specificity</title><style>\np{color:red}\np.note{color:green}\n.note{color:blue}\n#top{color:purple}\n.x{color:orange}\n.x{color:brown}\n</style></head><body>\n<p id=\"top\" class=\"note\">One</p>\n<p class=\"note\">Two</p>\n<p class=\"x\">Three</p>\n</body></html>\n", explanation: "One is purple, because an id beats any class. Two is green: p.note has a class and an element, which beats .note alone, even though .note comes later. Three is brown: the scores tie, so the later rule wins." }),
-        sec("Inheritance and !important", ["Some properties pass from a parent to its children. This is called inheritance. Text properties inherit: color, font-family, font-size, line-height, text-align. Box properties do not: border, margin, padding, background, width.", "Adding !important to a declaration makes it beat normal rules, even an id rule. Avoid it. To beat it later, you need another !important with equal or higher specificity. Your CSS becomes a fight. Fix the selector or the order instead."], { title: "Color inherits, border does not", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Inherit</title><style>\nbody{color:navy;border:2px solid red;padding:8px}\n#x{color:orange}\n.b{color:green!important}\n</style></head><body>\n<p>One</p>\n<p id=\"x\" class=\"b\">Two</p>\n</body></html>\n", explanation: "One is navy, inherited from body. The red border is drawn only around the body, because border does not inherit. Two is green: !important beats the id rule, so orange never shows." }),
-        sec("Reading the Styles panel", ["DevTools is a tool built into the browser. Press F12, or right-click an element and choose Inspect. Click an element in the Elements panel. The Styles panel (called Rules in Firefox) lists every rule that matches it.", "Rules are listed with the winner at the top. A losing declaration has a line through it. The section \"Inherited from body\" shows values passed down from a parent. Edits you type there are temporary and vanish on reload. Copy good changes into your file."], { title: "A page to inspect", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Inspect me</title><style>\nbody{font-family:Arial}\nh1{color:gray;font-size:28px}\n.title{color:teal}\n</style></head><body>\n<h1 class=\"title\">Hello</h1>\n</body></html>\n", explanation: "The heading shows teal text. In the Styles panel, .title{color:teal} is listed above the h1 rule. The line color:gray inside the h1 rule has a line through it. The font-family value appears under \"Inherited from body\"." }),
+        sec("How specificity is counted", ["Many rules can match one element."], { title: "Three paragraphs, three winners", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Specificity</title><style>\np{color:red}\np.note{color:green}\n.note{color:blue}\n#top{color:purple}\n.x{color:orange}\n.x{color:brown}\n</style></head><body>\n<p id=\"top\" class=\"note\">One</p>\n<p class=\"note\">Two</p>\n<p class=\"x\">Three</p>\n</body></html>\n", explanation: "One is purple, because an id beats any class. Two is green: p.note has a class and an element, which beats .note alone, even though .note comes later. Three is brown: the scores tie, so the later rule wins." }, {
+          bullets: [
+            "The browser must choose one value.",
+            "It gives each selector a score called specificity.",
+            "A more specific rule points at the element more exactly, so it wins.",
+            "Count four groups, strongest first: inline style, ids, classes, elements.",
+            "Classes also include attributes like [type] and pseudo-classes like :hover.",
+            "Compare group by group.",
+            "One id beats ten classes.",
+            "If scores tie, the rule written later wins.",
+            "This is source order.",
+          ],
+        }),
+        sec("Inheritance and !important", ["Some properties pass from a parent to its children."], { title: "Color inherits, border does not", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Inherit</title><style>\nbody{color:navy;border:2px solid red;padding:8px}\n#x{color:orange}\n.b{color:green!important}\n</style></head><body>\n<p>One</p>\n<p id=\"x\" class=\"b\">Two</p>\n</body></html>\n", explanation: "One is navy, inherited from body. The red border is drawn only around the body, because border does not inherit. Two is green: !important beats the id rule, so orange never shows." }, {
+          bullets: [
+            "This is called inheritance.",
+            "Text properties inherit: color, font-family, font-size, line-height, text-align.",
+            "Box properties do not: border, margin, padding, background, width.",
+            "Adding !important to a declaration makes it beat normal rules, even an id rule.",
+            "Try a more specific selector before adding !important.",
+            "To beat it later, you need another !important with equal or higher specificity.",
+            "Your CSS becomes a fight.",
+            "Fix the selector or the order instead.",
+          ],
+        }),
+        sec("Reading the Styles panel", ["DevTools is a tool built into the browser."], { title: "A page to inspect", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Inspect me</title><style>\nbody{font-family:Arial}\nh1{color:gray;font-size:28px}\n.title{color:teal}\n</style></head><body>\n<h1 class=\"title\">Hello</h1>\n</body></html>\n", explanation: "The heading shows teal text. In the Styles panel, .title{color:teal} is listed above the h1 rule. The line color:gray inside the h1 rule has a line through it. The font-family value appears under \"Inherited from body\"." }, {
+          bullets: [
+            "Press F12, or right-click an element and choose Inspect.",
+            "Click an element in the Elements panel.",
+            "The Styles panel (called Rules in Firefox) lists every rule that matches it.",
+            "Rules are listed with the winner at the top.",
+            "A losing declaration has a line through it.",
+            "The section \"Inherited from body\" shows values passed down from a parent.",
+            "Edits you type there are temporary and vanish on reload.",
+            "Copy good changes into your file.",
+          ],
+        }),
       ],
       takeaways: ["Score order: inline style, then ids, then classes, then elements. Compare group by group.", "If scores tie, the later rule wins. Text properties inherit; box properties do not.", "Avoid !important. In DevTools, struck-through lines are the rules that lost."],
       mistakes: ["Thinking ten classes beat one id. Each group is compared on its own, so one id wins.", "Using !important to fix a problem, instead of finding why the other rule wins.", "Moving a rule later in the file and expecting it to win, when the earlier rule has a higher score."],
@@ -41,9 +101,34 @@ export const selectorsDeep: TrackModule = {
     lesson("pseudo-elements-vars", "Pseudo-elements and CSS variables", 12, {
       summary: "Pseudo-elements style parts of an element, like its first line or its selected text. CSS variables store a value once, so you can change a whole theme from one place.",
       sections: [
-        sec("::before and ::after", ["A pseudo-element is a part of an element that you can style, without adding extra HTML. ::before adds something just inside the start of an element. ::after adds it just inside the end.", "These two need the content property. Without content, nothing shows. Use them only for decoration, like icons. Screen readers may skip or misread this text, and users cannot select it."], { title: "A star and an arrow", code: "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Before and after</title>\n<style>\nh2::before{content:\"★ \";color:orange}\na.ext::after{content:\" ↗\";color:crimson}\n</style></head><body>\n<h2>Our courses</h2>\n<p><a class=\"ext\" href=\"https://example.com\">Read the syllabus</a></p>\n</body></html>\n", explanation: "The heading shows an orange star before the words. The link shows a crimson arrow after its text. Neither the star nor the arrow is in the HTML. Both come from CSS content." }),
-        sec("::first-line and ::selection", ["::first-line styles only the first line of a block of text, such as a paragraph. The browser decides which words are on that line. If the window gets narrower, fewer words get the style.", "::selection styles text that the user highlights with the mouse. Only a few properties work, such as color and background-color. Properties like font-size or margin are ignored. Keep strong contrast so the text stays readable."], { title: "Bold first line, gold selection", code: "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Line and selection</title>\n<style>\np{width:260px;font-size:18px}\np::first-line{font-weight:bold;color:navy}\np::selection{background:gold;color:black}\n</style></head><body>\n<p>CSS can style the first line of a paragraph. The rest stays normal. Select this text to see gold.</p>\n</body></html>\n", explanation: "The first line of the paragraph is bold and navy. The other lines look normal. When you drag the mouse over the text, the highlight is gold with black letters." }),
-        sec("CSS variables and themes", ["A custom property is a name you invent. It starts with two dashes, like --brand. Put it on :root, which is the html element, so every element can use it. Read it with var(--brand).", "var() can take a second value, called a fallback: var(--accent, gray). The browser uses gray only if --accent is not defined. Now change one line, --brand, and every rule that uses it changes too."], { title: "One variable, a whole theme", code: "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Variables</title>\n<style>\n:root{--brand:teal}\nbody{font-family:sans-serif}\nh1{color:var(--brand)}\nbutton{background:var(--brand);color:white;border:0;padding:8px 14px}\np{border-left:4px solid var(--accent,gray);padding-left:8px}\n</style></head><body>\n<h1>Shop</h1><p>Sale today</p><button>Buy</button>\n</body></html>\n", explanation: "The heading is teal and the button is teal with white text. The paragraph has a gray left border, because --accent is not defined. Change teal to crimson and both the heading and the button change." }),
+        sec("::before and ::after", ["A pseudo-element is a part of an element that you can style, without adding extra HTML. ::before adds something just inside the start of an element. ::after adds it just inside the end."], { title: "A star and an arrow", code: "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Before and after</title>\n<style>\nh2::before{content:\"★ \";color:orange}\na.ext::after{content:\" ↗\";color:crimson}\n</style></head><body>\n<h2>Our courses</h2>\n<p><a class=\"ext\" href=\"https://example.com\">Read the syllabus</a></p>\n</body></html>\n", explanation: "The heading shows an orange star before the words. The link shows a crimson arrow after its text. Neither the star nor the arrow is in the HTML. Both come from CSS content." }, {
+          bullets: [
+            "These two need the content property.",
+            "Without content, nothing shows.",
+            "Use them only for decoration, like icons.",
+            "Screen readers may skip or misread this text, and users cannot select it.",
+          ],
+        }),
+        sec("::first-line and ::selection", ["::first-line styles only the first line of a block of text, such as a paragraph."], { title: "Bold first line, gold selection", code: "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Line and selection</title>\n<style>\np{width:260px;font-size:18px}\np::first-line{font-weight:bold;color:navy}\np::selection{background:gold;color:black}\n</style></head><body>\n<p>CSS can style the first line of a paragraph. The rest stays normal. Select this text to see gold.</p>\n</body></html>\n", explanation: "The first line of the paragraph is bold and navy. The other lines look normal. When you drag the mouse over the text, the highlight is gold with black letters." }, {
+          bullets: [
+            "The browser decides which words are on that line.",
+            "If the window gets narrower, fewer words get the style.",
+            "::selection styles text that the user highlights with the mouse.",
+            "Only a few properties work, such as color and background-color.",
+            "Properties like font-size or margin are ignored.",
+            "Keep strong contrast so the text stays readable.",
+          ],
+        }),
+        sec("CSS variables and themes", ["A custom property is a name you invent."], { title: "One variable, a whole theme", code: "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Variables</title>\n<style>\n:root{--brand:teal}\nbody{font-family:sans-serif}\nh1{color:var(--brand)}\nbutton{background:var(--brand);color:white;border:0;padding:8px 14px}\np{border-left:4px solid var(--accent,gray);padding-left:8px}\n</style></head><body>\n<h1>Shop</h1><p>Sale today</p><button>Buy</button>\n</body></html>\n", explanation: "The heading is teal and the button is teal with white text. The paragraph has a gray left border, because --accent is not defined. Change teal to crimson and both the heading and the button change." }, {
+          bullets: [
+            "It starts with two dashes, like --brand.",
+            "Put it on :root, which is the html element, so every element can use it.",
+            "Read it with var(--brand).",
+            "var() can take a second value, called a fallback: var(--accent, gray).",
+            "The browser uses gray only if --accent is not defined.",
+            "Now change one line, --brand, and every rule that uses it changes too.",
+          ],
+        }),
       ],
       takeaways: ["::before and ::after add decorative content inside an element, and they need the content property.", "::first-line and ::selection style a part of the text, and ::selection allows only a few properties.", "Define --brand on :root, use var(--brand), and change one line to change the theme."],
       mistakes: ["Writing h2::before{color:red} with no content property. The browser creates nothing, so you see nothing.", "Putting important text in content. Some screen readers skip it, and users cannot select or copy it.", "Misspelling a variable name, like var(--colour) when you defined --color. The variable is then undefined, so the fallback is used, or the property is ignored."],
@@ -57,9 +142,45 @@ export const selectorsDeep: TrackModule = {
     lesson("organising-css", "Organising CSS: naming and reset", 12, {
       summary: "Keep CSS easy to read and change. Use a small reset, border-box sizing, short class names, flat selectors, a few utility classes, clear comments, and a steady file order.",
       sections: [
-        sec("A small reset and border-box", ["A reset is a few rules at the top of your CSS. It removes differences between browsers. Keep it small. Set margin to 0 on body, and on headings and paragraphs if you want. Do not remove the focus outline from links and buttons, because keyboard users need it.", "By default, width counts only the content. Padding and border are added on top. This surprises many students. With box-sizing: border-box, width includes padding and border. Then a box with width 200px stays 200px wide. Set it once for all elements."], { title: "Reset with border-box", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Reset</title><style>\n*,*::before,*::after{box-sizing:border-box}\nbody{margin:0;font-family:sans-serif}\nh1,p{margin:0}\n.box{width:200px;padding:20px;border:5px solid #333;background:#fde68a}\n</style></head><body><h1>Title</h1><p>Hello</p><div class=\"box\">Total width is 200px.</div></body></html>\n", explanation: "The yellow box is 200px wide in total, with its border and padding inside that width. The text area is 150px wide. Without border-box, the box would be 250px wide." }),
-        sec("Names, BEM and flat selectors", ["BEM stands for Block, Element, Modifier. A block is a whole part, like card. An element is a part inside it, written card__title. A modifier is a variant, written card--featured. Names show the purpose, so anyone can read them.", "Use one class for one purpose. Style with a single class, not a long chain like .page .side ul li a. Long chains are hard to override. They also break when the HTML changes. Flat selectors keep specificity low and predictable."], { title: "A BEM card", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>BEM</title><style>\n.card{border:1px solid #888;padding:12px;width:220px}\n.card__title{margin:0 0 8px;font-size:18px}\n.card__button{background:#0a58ca;color:#fff;border:0;padding:6px 12px}\n.card--featured{border-color:#d97706;background:#fff7e6}\n</style></head><body><div class=\"card card--featured\"><h2 class=\"card__title\">Course</h2><button class=\"card__button\">Join</button></div></body></html>\n", explanation: "The card shows an orange border and a cream background. Both come from card--featured. It sits after .card and has the same specificity, so it wins. Every selector is one class." }),
-        sec("Utilities, comments and file order", ["A utility class does one small job, like mt-16 for margin-top: 16px, or text-center. Use a few of them for small fixes. Do not build whole pages from them without a plan. Name them by the effect they give.", "Use comments to mark parts of the file: /* Reset */, /* Components */, /* Utilities */. Keep this order. Reset first, then components, then utilities. When two rules have equal specificity, the later one wins. So utilities placed last can override components."], { title: "Ordered file with a utility", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Order</title><style>\n/* 1. Reset */\n*,*::before,*::after{box-sizing:border-box}\n/* 2. Components */\n.btn{margin:0;padding:8px 14px;background:#0a58ca;color:#fff;border:0}\n/* 3. Utilities */\n.mt-16{margin-top:16px}\n.text-center{text-align:center}\n</style></head><body><div class=\"text-center\"><p>Welcome</p><button class=\"btn mt-16\">Start</button></div></body></html>\n", explanation: "The text and the button are centred. The button has 16px of space above it. .btn sets margin to 0, but .mt-16 comes later with equal specificity, so its margin-top wins." }),
+        sec("A small reset and border-box", ["A reset is a few rules at the top of your CSS."], { title: "Reset with border-box", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Reset</title><style>\n*,*::before,*::after{box-sizing:border-box}\nbody{margin:0;font-family:sans-serif}\nh1,p{margin:0}\n.box{width:200px;padding:20px;border:5px solid #333;background:#fde68a}\n</style></head><body><h1>Title</h1><p>Hello</p><div class=\"box\">Total width is 200px.</div></body></html>\n", explanation: "The yellow box is 200px wide in total, with its border and padding inside that width. The text area is 150px wide. Without border-box, the box would be 250px wide." }, {
+          bullets: [
+            "It removes differences between browsers.",
+            "Keep it small.",
+            "Set margin to 0 on body, and on headings and paragraphs if you want.",
+            "Do not remove the focus outline from links and buttons, because keyboard users need it.",
+            "By default, width counts only the content.",
+            "Padding and border are added on top.",
+            "This surprises many students.",
+            "With box-sizing: border-box, width includes padding and border.",
+            "Then a box with width 200px stays 200px wide.",
+            "Set it once for all elements.",
+          ],
+        }),
+        sec("Names, BEM and flat selectors", ["BEM stands for Block, Element, Modifier."], { title: "A BEM card", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>BEM</title><style>\n.card{border:1px solid #888;padding:12px;width:220px}\n.card__title{margin:0 0 8px;font-size:18px}\n.card__button{background:#0a58ca;color:#fff;border:0;padding:6px 12px}\n.card--featured{border-color:#d97706;background:#fff7e6}\n</style></head><body><div class=\"card card--featured\"><h2 class=\"card__title\">Course</h2><button class=\"card__button\">Join</button></div></body></html>\n", explanation: "The card shows an orange border and a cream background. Both come from card--featured. It sits after .card and has the same specificity, so it wins. Every selector is one class." }, {
+          bullets: [
+            "A block is a whole part, like card.",
+            "An element is a part inside it, written card__title.",
+            "A modifier is a variant, written card--featured.",
+            "Names show the purpose, so anyone can read them.",
+            "Use one class for one purpose.",
+            "Style with a single class, not a long chain like .page .side ul li a.",
+            "Long chains are hard to override.",
+            "They also break when the HTML changes.",
+            "Flat selectors keep specificity low and predictable.",
+          ],
+        }),
+        sec("Utilities, comments and file order", ["A utility class does one small job, like mt-16 for margin-top: 16px, or text-center."], { title: "Ordered file with a utility", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Order</title><style>\n/* 1. Reset */\n*,*::before,*::after{box-sizing:border-box}\n/* 2. Components */\n.btn{margin:0;padding:8px 14px;background:#0a58ca;color:#fff;border:0}\n/* 3. Utilities */\n.mt-16{margin-top:16px}\n.text-center{text-align:center}\n</style></head><body><div class=\"text-center\"><p>Welcome</p><button class=\"btn mt-16\">Start</button></div></body></html>\n", explanation: "The text and the button are centred. The button has 16px of space above it. .btn sets margin to 0, but .mt-16 comes later with equal specificity, so its margin-top wins." }, {
+          bullets: [
+            "Use a few of them for small fixes.",
+            "Do not build whole pages from them without a plan.",
+            "Name them by the effect they give.",
+            "Use comments to mark parts of the file: /* Reset */, /* Components */, /* Utilities */.",
+            "Keep this order.",
+            "Reset first, then components, then utilities.",
+            "When two rules have equal specificity, the later one wins.",
+            "So utilities placed last can override components.",
+          ],
+        }),
       ],
       takeaways: ["Set box-sizing: border-box on all elements so width includes padding and border.", "Use single-class selectors with clear names, such as BEM: block, block__element, block--modifier.", "Order the file as reset, components, utilities, and add short comments to mark each part."],
       mistakes: ["Writing long selectors like .page .side ul li a. They are hard to override and break when the HTML changes.", "Removing the focus outline in a reset and giving nothing in its place. Keyboard users then cannot see where they are.", "Putting utility classes before component rules. A later component rule with equal specificity then overrides the utility."],

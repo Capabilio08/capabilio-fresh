@@ -1,7 +1,8 @@
 import { withChallenges, withCodeQuestions, type Track } from "../types";
 import { extraChallenges } from "./challenges-extra";
 import { codeQuestions } from "./code-questions";
-import { basics, control } from "./m1-basics-control";
+import { basics } from "./m1-basics";
+import { control } from "./m1-basics-control";
 import { functions, data } from "./m2-functions-data";
 import { oop, tools } from "./m3-oop-tools";
 import { textTools } from "./m4-text";

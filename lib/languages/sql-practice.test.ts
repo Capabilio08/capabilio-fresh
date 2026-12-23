@@ -5,7 +5,10 @@ import { practiceDone, PRACTICE_PASSES_NEEDED } from "./practice-rules";
 import { judgeSqlChallenge } from "./sql-judge";
 import type { SqlChallenge } from "./types";
 
-const lessons = sqlTrack.modules.flatMap((m) => m.lessons.map((l) => l.key));
+// These four introductory lessons are concept-only, like "what is C" and "install a compiler" in the other tracks: the questions finish the
+// step, and there is no coding task to write by hand for them.
+const CONCEPT_ONLY = new Set(["what-is-sql", "sql-vs-alternatives", "setup-sql", "sql-syntax"]);
+const lessons = sqlTrack.modules.flatMap((m) => m.lessons.map((l) => l.key)).filter((k) => !CONCEPT_ONLY.has(k));
 const tasks = Object.entries(lessonPractice).flatMap(([lesson, list]) => list.map((c, i) => [`${lesson} #${i + 1}`, c] as const));
 
 describe("SQL lesson practice", () => {

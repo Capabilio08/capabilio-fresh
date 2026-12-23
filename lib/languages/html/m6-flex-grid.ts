@@ -9,9 +9,47 @@ export const flexGridDeep: TrackModule = {
     lesson("flex-navbar-cards", "Flexbox patterns: navbar and card rows", 14, {
       summary: "Flexbox places items in a row or a column. You can space them, centre them, push one to the end, and let them share width. Two common results are a navbar and a row of cards.",
       sections: [
-        sec("The flex container and centring", ["Write display: flex on a parent. The parent is now a flex container. Its direct children are flex items. Items sit in a row by default. flex-direction: column stacks them instead.", "justify-content moves items along the main axis. align-items moves them across it. In a row, main is horizontal. In a column, main is vertical. gap adds space between items. To centre, use both properties with the value center."], { title: "Centre two items in a box", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Centre</title><style>\n.box{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;height:160px;background:#dde}\np{margin:0;padding:8px;background:#fff}\n</style></head><body><div class=\"box\"><p>First</p><p>Second</p></div></body></html>\n", explanation: "The browser shows a 160px tall light blue box. Two white labels are stacked, 8px apart, in its middle. The direction is column, so justify-content centres them up and down. align-items centres them left and right." }),
-        sec("Navbar with margin-left: auto", ["A navbar is a flex row. Put display: flex on the nav. Add align-items: center so the items line up vertically. Add gap so the links do not touch.", "Now you want one link at the far right, such as Login. Give that item margin-left: auto. An auto margin takes all the free space. This pushes the item to the end of the row. It works on one item only, so it is simple and safe."], { title: "A simple navbar", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Navbar</title><style>\nbody{margin:0;font-family:sans-serif}\nnav{display:flex;align-items:center;gap:16px;padding:12px;background:#234;color:#fff}\nnav a{color:#fff}\n.login{margin-left:auto}\n</style></head><body><nav><strong>MyCollege</strong><a href=\"#\">Home</a><a href=\"#\">Courses</a><a class=\"login\" href=\"#\">Login</a></nav></body></html>\n", explanation: "The browser shows a dark bar across the page with white text. MyCollege, Home and Courses sit together on the left. Login sits at the far right. Its auto left margin takes all the free space in the row." }),
-        sec("A row of cards with flex-wrap and flex: 1", ["flex-grow says how much of the free space an item takes. flex: 1 1 150px is short for grow 1, shrink 1, and a starting width of 150px. Equal cards then share the free space equally.", "By default, a flex row never wraps. Items shrink instead. Add flex-wrap: wrap so items move to a new line when they do not fit. A trap: the last card on a wrapped line grows to fill that line. It can look wider than the others."], { title: "Three cards that wrap", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Cards</title><style>\n.row{display:flex;flex-wrap:wrap;gap:12px}\n.card{flex:1 1 150px;padding:12px;background:#eef;border:1px solid #889}\nh2{margin:0 0 6px;font-size:18px}\n</style></head><body><div class=\"row\"><div class=\"card\"><h2>HTML</h2><p>Page structure.</p></div><div class=\"card\"><h2>CSS</h2><p>Page style.</p></div><div class=\"card\"><h2>Flex</h2><p>Layout in rows.</p></div></div></body></html>\n", explanation: "On a wide window, the browser shows three equal cards in one row, filling the width. On a narrow window, the cards wrap onto new lines. Then the last card stretches across its own line." }),
+        sec("The flex container and centring", ["Write display: flex on a parent."], { title: "Centre two items in a box", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Centre</title><style>\n.box{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;height:160px;background:#dde}\np{margin:0;padding:8px;background:#fff}\n</style></head><body><div class=\"box\"><p>First</p><p>Second</p></div></body></html>\n", explanation: "The browser shows a 160px tall light blue box. Two white labels are stacked, 8px apart, in its middle. The direction is column, so justify-content centres them up and down. align-items centres them left and right." }, {
+          table: {
+            caption: "Choose the right alignment property",
+            headers: ["Direction","justify-content acts along","align-items acts along"],
+            rows: [
+              ["row in horizontal writing","The horizontal axis","The vertical axis"],
+              ["column in horizontal writing","The vertical axis","The horizontal axis"],
+            ],
+          },
+          bullets: [
+            "The parent is now a flex container.",
+            "Its direct children are flex items.",
+            "Items sit in a row by default. flex-direction: column stacks them instead.",
+            "justify-content moves items along the main axis. align-items moves them across it.",
+            "In a row, main is horizontal.",
+            "In a column, main is vertical. gap adds space between items.",
+            "To centre, use both properties with the value center.",
+          ],
+        }),
+        sec("Navbar with margin-left: auto", ["A navbar is a flex row."], { title: "A simple navbar", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Navbar</title><style>\nbody{margin:0;font-family:sans-serif}\nnav{display:flex;align-items:center;gap:16px;padding:12px;background:#234;color:#fff}\nnav a{color:#fff}\n.login{margin-left:auto}\n</style></head><body><nav><strong>MyCollege</strong><a href=\"#\">Home</a><a href=\"#\">Courses</a><a class=\"login\" href=\"#\">Login</a></nav></body></html>\n", explanation: "The browser shows a dark bar across the page with white text. MyCollege, Home and Courses sit together on the left. Login sits at the far right. Its auto left margin takes all the free space in the row." }, {
+          bullets: [
+            "Put display: flex on the nav.",
+            "Add align-items: center so the items line up vertically.",
+            "Add gap so the links do not touch.",
+            "Now you want one link at the far right, such as Login.",
+            "Give that item margin-left: auto.",
+            "An auto margin takes all the free space.",
+            "This pushes the item to the end of the row.",
+            "It works on one item only, so it is simple and safe.",
+          ],
+        }),
+        sec("A row of cards with flex-wrap and flex: 1", ["flex-grow says how much of the free space an item takes. flex: 1 1 150px is short for grow 1, shrink 1, and a starting width of 150px."], { title: "Three cards that wrap", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Cards</title><style>\n.row{display:flex;flex-wrap:wrap;gap:12px}\n.card{flex:1 1 150px;padding:12px;background:#eef;border:1px solid #889}\nh2{margin:0 0 6px;font-size:18px}\n</style></head><body><div class=\"row\"><div class=\"card\"><h2>HTML</h2><p>Page structure.</p></div><div class=\"card\"><h2>CSS</h2><p>Page style.</p></div><div class=\"card\"><h2>Flex</h2><p>Layout in rows.</p></div></div></body></html>\n", explanation: "On a wide window, the browser shows three equal cards in one row, filling the width. On a narrow window, the cards wrap onto new lines. Then the last card stretches across its own line." }, {
+          bullets: [
+            "Equal cards then share the free space equally.",
+            "By default, a flex row never wraps.",
+            "Items shrink instead.",
+            "Add flex-wrap: wrap so items move to a new line when they do not fit.",
+            "A trap: the last card on a wrapped line grows to fill that line.",
+            "It can look wider than the others.",
+          ],
+        }),
       ],
       takeaways: ["Put display: flex on the parent, not on the items.", "justify-content follows the main axis. align-items follows the cross axis.", "Use margin-left: auto to push one item right, and flex-wrap with flex: 1 for card rows."],
       mistakes: ["Writing display: flex on the cards instead of on the parent that holds them. The cards will not line up in a row.", "Forgetting that flex-direction: column swaps the axes. Then justify-content works up and down, not left and right.", "Expecting cards to wrap without flex-wrap: wrap. By default they stay on one line and get narrower."],
@@ -25,9 +63,44 @@ export const flexGridDeep: TrackModule = {
     lesson("grid-templates", "Grid: columns, rows and areas", 14, {
       summary: "Grid places items in rows and columns. Use display grid on the parent, set columns with fr and repeat, add gap, span items across columns, and name areas for a full page layout.",
       sections: [
-        sec("Columns, fr, repeat and gap", ["Write display: grid on a parent. Its children become grid items. Then grid-template-columns sets the columns. The unit fr means one share of the free space. With 1fr 2fr, the second column is twice as wide.", "Writing 1fr 1fr 1fr is long. Use repeat(3, 1fr) instead. Items fill the cells row by row. The gap property adds space between rows and columns. It adds no space at the outer edges."], { title: "Two grids with fr, repeat and gap", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Grid columns</title>\n<style>\n.g,.r{display:grid;gap:10px;margin-bottom:10px}\n.g{grid-template-columns:1fr 2fr}\n.r{grid-template-columns:repeat(3,1fr)}\n.g div,.r div{background:#cde;padding:12px}\n</style>\n</head>\n<body>\n<div class=\"g\"><div>A</div><div>B</div></div>\n<div class=\"r\"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>\n</body>\n</html>\n", explanation: "The first grid has two columns. Box B is twice as wide as box A. The second grid has three equal columns. Boxes 4 and 5 move to a second row. A 10px gap separates all boxes." }),
-        sec("Span, auto rows and aligning", ["Use grid-column: span 2 to make an item cover two columns. Rows you did not define are made by the browser. These are auto rows. Use grid-auto-rows to set their height, for example 80px.", "Inside a cell, align-items moves items up or down. Values are start, center, end and stretch. Use justify-items for left and right. One item can differ with align-self. By default, items stretch to fill the cell."], { title: "Span, row height and alignment", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Span and align</title>\n<style>\n.g{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:80px;gap:8px;align-items:center;background:#eee}\n.g div{background:#fd9;padding:8px}\n.w{grid-column:span 2}\n.e{align-self:end}\n</style>\n</head>\n<body>\n<div class=\"g\">\n<div class=\"w\">Wide</div><div>B</div>\n<div>C</div><div class=\"e\">D</div><div>E</div>\n</div>\n</body>\n</html>\n", explanation: "Every row is 80px high. Wide covers columns one and two. B fills column three. Boxes are centred up and down in their cells. Box D sits at the bottom of its cell because of align-self: end." }),
-        sec("Page layout with areas", ["With grid-template-areas, you draw the layout with words. Each quoted string is one row. Each word is one column. Repeat a name to join cells. Then give an item grid-area with that name.", "Each area must be a solid rectangle. Every row needs the same number of names. A trap: this changes only the look. Screen readers and the Tab key follow the HTML order. Keep that order logical."], { title: "Header, nav, main and footer", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Areas</title>\n<style>\nbody{margin:0}\n.p{display:grid;gap:6px;min-height:100vh;grid-template-columns:140px 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:\"h h\" \"n m\" \"f f\"}\n.p>*{background:#cde;padding:10px}\nheader{grid-area:h}\nnav{grid-area:n}\nmain{grid-area:m}\nfooter{grid-area:f}\n</style>\n</head>\n<body>\n<div class=\"p\"><header>Top</header><nav>Menu</nav><main>Content</main><footer>Foot</footer></div>\n</body>\n</html>\n", explanation: "The header and footer stretch across both columns. The menu is a 140px column on the left. Content takes the rest of the width. The middle row grows to fill the page height." }),
+        sec("Columns, fr, repeat and gap", ["Write display: grid on a parent."], { title: "Two grids with fr, repeat and gap", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Grid columns</title>\n<style>\n.g,.r{display:grid;gap:10px;margin-bottom:10px}\n.g{grid-template-columns:1fr 2fr}\n.r{grid-template-columns:repeat(3,1fr)}\n.g div,.r div{background:#cde;padding:12px}\n</style>\n</head>\n<body>\n<div class=\"g\"><div>A</div><div>B</div></div>\n<div class=\"r\"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>\n</body>\n</html>\n", explanation: "The first grid has two columns. Box B is twice as wide as box A. The second grid has three equal columns. Boxes 4 and 5 move to a second row. A 10px gap separates all boxes." }, {
+          bullets: [
+            "Its children become grid items.",
+            "Then grid-template-columns sets the columns.",
+            "The unit fr means one share of the free space.",
+            "With 1fr 2fr, the second column is twice as wide.",
+            "Writing 1fr 1fr 1fr is long.",
+            "Use repeat(3, 1fr) instead.",
+            "Items fill the cells row by row.",
+            "The gap property adds space between rows and columns.",
+            "It adds no space at the outer edges.",
+          ],
+        }),
+        sec("Span, auto rows and aligning", ["Use grid-column: span 2 to make an item cover two columns."], { title: "Span, row height and alignment", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Span and align</title>\n<style>\n.g{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:80px;gap:8px;align-items:center;background:#eee}\n.g div{background:#fd9;padding:8px}\n.w{grid-column:span 2}\n.e{align-self:end}\n</style>\n</head>\n<body>\n<div class=\"g\">\n<div class=\"w\">Wide</div><div>B</div>\n<div>C</div><div class=\"e\">D</div><div>E</div>\n</div>\n</body>\n</html>\n", explanation: "Every row is 80px high. Wide covers columns one and two. B fills column three. Boxes are centred up and down in their cells. Box D sits at the bottom of its cell because of align-self: end." }, {
+          bullets: [
+            "Rows you did not define are made by the browser.",
+            "These are auto rows.",
+            "Use grid-auto-rows to set their height, for example 80px.",
+            "Inside a cell, align-items moves items up or down.",
+            "Values are start, center, end and stretch.",
+            "Use justify-items for left and right.",
+            "One item can differ with align-self.",
+            "By default, items stretch to fill the cell.",
+          ],
+        }),
+        sec("Page layout with areas", ["With grid-template-areas, you draw the layout with words."], { title: "Header, nav, main and footer", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Areas</title>\n<style>\nbody{margin:0}\n.p{display:grid;gap:6px;min-height:100vh;grid-template-columns:140px 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:\"h h\" \"n m\" \"f f\"}\n.p>*{background:#cde;padding:10px}\nheader{grid-area:h}\nnav{grid-area:n}\nmain{grid-area:m}\nfooter{grid-area:f}\n</style>\n</head>\n<body>\n<div class=\"p\"><header>Top</header><nav>Menu</nav><main>Content</main><footer>Foot</footer></div>\n</body>\n</html>\n", explanation: "The header and footer stretch across both columns. The menu is a 140px column on the left. Content takes the rest of the width. The middle row grows to fill the page height." }, {
+          bullets: [
+            "Each quoted string is one row.",
+            "Each word is one column.",
+            "Repeat a name to join cells.",
+            "Then give an item grid-area with that name.",
+            "Each area must be a solid rectangle.",
+            "Every row needs the same number of names.",
+            "A trap: this changes only the look.",
+            "Screen readers and the Tab key follow the HTML order.",
+            "Keep that order logical.",
+          ],
+        }),
       ],
       takeaways: ["Put display: grid on the parent. Without it, no other grid property works.", "Use fr, repeat and gap for columns. Use grid-column: span N to widen one item.", "Use grid-template-areas for page layouts. Keep the HTML order logical for screen readers."],
       mistakes: ["Writing grid-template-columns on a parent but forgetting display: grid. The browser ignores the columns.", "Making areas that are not rectangles, or giving rows a different number of names. The whole declaration becomes invalid.", "Mixing up align and justify. The align properties work up and down. The justify properties work left and right."],
@@ -41,9 +114,39 @@ export const flexGridDeep: TrackModule = {
     lesson("auto-fit-responsive-grid", "Responsive grids without media queries", 13, {
       summary: "Use repeat(auto-fit, minmax()) for card grids that adapt without media queries. Use min(), clamp() and aspect-ratio for fluid sizes. Choose flex for one row or column, and grid for rows and columns together.",
       sections: [
-        sec("A grid that adjusts by itself", ["A grid is a layout with rows and columns. The rule repeat(auto-fit, minmax(220px, 1fr)) makes as many columns as fit. Each column is at least 220px wide. The 1fr part shares the leftover space equally.", "auto-fit removes empty columns, so your cards stretch to fill the row. auto-fill keeps empty columns, so cards stay narrow. Trap: if the container is narrower than 220px, the column still stays 220px. Then the page scrolls sideways. The next section fixes this."], { title: "Cards that wrap on their own", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Card grid</title><style>\n.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}\n.g div{background:#cde;padding:20px;border-radius:6px}\n</style></head><body><div class=\"g\"><div>One</div><div>Two</div><div>Three</div><div>Four</div></div></body></html>\n", explanation: "The four cards sit in one row on a wide screen and share the width equally. On a narrower screen, the browser fits fewer columns and the cards wrap to new rows. There is no media query." }),
-        sec("min(), clamp() and aspect-ratio", ["min() picks the smaller value. width: min(600px, 100%) means at most 600px, but never wider than the parent. clamp(low, ideal, high) grows with the screen but stays between the low and high limits. Use min(220px, 100%) inside minmax() to stop sideways scrolling.", "aspect-ratio: 16/9 keeps the shape of a box as its width changes. You do not need to set a height. If you set both width and height, the ratio is ignored. Put rem in the clamp() limits. Text sized only in vw may not grow when users zoom."], { title: "Fluid width, text and shape", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Fluid sizes</title><style>\nbody{margin:0;padding:12px;font-family:sans-serif}\n.w{width:min(600px,100%);margin:auto}\nh1{font-size:clamp(1.5rem,5vw,2.5rem)}\n.v{aspect-ratio:16/9;background:#9bd;display:grid;place-items:center}\n.g{display:grid;gap:8px;margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}\n.g p{margin:0;background:#cde;padding:12px}\n</style></head><body><div class=\"w\"><h1>Fluid page</h1><div class=\"v\">16:9 box</div><div class=\"g\"><p>A</p><p>B</p><p>C</p></div></div></body></html>\n", explanation: "The page is centred and at most 600px wide. The heading stays between 1.5rem and 2.5rem. The blue box always keeps a 16:9 shape. The cards wrap in columns of at least 220px, or less if the page is narrower." }),
-        sec("When to use flex and when grid", ["Flexbox works in one dimension: one row or one column. Use it for a navigation bar, a button group, or items inside a card. Content decides the size of each item. Flex with wrap makes new lines, but each line is laid out alone.", "Grid works in two dimensions: rows and columns together. Use it for page layouts and card galleries. Items on every row line up with the columns above. An item can also span many columns. Both tools work together: grid for the page, flex inside the parts."], { title: "Flex for a bar, grid for the page", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Flex and grid</title><style>\nnav{display:flex;gap:10px;align-items:center;background:#eee;padding:8px}\nnav b{margin-right:auto}\n.g{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}\n.g div{background:#cde;padding:16px}\n.wide{grid-column:1/-1}\n</style></head><body><nav><b>Logo</b><a href=\"#\">Home</a><a href=\"#\">Contact</a></nav><div class=\"g\"><div>Side</div><div>Main</div><div class=\"wide\">Footer</div></div></body></html>\n", explanation: "The flex bar is one row. The auto right margin on the logo pushes the two links to the right end. The grid has two columns, one third and two thirds wide. The footer spans both columns on the second row." }),
+        sec("A grid that adjusts by itself", ["A grid is a layout with rows and columns."], { title: "Cards that wrap on their own", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Card grid</title><style>\n.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}\n.g div{background:#cde;padding:20px;border-radius:6px}\n</style></head><body><div class=\"g\"><div>One</div><div>Two</div><div>Three</div><div>Four</div></div></body></html>\n", explanation: "The four cards sit in one row on a wide screen and share the width equally. On a narrower screen, the browser fits fewer columns and the cards wrap to new rows. There is no media query." }, {
+          bullets: [
+            "The rule repeat(auto-fit, minmax(220px, 1fr)) makes as many columns as fit.",
+            "Each column is at least 220px wide.",
+            "The 1fr part shares the leftover space equally.",
+            "auto-fit removes empty columns, so your cards stretch to fill the row. auto-fill keeps empty columns, so cards stay narrow.",
+            "Trap: if the container is narrower than 220px, the column still stays 220px.",
+            "Then the page scrolls sideways.",
+            "The next section fixes this.",
+          ],
+        }),
+        sec("min(), clamp() and aspect-ratio", ["min() picks the smaller value. width: min(600px, 100%) means at most 600px, but never wider than the parent. clamp(low, ideal, high) grows with the screen but stays between the low and high limits."], { title: "Fluid width, text and shape", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Fluid sizes</title><style>\nbody{margin:0;padding:12px;font-family:sans-serif}\n.w{width:min(600px,100%);margin:auto}\nh1{font-size:clamp(1.5rem,5vw,2.5rem)}\n.v{aspect-ratio:16/9;background:#9bd;display:grid;place-items:center}\n.g{display:grid;gap:8px;margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}\n.g p{margin:0;background:#cde;padding:12px}\n</style></head><body><div class=\"w\"><h1>Fluid page</h1><div class=\"v\">16:9 box</div><div class=\"g\"><p>A</p><p>B</p><p>C</p></div></div></body></html>\n", explanation: "The page is centred and at most 600px wide. The heading stays between 1.5rem and 2.5rem. The blue box always keeps a 16:9 shape. The cards wrap in columns of at least 220px, or less if the page is narrower." }, {
+          bullets: [
+            "Use min(220px, 100%) inside minmax() to stop sideways scrolling.",
+            "aspect-ratio: 16/9 keeps the shape of a box as its width changes.",
+            "You do not need to set a height.",
+            "If you set both width and height, the ratio is ignored.",
+            "Put rem in the clamp() limits.",
+            "Text sized only in vw may not grow when users zoom.",
+          ],
+        }),
+        sec("When to use flex and when grid", ["Flexbox works in one dimension: one row or one column."], { title: "Flex for a bar, grid for the page", code: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Flex and grid</title><style>\nnav{display:flex;gap:10px;align-items:center;background:#eee;padding:8px}\nnav b{margin-right:auto}\n.g{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}\n.g div{background:#cde;padding:16px}\n.wide{grid-column:1/-1}\n</style></head><body><nav><b>Logo</b><a href=\"#\">Home</a><a href=\"#\">Contact</a></nav><div class=\"g\"><div>Side</div><div>Main</div><div class=\"wide\">Footer</div></div></body></html>\n", explanation: "The flex bar is one row. The auto right margin on the logo pushes the two links to the right end. The grid has two columns, one third and two thirds wide. The footer spans both columns on the second row." }, {
+          bullets: [
+            "Use it for a navigation bar, a button group, or items inside a card.",
+            "Content decides the size of each item.",
+            "Flex with wrap makes new lines, but each line is laid out alone.",
+            "Grid works in two dimensions: rows and columns together.",
+            "Use it for page layouts and card galleries.",
+            "Items on every row line up with the columns above.",
+            "An item can also span many columns.",
+            "Both tools work together: grid for the page, flex inside the parts.",
+          ],
+        }),
       ],
       takeaways: ["repeat(auto-fit, minmax(220px, 1fr)) makes a grid that adds or removes columns without media queries.", "min() sets a maximum, clamp() sets a range, and aspect-ratio keeps the shape of a box.", "Use flex for one row or column. Use grid when rows and columns must line up."],
       mistakes: ["Using auto-fill and then asking why cards do not stretch when there are only a few of them.", "Sizing text only in vw. It may not grow when the user zooms. Add rem limits in clamp().", "Setting both width and height on a box that has aspect-ratio. The height wins and the ratio is ignored."],
@@ -57,9 +160,41 @@ export const flexGridDeep: TrackModule = {
     lesson("layout-recipes", "Layout recipes: centring, sticky footer, sidebar", 13, {
       summary: "Three layout recipes you will use again and again: centre a box with flex, keep a footer at the bottom with a flex column, and build a header, sidebars, main and footer page with grid.",
       sections: [
-        sec("Centre a box both ways", ["Make the parent a flex container with display:flex. Then use justify-content:center for left-right centring. Use align-items:center for top-bottom centring.", "The parent needs height, or there is no free space to centre in. Use min-height:100vh. One vh is 1% of the screen height. Grid has a shortcut: display:grid with place-items:center does the same job."], { title: "A box in the middle of the screen", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Centre</title>\n<style>\nbody{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#eef}\n.box{width:200px;padding:20px;background:#36c;color:#fff;text-align:center}\n</style>\n</head>\n<body>\n<div class=\"box\">Centred</div>\n</body>\n</html>\n", explanation: "The blue box sits in the middle of the window, both across and down. The body is a flex container as tall as the screen. The two centring rules act on the box inside it." }),
-        sec("Sticky footer with a flex column", ["A sticky footer stays at the bottom of the window when the page is short. When the page is long, it moves down after the content. Make body a flex column: display:flex and flex-direction:column. Set min-height:100vh.", "Now give main the rule flex:1. This lets main grow to fill all free space. The footer is pushed to the bottom. Use min-height, not height, so long content can still grow. On some phones, 100vh is taller than the visible area. Newer browsers offer 100dvh for that."], { title: "Footer at the bottom of a short page", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Sticky footer</title>\n<style>\nbody{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:sans-serif}\nheader,footer{background:#234;color:#fff;padding:12px}\nmain{flex:1;padding:12px}\n</style>\n</head>\n<body>\n<header>Site</header>\n<main><p>Short page.</p></main>\n<footer>Footer at the bottom</footer>\n</body>\n</html>\n", explanation: "The dark footer touches the bottom of the window, although the text is short. The main area stretches because of flex:1. If you add many paragraphs, the page grows and the footer follows the content." }),
-        sec("Sidebar and holy-grail with Grid", ["A sidebar layout has two columns. With grid, write grid-template-columns:200px 1fr. The sidebar is fixed at 200px. The 1fr column takes all the space that is left.", "The holy-grail layout adds a header, a footer, and a sidebar on each side. Name each area with grid-area. Then draw the page with grid-template. Each quoted text is one row. The sizes after the slash are the columns."], { title: "Header, two sidebars, main, footer", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Holy grail</title>\n<style>\nbody{margin:0;min-height:100vh;display:grid;font-family:sans-serif;grid-template:\"h h h\" auto \"n m a\" 1fr \"f f f\" auto / 120px 1fr 120px}\nheader{grid-area:h}nav{grid-area:n}main{grid-area:m}aside{grid-area:a}footer{grid-area:f}\nheader,nav,aside,footer{background:#cde;padding:10px}\nmain{padding:10px}\n</style>\n</head>\n<body>\n<header>Header</header>\n<nav>Nav</nav>\n<main>Main</main>\n<aside>Aside</aside>\n<footer>Footer</footer>\n</body>\n</html>\n", explanation: "The header is on top and the footer is at the bottom. Between them are a 120px nav, a wide main area, and a 120px aside. The middle row is 1fr, so it fills the screen height. On a narrow phone, 240px of sidebars leaves little room, so add a media query." }),
+        sec("Centre a box both ways", ["Make the parent a flex container with display:flex."], { title: "A box in the middle of the screen", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Centre</title>\n<style>\nbody{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#eef}\n.box{width:200px;padding:20px;background:#36c;color:#fff;text-align:center}\n</style>\n</head>\n<body>\n<div class=\"box\">Centred</div>\n</body>\n</html>\n", explanation: "The blue box sits in the middle of the window, both across and down. The body is a flex container as tall as the screen. The two centring rules act on the box inside it." }, {
+          bullets: [
+            "Then use justify-content:center for left-right centring.",
+            "Use align-items:center for top-bottom centring.",
+            "The parent needs height, or there is no free space to centre in.",
+            "Use min-height:100vh.",
+            "One vh is 1% of the screen height.",
+            "Grid has a shortcut: display:grid with place-items:center does the same job.",
+          ],
+        }),
+        sec("Sticky footer with a flex column", ["A sticky footer stays at the bottom of the window when the page is short."], { title: "Footer at the bottom of a short page", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Sticky footer</title>\n<style>\nbody{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:sans-serif}\nheader,footer{background:#234;color:#fff;padding:12px}\nmain{flex:1;padding:12px}\n</style>\n</head>\n<body>\n<header>Site</header>\n<main><p>Short page.</p></main>\n<footer>Footer at the bottom</footer>\n</body>\n</html>\n", explanation: "The dark footer touches the bottom of the window, although the text is short. The main area stretches because of flex:1. If you add many paragraphs, the page grows and the footer follows the content." }, {
+          bullets: [
+            "When the page is long, it moves down after the content.",
+            "Make body a flex column: display:flex and flex-direction:column.",
+            "Set min-height:100vh.",
+            "Now give main the rule flex:1.",
+            "This lets main grow to fill all free space.",
+            "The footer is pushed to the bottom.",
+            "Use min-height, not height, so long content can still grow.",
+            "On some phones, 100vh is taller than the visible area.",
+            "Newer browsers offer 100dvh for that.",
+          ],
+        }),
+        sec("Sidebar and holy-grail with Grid", ["A sidebar layout has two columns."], { title: "Header, two sidebars, main, footer", code: "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Holy grail</title>\n<style>\nbody{margin:0;min-height:100vh;display:grid;font-family:sans-serif;grid-template:\"h h h\" auto \"n m a\" 1fr \"f f f\" auto / 120px 1fr 120px}\nheader{grid-area:h}nav{grid-area:n}main{grid-area:m}aside{grid-area:a}footer{grid-area:f}\nheader,nav,aside,footer{background:#cde;padding:10px}\nmain{padding:10px}\n</style>\n</head>\n<body>\n<header>Header</header>\n<nav>Nav</nav>\n<main>Main</main>\n<aside>Aside</aside>\n<footer>Footer</footer>\n</body>\n</html>\n", explanation: "The header is on top and the footer is at the bottom. Between them are a 120px nav, a wide main area, and a 120px aside. The middle row is 1fr, so it fills the screen height. On a narrow phone, 240px of sidebars leaves little room, so add a media query." }, {
+          bullets: [
+            "With grid, write grid-template-columns:200px 1fr.",
+            "The sidebar is fixed at 200px.",
+            "The 1fr column takes all the space that is left.",
+            "The holy-grail layout adds a header, a footer, and a sidebar on each side.",
+            "Name each area with grid-area.",
+            "Then draw the page with grid-template.",
+            "Each quoted text is one row.",
+            "The sizes after the slash are the columns.",
+          ],
+        }),
       ],
       takeaways: ["Centre with display:flex, justify-content:center and align-items:center on the parent, which needs height.", "For a sticky footer: body is a flex column with min-height:100vh, and main has flex:1.", "Grid areas let you draw a whole page: name the areas, then list rows and column sizes."],
       mistakes: ["Putting the centring rules on the child. They belong on the parent, which is the flex container.", "Using height:100vh on body. Long content then spills out. Use min-height:100vh instead.", "Writing grid-template with rows that have a different number of columns, or area names that do not match grid-area. The layout breaks."],

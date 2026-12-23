@@ -9,9 +9,39 @@ export const iterFunctional: TrackModule = {
     lesson("enumerate-zip", "enumerate, zip and unpacking", 12, {
       summary: "enumerate gives you the position and the item together. zip walks two lists side by side. Unpacking splits a group of values into names. A star name collects the extra values, and swapping needs no extra variable.",
       sections: [
-        sec("enumerate: loop with an index", ["An index is the position of an item in a list. The first index is 0. Sometimes you need the index and the item together.", "enumerate does this for you. Each turn of the loop gives a pair: the index and the item. Use start=1 if you want counting from 1. Do not use range(len(names)) for this. It is longer and easier to get wrong."], { title: "Numbered list with enumerate", code: "names = [\"Asha\", \"Ravi\", \"Meena\"]\n\nfor i, name in enumerate(names):\n    print(i, name)\n\nprint(\"--- counting from 1 ---\")\nfor number, name in enumerate(names, start=1):\n    print(number, name)\n", explanation: "The first loop starts at 0. The second loop uses start=1, so the numbers look natural for a human reader. The list itself does not change. Output: 0 Asha / 1 Ravi / 2 Meena / --- counting from 1 --- / 1 Asha / 2 Ravi / 3 Meena" }),
-        sec("zip: loop two lists together", ["zip takes two or more lists and joins them item by item. The first items go together, then the second items, and so on. Each pair comes out as a tuple. A tuple is a fixed group of values, like (1, 2).", "Here is a trap. zip stops when the shortest list ends. Extra items in the longer list are dropped without any error. Check your list lengths if data seems to be missing."], { title: "Names with marks", code: "names = [\"Asha\", \"Ravi\", \"Meena\"]\nmarks = [81, 67, 90, 55]\n\nfor name, mark in zip(names, marks):\n    print(name, mark)\n\nresult = dict(zip(names, marks))\nprint(result)\nprint(len(names), len(marks))\n", explanation: "The mark 55 has no name, so zip ignores it. dict(zip(...)) builds a dictionary from two lists. The last line shows the lengths are different. Output: Asha 81 / Ravi 67 / Meena 90 / {'Asha': 81, 'Ravi': 67, 'Meena': 90} / 3 4" }),
-        sec("Unpacking, star and swapping", ["Unpacking means putting the values of a group into separate names. In a, b = 10, 20, the name a gets 10 and b gets 20. The number of names must match the number of values. If not, Python raises a ValueError.", "A name with a star collects all the extra values into a list. Only one starred name is allowed in one line. Swapping uses the same idea. Write a, b = b, a. Python reads the right side first, so no third variable is needed."], { title: "Unpack, collect, swap", code: "x, y = 10, 20\nprint(x, y)\nx, y = y, x\nprint(x, y)\n\nmarks = [55, 60, 72, 90]\nfirst, *middle, last = marks\nprint(first, middle, last)\n\nletter, *others = \"python\"\nprint(letter, others)\n\ntry:\n    p, q = [1, 2, 3]\nexcept ValueError:\n    print(\"Error: wrong number of values\")\n", explanation: "The swap exchanges x and y. The star name middle collects the values between first and last. The last part fails because three values cannot fit into two names. We catch the error and print our own fixed message. Output: 10 20 / 20 10 / 55 [60, 72] 90 / p ['y', 't', 'h', 'o', 'n'] / Error: wrong number of values" }),
+        sec("enumerate: loop with an index", ["An index is the position of an item in a list."], { title: "Numbered list with enumerate", code: "names = [\"Asha\", \"Ravi\", \"Meena\"]\n\nfor i, name in enumerate(names):\n    print(i, name)\n\nprint(\"--- counting from 1 ---\")\nfor number, name in enumerate(names, start=1):\n    print(number, name)\n", explanation: "The first loop starts at 0. The second loop uses start=1, so the numbers look natural for a human reader. The list itself does not change. Output: 0 Asha / 1 Ravi / 2 Meena / --- counting from 1 --- / 1 Asha / 2 Ravi / 3 Meena" }, {
+          bullets: [
+            "The first index is 0.",
+            "Sometimes you need the index and the item together.",
+            "enumerate does this for you.",
+            "Each turn of the loop gives a pair: the index and the item.",
+            "Use start=1 if you want counting from 1.",
+            "Do not use range(len(names)) for this.",
+            "It is longer and easier to get wrong.",
+          ],
+        }),
+        sec("zip: loop two lists together", ["zip takes two or more lists and joins them item by item."], { title: "Names with marks", code: "names = [\"Asha\", \"Ravi\", \"Meena\"]\nmarks = [81, 67, 90, 55]\n\nfor name, mark in zip(names, marks):\n    print(name, mark)\n\nresult = dict(zip(names, marks))\nprint(result)\nprint(len(names), len(marks))\n", explanation: "The mark 55 has no name, so zip ignores it. dict(zip(...)) builds a dictionary from two lists. The last line shows the lengths are different. Output: Asha 81 / Ravi 67 / Meena 90 / {'Asha': 81, 'Ravi': 67, 'Meena': 90} / 3 4" }, {
+          bullets: [
+            "The first items go together, then the second items, and so on.",
+            "Each pair comes out as a tuple.",
+            "A tuple is a fixed group of values, like (1, 2).",
+            "Here is a trap. zip stops when the shortest list ends.",
+            "Extra items in the longer list are dropped without any error.",
+            "Check your list lengths if data seems to be missing.",
+          ],
+        }),
+        sec("Unpacking, star and swapping", ["Unpacking means putting the values of a group into separate names."], { title: "Unpack, collect, swap", code: "x, y = 10, 20\nprint(x, y)\nx, y = y, x\nprint(x, y)\n\nmarks = [55, 60, 72, 90]\nfirst, *middle, last = marks\nprint(first, middle, last)\n\nletter, *others = \"python\"\nprint(letter, others)\n\ntry:\n    p, q = [1, 2, 3]\nexcept ValueError:\n    print(\"Error: wrong number of values\")\n", explanation: "The swap exchanges x and y. The star name middle collects the values between first and last. The last part fails because three values cannot fit into two names. We catch the error and print our own fixed message. Output: 10 20 / 20 10 / 55 [60, 72] 90 / p ['y', 't', 'h', 'o', 'n'] / Error: wrong number of values" }, {
+          bullets: [
+            "In a, b = 10, 20, the name a gets 10 and b gets 20.",
+            "The number of names must match the number of values.",
+            "If not, Python raises a ValueError.",
+            "A name with a star collects all the extra values into a list.",
+            "Only one starred name is allowed in one line.",
+            "Swapping uses the same idea.",
+            "Write a, b = b, a.",
+            "Python reads the right side first, so no third variable is needed.",
+          ],
+        }),
       ],
       takeaways: ["enumerate(items, start=1) gives (index, item) pairs, so you do not need range(len(...)).", "zip joins lists item by item and stops at the shortest list without any warning.", "a, b = b, a swaps two values. A starred name collects the extra values into a list."],
       mistakes: ["Writing for i in enumerate(names) and then using i as the item. Each i is a pair of (index, item).", "Thinking zip raises an error for lists of different length. It silently drops the extra items of the longer list.", "Using two starred names in one unpacking line, or expecting a starred name to be a tuple. It is always a list."],
@@ -25,9 +55,47 @@ export const iterFunctional: TrackModule = {
     lesson("iterators-generators", "Iterators and generators", 14, {
       summary: "An iterator gives items one at a time. A generator is an easy way to build one with yield. Generators are lazy, so they save memory, but you can use each one only once.",
       sections: [
-        sec("The iterator protocol: iter and next", ["An iterable is anything you can loop over, like a list or a string. An iterator is a helper object that remembers where you are. Call iter() on an iterable to get one.", "Call next() on an iterator to get the next item. When items run out, Python raises StopIteration. A for loop does all this for you and stops quietly. The rule of two methods, __iter__ and __next__, is called the iterator protocol."], { title: "Walking through a list by hand", code: "colors = [\"red\", \"green\"]\nit = iter(colors)\nprint(next(it))\nprint(next(it))\ntry:\n    next(it)\nexcept StopIteration:\n    print(\"no more items\")\nprint(iter(it) is it)\n", explanation: "Each next() moves forward one step. The third call fails, so we catch StopIteration. An iterator returns itself from iter(), so the last line is True. Output: red / green / no more items / True" }),
-        sec("yield and generator expressions", ["A generator function uses yield instead of return. Calling it does not run the body. It gives you a generator object, which is an iterator. Each next() runs the code until the next yield, then pauses with all variables kept.", "A generator expression is a short form. It looks like a list comprehension, but it uses round brackets. It makes values one by one. Use it when you only need to loop once, for example inside sum() or max()."], { title: "A countdown generator", code: "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\ngen = countdown(3)\nprint(next(gen))\nprint(next(gen))\nprint(list(gen))\nsquares = (x * x for x in range(4))\nprint(sum(squares))\n", explanation: "Two next() calls take the first two values. list(gen) collects what is left. The generator expression feeds sum() one square at a time, with no list built. Output: 3 / 2 / [1] / 14" }),
-        sec("Laziness, memory and exhaustion", ["Generators are lazy. They make a value only when someone asks for it. A list of a hundred million numbers needs a lot of memory. A generator keeps only its current state, so it stays small.", "The trap: a generator can be used only once. After the last item, it is exhausted, which means empty. Looping again gives nothing, and no error is shown. If you need the values twice, make a new generator or store them in a list."], { title: "Lazy work and an empty second pass", code: "import sys\n\ndef numbers():\n    for i in range(1, 4):\n        print(\"making\", i)\n        yield i\n\ngen = numbers()\nprint(\"created\")\nfor n in gen:\n    print(\"got\", n)\nprint(list(gen))\n\nbig_list = [x for x in range(100000)]\nbig_gen = (x for x in range(100000))\nprint(sys.getsizeof(big_list) > sys.getsizeof(big_gen))\nprint(sum(big_gen))\nprint(sum(big_gen))\n", explanation: "Nothing is made until the loop asks. Each making line comes just before its got line. After the loop, the generator is empty. The same happens with big_gen on its second sum. Output: created / making 1 / got 1 / making 2 / got 2 / making 3 / got 3 / [] / True / 4999950000 / 0" }),
+        sec("The iterator protocol: iter and next", ["An iterable is anything you can loop over, like a list or a string."], { title: "Walking through a list by hand", code: "colors = [\"red\", \"green\"]\nit = iter(colors)\nprint(next(it))\nprint(next(it))\ntry:\n    next(it)\nexcept StopIteration:\n    print(\"no more items\")\nprint(iter(it) is it)\n", explanation: "Each next() moves forward one step. The third call fails, so we catch StopIteration. An iterator returns itself from iter(), so the last line is True. Output: red / green / no more items / True" }, {
+          table: {
+            caption: "A generator that yields 2 and then 4",
+            headers: ["Request","What happens"],
+            rows: [
+              ["First value","Run up to the first yield and pause at 2."],
+              ["Next value","Resume where the generator paused and yield 4."],
+              ["Next value","Reach the end. There are no more values to produce."],
+            ],
+          },
+          bullets: [
+            "An iterator is a helper object that remembers where you are.",
+            "Call iter() on an iterable to get one.",
+            "Call next() on an iterator to get the next item.",
+            "When items run out, Python raises StopIteration.",
+            "A for loop does all this for you and stops quietly.",
+            "The rule of two methods, __iter__ and __next__, is called the iterator protocol.",
+          ],
+        }),
+        sec("yield and generator expressions", ["A generator function uses yield instead of return."], { title: "A countdown generator", code: "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\ngen = countdown(3)\nprint(next(gen))\nprint(next(gen))\nprint(list(gen))\nsquares = (x * x for x in range(4))\nprint(sum(squares))\n", explanation: "Two next() calls take the first two values. list(gen) collects what is left. The generator expression feeds sum() one square at a time, with no list built. Output: 3 / 2 / [1] / 14" }, {
+          bullets: [
+            "Calling it does not run the body.",
+            "It gives you a generator object, which is an iterator.",
+            "Each next() runs the code until the next yield, then pauses with all variables kept.",
+            "A generator expression is a short form.",
+            "It looks like a list comprehension, but it uses round brackets.",
+            "It makes values one by one.",
+            "Use it when you only need to loop once, for example inside sum() or max().",
+          ],
+        }),
+        sec("Laziness, memory and exhaustion", ["Generators are lazy."], { title: "Lazy work and an empty second pass", code: "import sys\n\ndef numbers():\n    for i in range(1, 4):\n        print(\"making\", i)\n        yield i\n\ngen = numbers()\nprint(\"created\")\nfor n in gen:\n    print(\"got\", n)\nprint(list(gen))\n\nbig_list = [x for x in range(100000)]\nbig_gen = (x for x in range(100000))\nprint(sys.getsizeof(big_list) > sys.getsizeof(big_gen))\nprint(sum(big_gen))\nprint(sum(big_gen))\n", explanation: "Nothing is made until the loop asks. Each making line comes just before its got line. After the loop, the generator is empty. The same happens with big_gen on its second sum. Output: created / making 1 / got 1 / making 2 / got 2 / making 3 / got 3 / [] / True / 4999950000 / 0" }, {
+          bullets: [
+            "They make a value only when someone asks for it.",
+            "A list of a hundred million numbers needs a lot of memory.",
+            "A generator keeps only its current state, so it stays small.",
+            "The trap: a generator can be used only once.",
+            "After the last item, it is exhausted, which means empty.",
+            "Looping again gives nothing, and no error is shown.",
+            "If you need the values twice, make a new generator or store them in a list.",
+          ],
+        }),
       ],
       takeaways: ["iter() makes an iterator, next() gets one item, and StopIteration means there are no more.", "A function with yield returns a generator. It pauses at each yield and keeps its variables.", "Generators save memory because they are lazy, but each generator can be used only once."],
       mistakes: ["Looping over the same generator twice and expecting values both times. The second loop is empty, with no error.", "Writing gen[0] on a generator. Generators have no index. Use next(gen), or convert with list() first.", "Calling next() on a list. A list is iterable but not an iterator. Use next(iter(my_list)) instead."],
@@ -41,9 +109,39 @@ export const iterFunctional: TrackModule = {
     lesson("sorting-key", "Sorting with key functions", 12, {
       summary: "Use sorted() to get a new sorted list. Use list.sort() to change a list in place. The key= function tells Python what to compare. Tuples sort by many fields. Python's sort is stable.",
       sections: [
-        sec("sorted() and list.sort()", ["sorted() takes any iterable (something you can loop over). It returns a new list. The original stays the same.", "list.sort() is a method of lists. It changes the list itself. It returns None, not the list. This is a common trap."], { title: "New list or same list", code: "words = [\"banana\", \"kiwi\", \"apple\", \"fig\"]\nnew_list = sorted(words)\nprint(new_list)\nprint(words)\n\nresult = words.sort()\nprint(result)\nprint(words)\n", explanation: "The first print shows the new sorted list. The second shows the original unchanged. After words.sort(), the result is None, but words itself is now sorted. Output: ['apple', 'banana', 'fig', 'kiwi'] / ['banana', 'kiwi', 'apple', 'fig'] / None / ['apple', 'banana', 'fig', 'kiwi']" }),
-        sec("key= and lambda", ["The key= argument is a function. Python calls it once for each item. Then it sorts the items by the values the function gives back.", "A lambda is a small function with no name. Write it in one line: lambda s: s[1]. Pass the function itself. Do not call it. Use reverse=True for biggest first."], { title: "Sort by marks, biggest first", code: "students = [(\"Asha\", 82), (\"Ravi\", 67), (\"Meena\", 91)]\nbest_first = sorted(students, key=lambda s: s[1], reverse=True)\nprint(best_first)\n\nnames = [\"banana\", \"Kiwi\", \"apple\", \"Fig\"]\nprint(sorted(names))\nprint(sorted(names, key=str.lower))\nprint(sorted(names, key=len))\n", explanation: "The lambda picks the marks from each tuple. Plain sorting puts capital letters first. key=str.lower ignores case. key=len sorts by word length. Output: [('Meena', 91), ('Asha', 82), ('Ravi', 67)] / ['Fig', 'Kiwi', 'apple', 'banana'] / ['apple', 'banana', 'Fig', 'Kiwi'] / ['Fig', 'Kiwi', 'apple', 'banana']" }),
-        sec("Many fields and stability", ["A key can return a tuple. Python compares the first value. If they are equal, it compares the second, and so on. To reverse one number field, put a minus sign before it. This works only for numbers.", "Python's sort is stable. Items with equal keys keep their original order. This is true even with reverse=True. So you can sort twice: first by the minor field, then by the major field."], { title: "Grade, then marks, with ties", code: "rows = [(\"Asha\", \"B\", 82), (\"Ravi\", \"A\", 67),\n        (\"Meena\", \"B\", 91), (\"Dev\", \"A\", 67)]\n\nfirst = sorted(rows, key=lambda r: (r[1], -r[2]))\nprint([r[0] for r in first])\n\nby_marks = sorted(rows, key=lambda r: r[2])\nprint([r[0] for r in by_marks])\n\nstep1 = sorted(rows, key=lambda r: r[0])\nstep2 = sorted(step1, key=lambda r: r[1], reverse=True)\nprint([r[0] for r in step2])\n", explanation: "The first list sorts by grade, then by higher marks. In the second, Ravi and Dev tie on 67 and stay in their original order. The third sorts by name, then by grade descending. Output: ['Ravi', 'Dev', 'Meena', 'Asha'] / ['Ravi', 'Dev', 'Asha', 'Meena'] / ['Asha', 'Meena', 'Dev', 'Ravi']" }),
+        sec("sorted() and list.sort()", ["sorted() takes any iterable (something you can loop over)."], { title: "New list or same list", code: "words = [\"banana\", \"kiwi\", \"apple\", \"fig\"]\nnew_list = sorted(words)\nprint(new_list)\nprint(words)\n\nresult = words.sort()\nprint(result)\nprint(words)\n", explanation: "The first print shows the new sorted list. The second shows the original unchanged. After words.sort(), the result is None, but words itself is now sorted. Output: ['apple', 'banana', 'fig', 'kiwi'] / ['banana', 'kiwi', 'apple', 'fig'] / None / ['apple', 'banana', 'fig', 'kiwi']" }, {
+          bullets: [
+            "It returns a new list.",
+            "The original stays the same.",
+            "list.sort() is a method of lists.",
+            "It changes the list itself.",
+            "It returns None, not the list.",
+            "This is a common trap.",
+          ],
+        }),
+        sec("key= and lambda", ["The key= argument is a function."], { title: "Sort by marks, biggest first", code: "students = [(\"Asha\", 82), (\"Ravi\", 67), (\"Meena\", 91)]\nbest_first = sorted(students, key=lambda s: s[1], reverse=True)\nprint(best_first)\n\nnames = [\"banana\", \"Kiwi\", \"apple\", \"Fig\"]\nprint(sorted(names))\nprint(sorted(names, key=str.lower))\nprint(sorted(names, key=len))\n", explanation: "The lambda picks the marks from each tuple. Plain sorting puts capital letters first. key=str.lower ignores case. key=len sorts by word length. Output: [('Meena', 91), ('Asha', 82), ('Ravi', 67)] / ['Fig', 'Kiwi', 'apple', 'banana'] / ['apple', 'banana', 'Fig', 'Kiwi'] / ['Fig', 'Kiwi', 'apple', 'banana']" }, {
+          bullets: [
+            "Python calls it once for each item.",
+            "Then it sorts the items by the values the function gives back.",
+            "A lambda is a small function with no name.",
+            "Write it in one line: lambda s: s[1].",
+            "Pass the function itself.",
+            "Do not call it.",
+            "Use reverse=True for biggest first.",
+          ],
+        }),
+        sec("Many fields and stability", ["A key can return a tuple."], { title: "Grade, then marks, with ties", code: "rows = [(\"Asha\", \"B\", 82), (\"Ravi\", \"A\", 67),\n        (\"Meena\", \"B\", 91), (\"Dev\", \"A\", 67)]\n\nfirst = sorted(rows, key=lambda r: (r[1], -r[2]))\nprint([r[0] for r in first])\n\nby_marks = sorted(rows, key=lambda r: r[2])\nprint([r[0] for r in by_marks])\n\nstep1 = sorted(rows, key=lambda r: r[0])\nstep2 = sorted(step1, key=lambda r: r[1], reverse=True)\nprint([r[0] for r in step2])\n", explanation: "The first list sorts by grade, then by higher marks. In the second, Ravi and Dev tie on 67 and stay in their original order. The third sorts by name, then by grade descending. Output: ['Ravi', 'Dev', 'Meena', 'Asha'] / ['Ravi', 'Dev', 'Asha', 'Meena'] / ['Asha', 'Meena', 'Dev', 'Ravi']" }, {
+          bullets: [
+            "Python compares the first value.",
+            "If they are equal, it compares the second, and so on.",
+            "To reverse one number field, put a minus sign before it.",
+            "This works only for numbers.",
+            "Python's sort is stable.",
+            "Items with equal keys keep their original order.",
+            "This is true even with reverse=True.",
+            "So you can sort twice: first by the minor field, then by the major field.",
+          ],
+        }),
       ],
       takeaways: ["sorted() returns a new list. list.sort() changes the list and returns None.", "key= takes a function, not a call. Python sorts by the value that function returns.", "A tuple key sorts by many fields. Equal keys keep their original order, because sorting is stable."],
       mistakes: ["Writing data = data.sort(). This sets data to None and you lose your list.", "Writing key=len() or key=f(x) with brackets. The key must be the function itself, like key=len.", "Using a minus sign on a string field in a tuple key. Minus works only on numbers."],
@@ -57,9 +155,36 @@ export const iterFunctional: TrackModule = {
     lesson("itertools-functools", "itertools and functools", 14, {
       summary: "itertools gives fast tools to join, group and count choices from data. functools gives reduce to fold a list into one value, and lru_cache to remember answers.",
       sections: [
-        sec("chain, accumulate and reduce", ["chain joins many lists into one stream of items. It does not copy them. accumulate gives a running result: each new item is combined with the total so far. By default it adds.", "functools.reduce also combines items, but it gives only the final result. You pass a function that takes two values. For an empty list, give a start value as the third argument. Without it, reduce raises an error."], { title: "Join, running total, final value", code: "from itertools import chain, accumulate\nfrom functools import reduce\nimport operator\n\na = [1, 2, 3]\nb = [4, 5]\nprint(list(chain(a, b)))\nprint(list(accumulate(a + b)))\nprint(list(accumulate(a + b, operator.mul)))\nprint(reduce(operator.add, a + b))\nprint(reduce(lambda x, y: x * 10 + y, a))\nprint(reduce(operator.add, [], 0))\n", explanation: "accumulate keeps every step. reduce keeps only the last one. The lambda turns digits into a number. The empty list works only because of the start value 0. Output: [1, 2, 3, 4, 5] / [1, 3, 6, 10, 15] / [1, 2, 6, 24, 120] / 15 / 123 / 0" }),
-        sec("groupby needs sorted input", ["groupby puts neighbouring items with the same key into one group. The key is the value your key function returns. It only looks at neighbours. It does not search the whole list.", "So you must sort the data by the same key first. If you skip this, the same key appears in many separate groups. Also, use each group before moving to the next one. The group is a one-time stream."], { title: "Unsorted and sorted groupby", code: "from itertools import groupby\n\nwords = [\"pen\", \"apple\", \"bat\", \"cat\", \"mango\", \"ant\"]\n\nprint(\"Unsorted:\")\nfor size, group in groupby(words, key=len):\n    print(size, list(group))\n\nprint(\"Sorted:\")\nordered = sorted(words, key=len)\nfor size, group in groupby(ordered, key=len):\n    print(size, list(group))\n", explanation: "Without sorting, length 3 appears in three separate groups. After sorting by len, each length appears once. The same key function is used in both places. Output: Unsorted: / 3 ['pen'] / 5 ['apple'] / 3 ['bat', 'cat'] / 5 ['mango'] / 3 ['ant'] / Sorted: / 3 ['pen', 'bat', 'cat', 'ant'] / 5 ['apple', 'mango']" }),
-        sec("Counting choices and caching", ["combinations picks items where order does not matter. permutations picks items where order matters. product pairs every item of one input with every item of another. Use repeat to use one input many times.", "lru_cache saves the result of a function for each argument. A second call with the same argument is instant. Arguments must be hashable, which means they must be fixed values like numbers or strings. Lists will fail."], { title: "Choices and a cached function", code: "from itertools import combinations, permutations, product\nfrom functools import lru_cache\n\nteam = [\"A\", \"B\", \"C\"]\nprint(list(combinations(team, 2)))\nprint(list(permutations(team, 2)))\nprint(len(list(product(\"HT\", repeat=3))))\nprint(list(product([1, 2], \"xy\")))\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(30))\nprint(fib.cache_info())\n", explanation: "Pair A,B appears once in combinations but twice in permutations. Without the cache, fib(30) repeats a huge amount of work. cache_info shows hits and misses. Output: [('A', 'B'), ('A', 'C'), ('B', 'C')] / [('A', 'B'), ('A', 'C'), ('B', 'A'), ('B', 'C'), ('C', 'A'), ('C', 'B')] / 8 / [(1, 'x'), (1, 'y'), (2, 'x'), (2, 'y')] / 832040 / CacheInfo(hits=28, misses=31, maxsize=None, currsize=31)" }),
+        sec("chain, accumulate and reduce", ["chain joins many lists into one stream of items."], { title: "Join, running total, final value", code: "from itertools import chain, accumulate\nfrom functools import reduce\nimport operator\n\na = [1, 2, 3]\nb = [4, 5]\nprint(list(chain(a, b)))\nprint(list(accumulate(a + b)))\nprint(list(accumulate(a + b, operator.mul)))\nprint(reduce(operator.add, a + b))\nprint(reduce(lambda x, y: x * 10 + y, a))\nprint(reduce(operator.add, [], 0))\n", explanation: "accumulate keeps every step. reduce keeps only the last one. The lambda turns digits into a number. The empty list works only because of the start value 0. Output: [1, 2, 3, 4, 5] / [1, 3, 6, 10, 15] / [1, 2, 6, 24, 120] / 15 / 123 / 0" }, {
+          bullets: [
+            "It does not copy them. accumulate gives a running result: each new item is combined with the total so far.",
+            "By default it adds.",
+            "functools.reduce also combines items, but it gives only the final result.",
+            "You pass a function that takes two values.",
+            "For an empty list, give a start value as the third argument.",
+            "Without it, reduce raises an error.",
+          ],
+        }),
+        sec("groupby needs sorted input", ["groupby puts neighbouring items with the same key into one group."], { title: "Unsorted and sorted groupby", code: "from itertools import groupby\n\nwords = [\"pen\", \"apple\", \"bat\", \"cat\", \"mango\", \"ant\"]\n\nprint(\"Unsorted:\")\nfor size, group in groupby(words, key=len):\n    print(size, list(group))\n\nprint(\"Sorted:\")\nordered = sorted(words, key=len)\nfor size, group in groupby(ordered, key=len):\n    print(size, list(group))\n", explanation: "Without sorting, length 3 appears in three separate groups. After sorting by len, each length appears once. The same key function is used in both places. Output: Unsorted: / 3 ['pen'] / 5 ['apple'] / 3 ['bat', 'cat'] / 5 ['mango'] / 3 ['ant'] / Sorted: / 3 ['pen', 'bat', 'cat', 'ant'] / 5 ['apple', 'mango']" }, {
+          bullets: [
+            "The key is the value your key function returns.",
+            "It only looks at neighbours.",
+            "It does not search the whole list.",
+            "So you must sort the data by the same key first.",
+            "If you skip this, the same key appears in many separate groups.",
+            "Also, use each group before moving to the next one.",
+            "The group is a one-time stream.",
+          ],
+        }),
+        sec("Counting choices and caching", ["combinations picks items where order does not matter. permutations picks items where order matters. product pairs every item of one input with every item of another."], { title: "Choices and a cached function", code: "from itertools import combinations, permutations, product\nfrom functools import lru_cache\n\nteam = [\"A\", \"B\", \"C\"]\nprint(list(combinations(team, 2)))\nprint(list(permutations(team, 2)))\nprint(len(list(product(\"HT\", repeat=3))))\nprint(list(product([1, 2], \"xy\")))\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(30))\nprint(fib.cache_info())\n", explanation: "Pair A,B appears once in combinations but twice in permutations. Without the cache, fib(30) repeats a huge amount of work. cache_info shows hits and misses. Output: [('A', 'B'), ('A', 'C'), ('B', 'C')] / [('A', 'B'), ('A', 'C'), ('B', 'A'), ('B', 'C'), ('C', 'A'), ('C', 'B')] / 8 / [(1, 'x'), (1, 'y'), (2, 'x'), (2, 'y')] / 832040 / CacheInfo(hits=28, misses=31, maxsize=None, currsize=31)" }, {
+          bullets: [
+            "Use repeat to use one input many times.",
+            "lru_cache saves the result of a function for each argument.",
+            "A second call with the same argument is instant.",
+            "Arguments must be hashable, which means they must be fixed values like numbers or strings.",
+            "Lists will fail.",
+          ],
+        }),
       ],
       takeaways: ["chain joins, accumulate keeps running results, and reduce gives one final value.", "Always sort by the same key before groupby, or groups will repeat.", "lru_cache needs hashable arguments. Combinatoric tools can create very large outputs."],
       mistakes: ["Using groupby on unsorted data and expecting one group for each key.", "Calling reduce on a possibly empty list without giving a start value.", "Passing a list to a function with lru_cache. Lists are not hashable, so it raises TypeError."],

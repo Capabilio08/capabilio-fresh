@@ -60,19 +60,25 @@ export interface FlowSnapshot {
   canSkipRole: boolean;
   /** the student skipped the role: the common assessment is their whole assessment for now */
   skippedRole: boolean;
+  /**
+   * Whether the student's year is one where the role assessment would normally wait for 3rd-year Plan B (raw, unlike canSkipRole:
+   * true even once a role is chosen). Used only to recognise a 1st/2nd year's deliberate, confident "change role" check: see
+   * ChangeRoleDialog and the `confident` flag on changePrimaryRole.
+   */
+  skippableYear: boolean;
   /** present for recently graduated accounts */
   graduate: { hasResume: boolean; skills: string[]; focus: string[] } | null;
 }
 
 export async function getFlowSnapshot(db: Db, userId: string, opts: { plan?: "b" | null; retake?: boolean; changeRole?: boolean } = {}): Promise<FlowSnapshot> {
   // One round of independent reads (not five in a row): this runs on every sign-in, so each saved round trip shows up as faster login.
-  const [status, { data: careers }, { data: intent }, { data: me }, { data: resume }, { count: openCount }, roleOptions] = await Promise.all([
+  const [status, { data: careers }, { data: intent }, { data: me }, { data: resume }, { data: openSessions }, roleOptions] = await Promise.all([
     getOnboardingStatus(db, userId),
     db.from("careers").select("id, key, name").eq("is_active", true).order("name"),
     db.from("student_career_intent").select("primary_career_id, secondary_career_id, is_exploring").eq("student_id", userId).maybeSingle(),
     db.from("profiles").select("student_status").eq("id", userId).maybeSingle(),
     db.from("graduate_resumes").select("skill_names").eq("user_id", userId).maybeSingle(),
-    db.from("assess_sessions").select("id", { count: "exact", head: true }).eq("student_id", userId).eq("layer", "CAREER").eq("status", "IN_PROGRESS"),
+    db.from("assess_sessions").select("career_id").eq("student_id", userId).eq("layer", "CAREER").eq("status", "IN_PROGRESS"),
     loadRoleOptions(db),
   ]);
   const isGraduate = isPostStudy(me?.student_status);
@@ -86,8 +92,11 @@ export async function getFlowSnapshot(db: Db, userId: string, opts: { plan?: "b"
 
   let stage = opts.changeRole && status !== "PROFILE_READY" ? "career-interest" : decideStage(status, { primary: !!primary, exploring: !!intent?.is_exploring }, { isGraduate, hasResume: !!resume }, skippable);
   const target = opts.plan === "b" && secondary ? secondary : primary;
-  // a finished (or grandfathered) student may take the career assessment on purpose: a retake, or their Plan B
-  if (stage === "done" && target && (opts.retake || (opts.plan === "b" && secondary))) stage = "career";
+  const openForTarget = !!target && (openSessions ?? []).some((s) => (s as { career_id: string | null }).career_id === target.id);
+  // a finished (or grandfathered) student may take the career assessment on purpose: a retake, or their Plan B. A 1st/2nd year who already
+  // has an assessment open for their role (a confident "change role" check, interrupted by a reload, a sign-out, anything) gets back into
+  // it the moment they return, with no query string needed: an open session for the role they would otherwise skip is never abandoned.
+  if (stage === "done" && target && (opts.retake || (opts.plan === "b" && secondary) || openForTarget)) stage = "career";
 
   let assess: FlowSnapshot["assess"] = null;
   let graduateFocus: string[] = [];
@@ -100,13 +109,14 @@ export async function getFlowSnapshot(db: Db, userId: string, opts: { plan?: "b"
       graduateFocus = skills.filter((s) => claimed.has(s.skillId)).map((s) => s.name);
     }
   }
-  const openCareer = (openCount ?? 0) > 0;
+  const openCareer = (openSessions ?? []).length > 0;
   const hasCareerResult = primary ? (await latestResult(db, userId, "CAREER", primary.id)) !== null : false;
   return {
     status, stage, careers: list, primary, secondary, hasCareerResult,
     general: { skills: sectionsFor(year).map((g) => g.label), total: generalTotalFor(year) },
     assess, afterGeneral: !!intent?.is_exploring && !primary,
     canSkipRole: skippable && !primary,
+    skippableYear: skippable,
     skippedRole: skippable && !!intent?.is_exploring && !primary,
     roleOptions,
     featuredRoles: featuredForBranch(direction?.branch ?? null),
