@@ -21,7 +21,8 @@ import { getRoadmapGraph } from "@/lib/roadmap-visual/service";
 import { loadArenaProfile } from "@/lib/arena/profile";
 import { DashboardSubNav } from "@/components/dashboard/DashboardSubNav";
 import { CareerDirectionCard } from "@/components/dashboard/CareerDirectionCard";
-import { YourPathCard } from "@/components/dashboard/YourPathCard";
+import { DashboardPath } from "@/components/dashboard/YourPathCard";
+import { latestResult } from "@/lib/assess/finalize";
 import { studentPhase } from "@/lib/student/phase";
 import { chosenRoleName, studentHasRole } from "@/lib/careers/has-role";
 import { CapabilityCard } from "@/components/dashboard/CapabilityCard";
@@ -36,6 +37,7 @@ import { getCareerIntent } from "@/lib/careers/intent";
 import { PlanBDialog } from "@/components/direction/PlanBDialog";
 import { ChangeRoleDialog } from "@/components/dashboard/ChangeRoleDialog";
 import { roleChangeState } from "@/lib/careers/role-change";
+import { isRoleSkippableYear } from "@/lib/assess/skip";
 import { OverviewHub } from "@/components/dashboard/OverviewHub";
 import { buildOverview } from "@/lib/dashboard/overview";
 import { getCareerProfile } from "@/lib/assess/career-profile";
@@ -98,14 +100,17 @@ export default async function DashboardPage() {
       if (error instanceof DashboardNotReadyError) redirect("/assessment");
       throw error;
     }
+    const [common, avatar] = await Promise.all([
+      latestResult(service as unknown as Db, user.id, "GENERAL"),
+      avatarOf(service, user.id),
+    ]);
     return (
       <div>
         <LiveRefresh />
-        <ProfilePass data={plain} avatarUrl={await avatarOf(service, user.id)} roleName={null} overview={null} />
+        <ProfilePass data={plain} avatarUrl={avatar} roleName={null} overview={null} />
         <DashboardSubNav />
         <div className="flex flex-col gap-5 pt-6">
-          <YourPathCard phase={phase} />
-          <AssessmentResults data={plain} />
+          <DashboardPath phase={phase} general={common?.general} legacy={plain.sectionScores} />
         </div>
       </div>
     );
@@ -212,6 +217,7 @@ export default async function DashboardPage() {
               planBRoleId={roleIds.secondary_career_id}
               left={changeState.left}
               limit={changeState.limit}
+              skippableYear={isRoleSkippableYear(direction?.academicYear?.year)}
             />
           )}
         </div>

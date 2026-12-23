@@ -9,6 +9,13 @@ import { ROLE_CHANGE_LIMIT, ROLE_LIMIT_MESSAGE, ROLE_LOCKED_MESSAGE, roleChanges
 type Service = SupabaseClient<Database>;
 const fail = (status: number, message: string): { ok: false; status: number; message: string } => ({ ok: false, status, message });
 
+/**
+ * Pure. Whether a role change gets an assessment right away. A 3rd year or later always does (canSkip is false for them). A 1st or 2nd
+ * year normally waits for the 3rd-year Plan B question, unless they said they were sure about the new role: that is the one thing that
+ * should move the assessment earlier, not the year by itself.
+ */
+export const assessNowFor = (confident: boolean | undefined, canSkip: boolean): boolean => confident === true || !canSkip;
+
 /** How many of the student's role changes are used, or null when it cannot be read (the table of migration 207 is missing): the caller then offers no change. */
 export async function roleChangesUsed(service: Service, userId: string): Promise<number | null> {
   // a plain select, not a HEAD count: a HEAD request on a missing table reports no error, and the student would see 3 changes left that cannot be made
@@ -38,12 +45,14 @@ export async function roleReplaceBlocked(service: Service, userId: string, nextP
 /**
  * The student's change of main role from the dashboard. The change is recorded first, and the database refuses a 4th under a lock, so two
  * requests at once cannot both pass; if the role then fails to save, the record is removed and no change is used. Plan B is not touched
- * and is not counted. `assessNow` is false for a 1st or 2nd year, whose role assessment comes with the 3rd-year Plan B question.
+ * and is not counted. `assessNow` is false for a 1st or 2nd year, whose role assessment otherwise comes with the 3rd-year Plan B question —
+ * unless they said they were sure about the new role (`confident`), not just picking it: that gets them the same immediate assessment a
+ * 3rd year or later always gets, since by then they have told us this is not exploration.
  */
 export async function changePrimaryRole(
   service: Service,
   userId: string,
-  body: { careerId: string; reason: RoleChangeReason; details?: string }
+  body: { careerId: string; reason: RoleChangeReason; details?: string; confident?: boolean }
 ): Promise<Result<{ left: number; assessNow: boolean }>> {
   const used = await roleChangesUsed(service, userId);
   if (used === null) return fail(503, "Changing your role isn't available right now. Please try again later.");
@@ -75,5 +84,5 @@ export async function changePrimaryRole(
     await untyped(service).from("career_role_changes").delete().eq("id", logged.id);
     return saved;
   }
-  return { ok: true, left: roleChangesLeft(used + 1), assessNow: !(await canSkipRole(service, userId)) };
+  return { ok: true, left: roleChangesLeft(used + 1), assessNow: assessNowFor(body.confident, await canSkipRole(service, userId)) };
 }

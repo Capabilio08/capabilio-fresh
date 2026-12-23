@@ -94,7 +94,12 @@ function Screen({ snapshot, initialRole, view, setView, onSubmitted, advance }: 
       </ExamLock>
     );
   }
-  if (view.kind === "career-done" && view.result.elo && view.result.career) return <ResultPopup sessionId={view.sessionId} result={view.result} />;
+  if (view.kind === "career-done" && view.result.elo && view.result.career) {
+    // A confident 1st/2nd year's first attempt at their chosen role (never a Plan B switch, which already has its own "while you decide" framing):
+    // show whether the role looks like a fit yet, instead of only the usual rating screen.
+    const roleFitCheck = snapshot.skippableYear && !snapshot.hasCareerResult && snapshot.stage === "career" && !!snapshot.assess && snapshot.assess.career.id !== snapshot.secondary?.id;
+    return <ResultPopup sessionId={view.sessionId} result={view.result} roleFitCheck={roleFitCheck} />;
+  }
   if (view.kind === "common-done") return <CommonDone result={view.result} onContinue={advance} skipped={snapshot.skippedRole} />;
 
   switch (snapshot.stage) {

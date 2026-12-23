@@ -7,7 +7,7 @@ export interface TrackLesson {
   key: string;
   title: string;
   minutes: number;
-  lesson: TheoryLesson;
+  lesson: RichLesson;
 }
 /**
  * The one problem that proves a module, together with its assessment. Plain standard-input to standard-output, so the student may solve it in the
@@ -110,20 +110,40 @@ export interface Track {
 }
 
 type Check = TheoryLesson["check"][number];
-type Section = TheoryLesson["sections"][number];
+
+/**
+ * A lesson section can carry more than paragraphs, so a page reads like a reference page: a short explanation, then bullets, a table, a syntax box, a worked
+ * example with its output, and a note. All parts are optional and are shown in that order. The text is plain; nothing here is ever rendered as markup.
+ */
+export interface LessonTable { caption?: string; headers: string[]; rows: string[][] }
+export interface LessonNote { kind: "note" | "tip" | "warning"; text: string }
+export interface SectionExtras {
+  bullets?: string[];
+  table?: LessonTable;
+  /** the general form of something, or a command to type */
+  syntax?: { label?: string; code: string };
+  note?: LessonNote;
+}
+type BaseSection = TheoryLesson["sections"][number];
+export type RichSection = Omit<BaseSection, "example"> & SectionExtras & {
+  /** output is what the program prints when it is given `input` (nothing, unless the example reads), checked against the real runner by rich-lesson.test.ts */
+  example: { title: string; code: string | null; explanation: string; output?: string; input?: string } | null;
+};
+export type RichLesson = Omit<TheoryLesson, "sections"> & { sections: RichSection[] };
 
 /** Authoring helper: one multiple-choice check. */
 export const q = (question: string, options: [string, string, string, string], answerIndex: 0 | 1 | 2 | 3, why: string): Check => ({ question, options, answerIndex, why });
 
-/** Authoring helper: a section; `code` is a complete program that the tests compile and run. */
-export const sec = (heading: string, paragraphs: string[], example?: { title: string; code?: string; explanation: string }): Section => ({
+/** Authoring helper: a section; `code` is a complete program that the tests compile and run, and `output` is exactly what it prints. */
+export const sec = (heading: string, paragraphs: string[], example?: { title: string; code?: string; output?: string; input?: string; explanation: string }, extras: SectionExtras = {}): RichSection => ({
   heading,
   paragraphs,
-  example: example ? { title: example.title, code: example.code ?? null, explanation: example.explanation } : null,
+  example: example ? { title: example.title, code: example.code ?? null, explanation: example.explanation, ...(example.output === undefined ? {} : { output: example.output }), ...(example.input === undefined ? {} : { input: example.input }) } : null,
+  ...extras,
 });
 
 /** Authoring helper: one lesson. */
-export function lesson(key: string, title: string, minutes: number, l: Omit<TheoryLesson, "mistakes"> & { mistakes?: string[] }): TrackLesson {
+export function lesson(key: string, title: string, minutes: number, l: Omit<RichLesson, "mistakes"> & { mistakes?: string[] }): TrackLesson {
   return { key, title, minutes, lesson: { mistakes: [], ...l } };
 }
 

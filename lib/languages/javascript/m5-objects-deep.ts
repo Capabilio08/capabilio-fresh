@@ -9,9 +9,40 @@ export const objectsDeep: TrackModule = {
     lesson("this-rules", "How this gets its value", 14, {
       summary: "The value of this is not fixed when you write a function. It is set when the function is called. Arrow functions copy this from outside. The methods call, apply and bind let you choose this yourself.",
       sections: [
-        sec("this in a method and in a plain function", ["this is a special word inside a function. It points to an object. Which object? That depends on how you call the function, not where you wrote it.", "If you call obj.method(), this is obj. The object before the dot wins. If you call a plain function like show(), there is no object before the dot. In strict mode, this is then undefined. Without strict mode, it becomes the global object. The examples here use strict mode."], { title: "Same method, different objects", code: "\"use strict\";\nconst user = {\n  name: \"Asha\",\n  hello() {\n    return \"Hi, \" + this.name;\n  }\n};\nfunction show() {\n  return this;\n}\nconsole.log(user.hello());\nconsole.log(show());\nconst other = { name: \"Ravi\", hello: user.hello };\nconsole.log(other.hello());\n", explanation: "user.hello() uses user as this. show() has no object before the dot, so this is undefined. The same hello function, called as other.hello(), uses other. Output: Hi, Asha / undefined / Hi, Ravi" }),
-        sec("Arrow functions and losing this", ["An arrow function has no this of its own. It uses the this of the place where it was written. This is useful inside a method, where the inner arrow function keeps the method's this.", "Do not use an arrow function as an object method. Its this comes from outside the object. Also, if you copy a method into a variable, the object is gone. Passing a method to setTimeout or to another function does the same. The call has nothing before the dot."], { title: "Arrow inside works, copied method breaks", code: "\"use strict\";\nconst timer = {\n  name: \"Timer\",\n  regular() {\n    return this.name;\n  },\n  arrow: () => this.name,\n  later() {\n    const inner = () => this.name;\n    return inner();\n  }\n};\nconsole.log(timer.later());\nconsole.log(timer.arrow());\nconst f = timer.regular;\ntry {\n  console.log(f());\n} catch (e) {\n  console.log(e.name);\n}\n", explanation: "The arrow inside later() keeps this from later(), so it finds the name. The arrow property uses this from the file, which is an empty object, so name is missing. The copied method f() has no object, so this is undefined and reading name throws a TypeError. Output: Timer / undefined / TypeError" }),
-        sec("Choosing this: call, apply, bind", ["Every function has three helper methods. call runs the function now, with the this you give, and then the arguments one by one. apply is the same, but the arguments go in one array.", "bind does not run the function. It returns a new function with this fixed. This fixes the lost-this problem. A bound function keeps its this forever. Binding again or using call will not change it. Arrow functions also ignore these helpers for this."], { title: "call, apply and bind side by side", code: "\"use strict\";\nfunction intro(city, job) {\n  return this.name + \" from \" + city + \", \" + job;\n}\nconst asha = { name: \"Asha\" };\nconsole.log(intro.call(asha, \"Pune\", \"tester\"));\nconsole.log(intro.apply(asha, [\"Delhi\", \"coder\"]));\nconst bound = intro.bind(asha, \"Patna\");\nconsole.log(bound(\"writer\"));\nconst again = bound.bind({ name: \"Other\" });\nconsole.log(again(\"editor\"));\n", explanation: "call and apply run intro at once with asha as this. bind makes a new function with asha and \"Patna\" already set. Binding a second time does not change this, so the last line still shows Asha. Output: Asha from Pune, tester / Asha from Delhi, coder / Asha from Patna, writer / Asha from Patna, editor" }),
+        sec("this in a method and in a plain function", ["this is a special word inside a function."], { title: "Same method, different objects", code: "\"use strict\";\nconst user = {\n  name: \"Asha\",\n  hello() {\n    return \"Hi, \" + this.name;\n  }\n};\nfunction show() {\n  return this;\n}\nconsole.log(user.hello());\nconsole.log(show());\nconst other = { name: \"Ravi\", hello: user.hello };\nconsole.log(other.hello());\n", explanation: "user.hello() uses user as this. show() has no object before the dot, so this is undefined. The same hello function, called as other.hello(), uses other. Output: Hi, Asha / undefined / Hi, Ravi" }, {
+          bullets: [
+            "It points to an object.",
+            "Which object?",
+            "That depends on how you call the function, not where you wrote it.",
+            "If you call obj.method(), this is obj.",
+            "The object before the dot wins.",
+            "If you call a plain function like show(), there is no object before the dot.",
+            "In strict mode, this is then undefined.",
+            "Without strict mode, it becomes the global object.",
+            "The examples here use strict mode.",
+          ],
+        }),
+        sec("Arrow functions and losing this", ["An arrow function has no this of its own."], { title: "Arrow inside works, copied method breaks", code: "\"use strict\";\nconst timer = {\n  name: \"Timer\",\n  regular() {\n    return this.name;\n  },\n  arrow: () => this.name,\n  later() {\n    const inner = () => this.name;\n    return inner();\n  }\n};\nconsole.log(timer.later());\nconsole.log(timer.arrow());\nconst f = timer.regular;\ntry {\n  console.log(f());\n} catch (e) {\n  console.log(e.name);\n}\n", explanation: "The arrow inside later() keeps this from later(), so it finds the name. The arrow property uses this from the file, which is an empty object, so name is missing. The copied method f() has no object, so this is undefined and reading name throws a TypeError. Output: Timer / undefined / TypeError" }, {
+          bullets: [
+            "It uses the this of the place where it was written.",
+            "This is useful inside a method, where the inner arrow function keeps the method's this.",
+            "Do not use an arrow function as an object method.",
+            "Its this comes from outside the object.",
+            "Also, if you copy a method into a variable, the object is gone.",
+            "Passing a method to setTimeout or to another function does the same.",
+            "The call has nothing before the dot.",
+          ],
+        }),
+        sec("Choosing this: call, apply, bind", ["Every function has three helper methods. call runs the function now, with the this you give, and then the arguments one by one. apply is the same, but the arguments go in one array."], { title: "call, apply and bind side by side", code: "\"use strict\";\nfunction intro(city, job) {\n  return this.name + \" from \" + city + \", \" + job;\n}\nconst asha = { name: \"Asha\" };\nconsole.log(intro.call(asha, \"Pune\", \"tester\"));\nconsole.log(intro.apply(asha, [\"Delhi\", \"coder\"]));\nconst bound = intro.bind(asha, \"Patna\");\nconsole.log(bound(\"writer\"));\nconst again = bound.bind({ name: \"Other\" });\nconsole.log(again(\"editor\"));\n", explanation: "call and apply run intro at once with asha as this. bind makes a new function with asha and \"Patna\" already set. Binding a second time does not change this, so the last line still shows Asha. Output: Asha from Pune, tester / Asha from Delhi, coder / Asha from Patna, writer / Asha from Patna, editor" }, {
+          bullets: [
+            "bind does not run the function.",
+            "It returns a new function with this fixed.",
+            "This fixes the lost-this problem.",
+            "A bound function keeps its this forever.",
+            "Binding again or using call will not change it.",
+            "Arrow functions also ignore these helpers for this.",
+          ],
+        }),
       ],
       takeaways: ["this is decided by how a function is called: the object before the dot.", "Arrow functions have no own this. They use this from where they were written.", "Use call or apply to run with a chosen this. Use bind to make a fixed copy."],
       mistakes: ["Thinking this is decided where the function is written. For normal functions, it is decided at the call.", "Writing an object method as an arrow function and expecting this to be the object.", "Passing obj.method to setTimeout or a callback without bind. The object is lost on the way."],
@@ -25,9 +56,41 @@ export const objectsDeep: TrackModule = {
     lesson("prototypes", "Prototypes and inheritance", 14, {
       summary: "Every JavaScript object can point to another object called its prototype. Property lookup follows these links. Classes, extends and super are a cleaner way to build the same links.",
       sections: [
-        sec("The prototype chain and Object.create", ["Every object has a hidden link to another object. That other object is its prototype. When you read a property, JavaScript looks in the object first. If it is missing, JavaScript follows the link and looks in the prototype. This path is the prototype chain.", "Object.create(p) makes a new empty object whose prototype is p. Use hasOwnProperty to ask if a property sits on the object itself. The in operator checks the whole chain. Writing a property always changes the object itself, never the prototype."], { title: "Lookup through the chain", code: "const animal = {\n  eats: true,\n  speak() {\n    return this.name + \" makes a sound\";\n  }\n};\nconst dog = Object.create(animal);\ndog.name = \"Bruno\";\nconsole.log(dog.speak());\nconsole.log(dog.eats);\nconsole.log(dog.hasOwnProperty(\"name\"));\nconsole.log(dog.hasOwnProperty(\"eats\"));\nconsole.log(\"eats\" in dog);\nconsole.log(Object.getPrototypeOf(dog) === animal);\n", explanation: "dog has its own name. It does not have eats or speak. It finds them in animal. Inside speak, this is dog, because dog called it. Output: Bruno makes a sound / true / true / false / true / true" }),
-        sec("class, extends and super", ["The class keyword is sugar over prototypes. Sugar means an easier way to write the same thing. A class is still a function. Its methods are stored on its prototype object. All instances share them.", "extends links the child prototype to the parent prototype. In a child constructor, you must call super(...) before you use this. super(...) runs the parent constructor. Inside a method, super.method() calls the parent version."], { title: "A child class", code: "class Animal {\n  constructor(name) {\n    this.name = name;\n  }\n  speak() {\n    return this.name + \" makes a sound\";\n  }\n}\nclass Dog extends Animal {\n  constructor(name, breed) {\n    super(name);\n    this.breed = breed;\n  }\n  speak() {\n    return super.speak() + \": woof\";\n  }\n}\nconst d = new Dog(\"Bruno\", \"Indie\");\nconsole.log(d.speak());\nconsole.log(typeof Animal);\nconsole.log(Object.getPrototypeOf(Dog.prototype) === Animal.prototype);\nconsole.log(d.hasOwnProperty(\"speak\"));\n", explanation: "typeof Animal shows a class is a function. Dog.prototype links to Animal.prototype. The speak method is not on d itself. It lives on Dog.prototype. Output: Bruno makes a sound: woof / function / true / false" }),
-        sec("instanceof and a trap", ["The instanceof operator asks: is this prototype somewhere in the object's chain? So a Dog object is an instance of Dog, of Animal, and of Object. The reverse is false. A parent object is not an instance of its child class.", "Here is a trap. Object.create(null) makes an object with no prototype. It has no hasOwnProperty method, so calling it fails. Use Object.hasOwn(obj, key) instead. It works on every object in Node.js 20."], { title: "Checking the chain", code: "class Animal {}\nclass Dog extends Animal {}\nclass Cat extends Animal {}\nconst d = new Dog();\nconsole.log(d instanceof Dog);\nconsole.log(d instanceof Animal);\nconsole.log(d instanceof Cat);\nconsole.log(d instanceof Object);\nconst bare = Object.create(null);\nbare.key = 1;\nconsole.log(bare instanceof Object);\nconsole.log(Object.hasOwn(bare, \"key\"));\nconsole.log(typeof bare.hasOwnProperty);\n", explanation: "Dog and Cat are siblings, so d is not a Cat. The bare object has no chain, so instanceof Object is false. It also has no hasOwnProperty method. Output: true / true / false / true / false / true / undefined" }),
+        sec("The prototype chain and Object.create", ["Every object has a hidden link to another object."], { title: "Lookup through the chain", code: "const animal = {\n  eats: true,\n  speak() {\n    return this.name + \" makes a sound\";\n  }\n};\nconst dog = Object.create(animal);\ndog.name = \"Bruno\";\nconsole.log(dog.speak());\nconsole.log(dog.eats);\nconsole.log(dog.hasOwnProperty(\"name\"));\nconsole.log(dog.hasOwnProperty(\"eats\"));\nconsole.log(\"eats\" in dog);\nconsole.log(Object.getPrototypeOf(dog) === animal);\n", explanation: "dog has its own name. It does not have eats or speak. It finds them in animal. Inside speak, this is dog, because dog called it. Output: Bruno makes a sound / true / true / false / true / true" }, {
+          bullets: [
+            "That other object is its prototype.",
+            "When you read a property, JavaScript looks in the object first.",
+            "If it is missing, JavaScript follows the link and looks in the prototype.",
+            "This path is the prototype chain.",
+            "Object.create(p) makes a new empty object whose prototype is p.",
+            "Use hasOwnProperty to ask if a property sits on the object itself.",
+            "The in operator checks the whole chain.",
+            "Writing a property always changes the object itself, never the prototype.",
+          ],
+        }),
+        sec("class, extends and super", ["The class keyword is sugar over prototypes."], { title: "A child class", code: "class Animal {\n  constructor(name) {\n    this.name = name;\n  }\n  speak() {\n    return this.name + \" makes a sound\";\n  }\n}\nclass Dog extends Animal {\n  constructor(name, breed) {\n    super(name);\n    this.breed = breed;\n  }\n  speak() {\n    return super.speak() + \": woof\";\n  }\n}\nconst d = new Dog(\"Bruno\", \"Indie\");\nconsole.log(d.speak());\nconsole.log(typeof Animal);\nconsole.log(Object.getPrototypeOf(Dog.prototype) === Animal.prototype);\nconsole.log(d.hasOwnProperty(\"speak\"));\n", explanation: "typeof Animal shows a class is a function. Dog.prototype links to Animal.prototype. The speak method is not on d itself. It lives on Dog.prototype. Output: Bruno makes a sound: woof / function / true / false" }, {
+          bullets: [
+            "Sugar means an easier way to write the same thing.",
+            "A class is still a function.",
+            "Its methods are stored on its prototype object.",
+            "All instances share them.",
+            "extends links the child prototype to the parent prototype.",
+            "In a child constructor, you must call super(...) before you use this. super(...) runs the parent constructor.",
+            "Inside a method, super.method() calls the parent version.",
+          ],
+        }),
+        sec("instanceof and a trap", ["The instanceof operator asks: is this prototype somewhere in the object's chain?"], { title: "Checking the chain", code: "class Animal {}\nclass Dog extends Animal {}\nclass Cat extends Animal {}\nconst d = new Dog();\nconsole.log(d instanceof Dog);\nconsole.log(d instanceof Animal);\nconsole.log(d instanceof Cat);\nconsole.log(d instanceof Object);\nconst bare = Object.create(null);\nbare.key = 1;\nconsole.log(bare instanceof Object);\nconsole.log(Object.hasOwn(bare, \"key\"));\nconsole.log(typeof bare.hasOwnProperty);\n", explanation: "Dog and Cat are siblings, so d is not a Cat. The bare object has no chain, so instanceof Object is false. It also has no hasOwnProperty method. Output: true / true / false / true / false / true / undefined" }, {
+          bullets: [
+            "So a Dog object is an instance of Dog, of Animal, and of Object.",
+            "The reverse is false.",
+            "A parent object is not an instance of its child class.",
+            "Here is a trap.",
+            "Object.create(null) makes an object with no prototype.",
+            "It has no hasOwnProperty method, so calling it fails.",
+            "Use Object.hasOwn(obj, key) instead.",
+            "It works on every object in Node.js 20.",
+          ],
+        }),
       ],
       takeaways: ["If a property is missing, JavaScript looks along the prototype chain until it finds it or reaches the end.", "class, extends and super are sugar over prototypes. Methods live on the prototype, not on each object.", "Use hasOwnProperty or Object.hasOwn for own properties. Use instanceof to test the chain."],
       mistakes: ["Thinking that writing obj.x = 2 changes the prototype. It creates or changes x on obj only.", "Using this in a child constructor before calling super(). This throws a ReferenceError.", "Thinking a class method is copied into every object. It is shared on the prototype, so hasOwnProperty returns false."],
@@ -41,9 +104,43 @@ export const objectsDeep: TrackModule = {
     lesson("object-tools", "Object.keys, entries and friends", 12, {
       summary: "Learn to read an object as lists of keys, values and entries. Then copy, merge and lock objects, remove properties, and check if a property really belongs to an object.",
       sections: [
-        sec("Keys, values, entries and fromEntries", ["An object stores data as key and value pairs. Object.keys gives an array of the keys. Object.values gives an array of the values. Object.entries gives an array of [key, value] pairs. These read only the object's own properties.", "Object.fromEntries does the reverse. It turns an array of [key, value] pairs into a new object. Order rule: keys that look like whole numbers (0, 1, 2) come first, in rising order. Other string keys follow in the order you added them."], { title: "Read, change and rebuild an object", code: "const scores = { b: 20, a: 10, 2: \"two\", 1: \"one\" };\nconsole.log(Object.keys(scores));\nconsole.log(Object.values(scores));\nconsole.log(Object.entries(scores));\n\nconst doubled = Object.fromEntries(\n  Object.entries({ x: 1, y: 2 }).map(([k, v]) => [k, v * 2])\n);\nconsole.log(doubled);\n\nfor (const [key, value] of Object.entries(scores)) {\n  console.log(key + \"=\" + value);\n}\n", explanation: "Keys 1 and 2 come first, even though we wrote them last. Then b and a follow in the order we wrote them. The map step changes each value, and fromEntries builds a new object. Output: [ '1', '2', 'b', 'a' ] / [ 'one', 'two', 20, 10 ] / [ [ '1', 'one' ], [ '2', 'two' ], [ 'b', 20 ], [ 'a', 10 ] ] / { x: 2, y: 4 } / 1=one / 2=two / b=20 / a=10" }),
-        sec("Copy, merge and freeze", ["Object.assign(target, source1, source2) copies properties into target. It changes target and returns that same object. Later sources win when keys repeat. Spread, written { ...a, ...b }, makes a brand new object and leaves a and b unchanged.", "Object.freeze(obj) stops changes to obj: no adding, no deleting, no new values. But freeze is shallow. Objects inside are not frozen. Also, in a normal CommonJS file, a blocked change is silently ignored. It does not throw an error. Strict mode would throw one."], { title: "assign, spread and a shallow freeze", code: "const base = { color: \"red\", size: 1 };\nconst extra = { size: 2, tag: \"new\" };\nconst merged = { ...base, ...extra };\nconsole.log(merged, base);\n\nconst target = { a: 1 };\nconst result = Object.assign(target, { b: 2 }, { a: 3 });\nconsole.log(result === target, target);\n\nconst cfg = Object.freeze({ port: 80, db: { host: \"x\" } });\ncfg.port = 99;\ncfg.db.host = \"changed\";\nconsole.log(cfg.port, cfg.db.host, Object.isFrozen(cfg));\n", explanation: "Spread kept base unchanged, and size 2 won. Assign changed target itself. The frozen port stayed 80, but the inner db object was still changed. Output: { color: 'red', size: 2, tag: 'new' } { color: 'red', size: 1 } / true { a: 3, b: 2 } / 80 changed true" }),
-        sec("delete, in and Object.hasOwn", ["The delete operator removes a property from an object. It returns true when the property is gone, or was never there. Setting a value to undefined is different. The key still exists then.", "The in operator checks the object and its prototype chain. A prototype is another object that this one borrows properties from. So in can say true for borrowed properties. Object.hasOwn(obj, key) checks only the object's own properties. Use it when you want own data."], { title: "Own property or borrowed property", code: "const parent = { inherited: 1 };\nconst child = Object.create(parent);\nchild.own = 2;\nconsole.log(\"own\" in child, \"inherited\" in child);\nconsole.log(Object.hasOwn(child, \"own\"));\nconsole.log(Object.hasOwn(child, \"inherited\"));\nconsole.log(Object.keys(child));\nconsole.log(\"toString\" in child);\n\nconst user = { name: \"Asha\", age: 20 };\nconsole.log(delete user.age, user);\nconsole.log(delete user.missing);\n\nconst o = { v: undefined };\nconsole.log(\"v\" in o, \"missing\" in o);\n", explanation: "The child borrows inherited from parent, so in says true but hasOwn says false. Even toString is found by in. The key v exists with value undefined, so in says true. Output: true true / true / false / [ 'own' ] / true / true { name: 'Asha' } / true / true false" }),
+        sec("Keys, values, entries and fromEntries", ["An object stores data as key and value pairs."], { title: "Read, change and rebuild an object", code: "const scores = { b: 20, a: 10, 2: \"two\", 1: \"one\" };\nconsole.log(Object.keys(scores));\nconsole.log(Object.values(scores));\nconsole.log(Object.entries(scores));\n\nconst doubled = Object.fromEntries(\n  Object.entries({ x: 1, y: 2 }).map(([k, v]) => [k, v * 2])\n);\nconsole.log(doubled);\n\nfor (const [key, value] of Object.entries(scores)) {\n  console.log(key + \"=\" + value);\n}\n", explanation: "Keys 1 and 2 come first, even though we wrote them last. Then b and a follow in the order we wrote them. The map step changes each value, and fromEntries builds a new object. Output: [ '1', '2', 'b', 'a' ] / [ 'one', 'two', 20, 10 ] / [ [ '1', 'one' ], [ '2', 'two' ], [ 'b', 20 ], [ 'a', 10 ] ] / { x: 2, y: 4 } / 1=one / 2=two / b=20 / a=10" }, {
+          bullets: [
+            "Object.keys gives an array of the keys.",
+            "Object.values gives an array of the values.",
+            "Object.entries gives an array of [key, value] pairs.",
+            "These read only the object's own properties.",
+            "Object.fromEntries does the reverse.",
+            "It turns an array of [key, value] pairs into a new object.",
+            "Order rule: keys that look like whole numbers (0, 1, 2) come first, in rising order.",
+            "Other string keys follow in the order you added them.",
+          ],
+        }),
+        sec("Copy, merge and freeze", ["Object.assign(target, source1, source2) copies properties into target."], { title: "assign, spread and a shallow freeze", code: "const base = { color: \"red\", size: 1 };\nconst extra = { size: 2, tag: \"new\" };\nconst merged = { ...base, ...extra };\nconsole.log(merged, base);\n\nconst target = { a: 1 };\nconst result = Object.assign(target, { b: 2 }, { a: 3 });\nconsole.log(result === target, target);\n\nconst cfg = Object.freeze({ port: 80, db: { host: \"x\" } });\ncfg.port = 99;\ncfg.db.host = \"changed\";\nconsole.log(cfg.port, cfg.db.host, Object.isFrozen(cfg));\n", explanation: "Spread kept base unchanged, and size 2 won. Assign changed target itself. The frozen port stayed 80, but the inner db object was still changed. Output: { color: 'red', size: 2, tag: 'new' } { color: 'red', size: 1 } / true { a: 3, b: 2 } / 80 changed true" }, {
+          bullets: [
+            "It changes target and returns that same object.",
+            "Later sources win when keys repeat.",
+            "Spread, written { ...a, ...b }, makes a brand new object and leaves a and b unchanged.",
+            "Object.freeze(obj) stops changes to obj: no adding, no deleting, no new values.",
+            "But freeze is shallow.",
+            "Objects inside are not frozen.",
+            "Also, in a normal CommonJS file, a blocked change is silently ignored.",
+            "It does not throw an error.",
+            "Strict mode would throw one.",
+          ],
+        }),
+        sec("delete, in and Object.hasOwn", ["The delete operator removes a property from an object."], { title: "Own property or borrowed property", code: "const parent = { inherited: 1 };\nconst child = Object.create(parent);\nchild.own = 2;\nconsole.log(\"own\" in child, \"inherited\" in child);\nconsole.log(Object.hasOwn(child, \"own\"));\nconsole.log(Object.hasOwn(child, \"inherited\"));\nconsole.log(Object.keys(child));\nconsole.log(\"toString\" in child);\n\nconst user = { name: \"Asha\", age: 20 };\nconsole.log(delete user.age, user);\nconsole.log(delete user.missing);\n\nconst o = { v: undefined };\nconsole.log(\"v\" in o, \"missing\" in o);\n", explanation: "The child borrows inherited from parent, so in says true but hasOwn says false. Even toString is found by in. The key v exists with value undefined, so in says true. Output: true true / true / false / [ 'own' ] / true / true { name: 'Asha' } / true / true false" }, {
+          bullets: [
+            "It returns true when the property is gone, or was never there.",
+            "Setting a value to undefined is different.",
+            "The key still exists then.",
+            "The in operator checks the object and its prototype chain.",
+            "A prototype is another object that this one borrows properties from.",
+            "So in can say true for borrowed properties.",
+            "Object.hasOwn(obj, key) checks only the object's own properties.",
+            "Use it when you want own data.",
+          ],
+        }),
       ],
       takeaways: ["Object.keys, values and entries list own properties; fromEntries turns pairs back into an object.", "Spread and assign merge objects, but assign changes its target and spread makes a new object.", "Use Object.hasOwn for own properties; in also finds borrowed ones. Freeze is shallow."],
       mistakes: ["Thinking keys come out in the order you wrote them. Whole-number keys always come first, in rising order.", "Thinking Object.freeze protects nested objects. It only locks the top level of the object.", "Using in to test for own data. It also returns true for properties borrowed from the prototype, like toString."],
@@ -57,9 +154,41 @@ export const objectsDeep: TrackModule = {
     lesson("copy-clone", "Shallow and deep copies", 12, {
       summary: "Spread copies only the top level. Nested objects stay shared. Use structuredClone for a full copy. JSON copying is risky, because it drops or changes some values.",
       sections: [
-        sec("Spread copies only one level", ["A copy of an object can be shallow or deep. A shallow copy duplicates only the top level. The spread syntax, { ...obj }, makes a shallow copy.", "Inside the object, a nested value is an object or an array. Spread copies only the reference to it. A reference is the address of the value. So the copy and the original share the same nested object."], { title: "Changing a nested value through the copy", code: "const a = {\n  name: \"Asha\",\n  tags: [\"js\", \"node\"],\n  address: { city: \"Pune\" }\n};\nconst b = { ...a };\n\nb.name = \"Ravi\";\nb.address.city = \"Delhi\";\n\nconsole.log(a.name, b.name);\nconsole.log(a.address.city);\nconsole.log(a.address === b.address);\nconsole.log(a.tags === b.tags);\n", explanation: "The name is a plain string, so it is copied. The address and tags are shared. Changing b.address.city also changes a. Output: Asha Ravi / Delhi / true / true" }),
-        sec("structuredClone and when to copy", ["structuredClone(value) makes a deep copy. It copies nested objects, arrays, Map, Set and Date too. It is built into Node.js 20. It cannot copy functions. It throws an error if it finds one.", "Copy when you must change data that someone else owns. A function argument is a common case. Copy first, change the copy, and return it. Do not copy everything by habit. A deep copy of big data is slow."], { title: "Change a copy and keep the original safe", code: "const cart = { items: [\"pen\"], created: new Date(0) };\n\nfunction addItem(c, item) {\n  const copy = structuredClone(c);\n  copy.items.push(item);\n  return copy;\n}\n\nconst next = addItem(cart, \"book\");\nconsole.log(cart.items.length, next.items.length);\nconsole.log(next.created instanceof Date);\n\ntry {\n  structuredClone({ run() {} });\n} catch (e) {\n  console.log(e.name);\n}\n", explanation: "The original cart keeps its items. The copied date is still a real Date. A function inside the object makes structuredClone throw an error. Output: 1 2 / true / DataCloneError" }),
-        sec("The JSON clone and its limits", ["Many people copy with JSON.parse(JSON.stringify(obj)). It makes a deep copy, but only for plain JSON data. Other values are lost or changed without any error.", "A key with undefined is dropped. A function is dropped. A Date becomes a string. In an array, undefined becomes null. Also NaN becomes null. Use structuredClone unless you know your data is plain."], { title: "What the JSON copy loses", code: "const src = {\n  a: undefined,\n  when: new Date(0),\n  hi() { return 1; },\n  n: 5,\n  list: [undefined]\n};\n\nconst copy = JSON.parse(JSON.stringify(src));\n\nconsole.log(Object.keys(copy));\nconsole.log(typeof copy.when);\nconsole.log(copy.when);\nconsole.log(copy.list);\n", explanation: "The keys a and hi are gone. The date is now a string, not a Date. The undefined inside the array became null. Output: [ 'when', 'n', 'list' ] / string / 1970-01-01T00:00:00.000Z / [ null ]" }),
+        sec("Spread copies only one level", ["A copy of an object can be shallow or deep."], { title: "Changing a nested value through the copy", code: "const a = {\n  name: \"Asha\",\n  tags: [\"js\", \"node\"],\n  address: { city: \"Pune\" }\n};\nconst b = { ...a };\n\nb.name = \"Ravi\";\nb.address.city = \"Delhi\";\n\nconsole.log(a.name, b.name);\nconsole.log(a.address.city);\nconsole.log(a.address === b.address);\nconsole.log(a.tags === b.tags);\n", explanation: "The name is a plain string, so it is copied. The address and tags are shared. Changing b.address.city also changes a. Output: Asha Ravi / Delhi / true / true" }, {
+          bullets: [
+            "A shallow copy duplicates only the top level.",
+            "The spread syntax, { ...obj }, makes a shallow copy.",
+            "Inside the object, a nested value is an object or an array.",
+            "Spread copies only the reference to it.",
+            "A reference is the address of the value.",
+            "So the copy and the original share the same nested object.",
+          ],
+        }),
+        sec("structuredClone and when to copy", ["structuredClone(value) makes a deep copy."], { title: "Change a copy and keep the original safe", code: "const cart = { items: [\"pen\"], created: new Date(0) };\n\nfunction addItem(c, item) {\n  const copy = structuredClone(c);\n  copy.items.push(item);\n  return copy;\n}\n\nconst next = addItem(cart, \"book\");\nconsole.log(cart.items.length, next.items.length);\nconsole.log(next.created instanceof Date);\n\ntry {\n  structuredClone({ run() {} });\n} catch (e) {\n  console.log(e.name);\n}\n", explanation: "The original cart keeps its items. The copied date is still a real Date. A function inside the object makes structuredClone throw an error. Output: 1 2 / true / DataCloneError" }, {
+          bullets: [
+            "It copies nested objects, arrays, Map, Set and Date too.",
+            "It is built into Node.js 20.",
+            "It cannot copy functions.",
+            "It throws an error if it finds one.",
+            "Copy when you must change data that someone else owns.",
+            "A function argument is a common case.",
+            "Copy first, change the copy, and return it.",
+            "Do not copy everything by habit.",
+            "A deep copy of big data is slow.",
+          ],
+        }),
+        sec("The JSON clone and its limits", ["Many people copy with JSON.parse(JSON.stringify(obj))."], { title: "What the JSON copy loses", code: "const src = {\n  a: undefined,\n  when: new Date(0),\n  hi() { return 1; },\n  n: 5,\n  list: [undefined]\n};\n\nconst copy = JSON.parse(JSON.stringify(src));\n\nconsole.log(Object.keys(copy));\nconsole.log(typeof copy.when);\nconsole.log(copy.when);\nconsole.log(copy.list);\n", explanation: "The keys a and hi are gone. The date is now a string, not a Date. The undefined inside the array became null. Output: [ 'when', 'n', 'list' ] / string / 1970-01-01T00:00:00.000Z / [ null ]" }, {
+          bullets: [
+            "It makes a deep copy, but only for plain JSON data.",
+            "Other values are lost or changed without any error.",
+            "A key with undefined is dropped.",
+            "A function is dropped.",
+            "A Date becomes a string.",
+            "In an array, undefined becomes null.",
+            "Also NaN becomes null.",
+            "Use structuredClone unless you know your data is plain.",
+          ],
+        }),
       ],
       takeaways: ["Spread and Object.assign copy one level. Nested objects are still shared.", "structuredClone makes a deep copy and keeps Date, but it throws on functions.", "JSON copy drops undefined and functions, and turns a Date into a string."],
       mistakes: ["Thinking { ...obj } is a full copy, then changing a nested value and breaking the original data.", "Using JSON.parse(JSON.stringify(x)) on data with Date or undefined, and not seeing that the values changed.", "Calling structuredClone on an object that has a method. It throws an error."],

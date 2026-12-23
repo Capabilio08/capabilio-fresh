@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { untyped } from "@/lib/org/db";
-import { loadExercises, loadProgress as loadExerciseProgress } from "@/lib/practice/server";
+import { loadExercises, loadProgress as loadExerciseProgress, onlyAuthored } from "@/lib/practice/server";
 import { topicKeyFor } from "@/lib/practice/practice";
+import { authoredFor } from "@/lib/practice/authored";
 import { allLessons, type Track, type TrackModule } from "./types";
 import type { ProgressMap } from "./progress";
 import { loadPracticePasses, practiceFor } from "./practice";
@@ -84,8 +85,11 @@ export async function challengeFor(service: Service, userId: string, trackKey: s
   // SQL and HTML lessons carry graded tasks written and proven ahead of time; they do not go through the exercise tables
   const tasks = practiceFor(trackKey, lessonKey);
   if (tasks.length > 0) return { hasChallenge: true, passed: practiceDone((await loadPracticePasses(service, userId, trackKey, lessonKey)).length, tasks.length) };
-  const exercises = await loadExercises(service, topicKeyFor({ kind: "track", track: trackKey, lessonKey }));
-  if (exercises.length === 0) return { hasChallenge: false, passed: false };
+  const topicKey = topicKeyFor({ kind: "track", track: trackKey, lessonKey });
+  const exercises = onlyAuthored(topicKey, await loadExercises(service, topicKey));
+  // A lesson with hand-written tasks (authored.ts) has a challenge even before anyone has opened it and so stored none yet: a step cannot be
+  // finished by answering only the quiz and never opening Prove It.
+  if (exercises.length === 0) return { hasChallenge: authoredFor(topicKey).length > 0, passed: false };
   const progress = await loadExerciseProgress(service, userId, exercises.map((e) => e.id));
   return { hasChallenge: true, passed: Object.values(progress).some((p) => p.passed) };
 }

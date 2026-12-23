@@ -9,9 +9,38 @@ export const dataWork: TrackModule = {
     lesson("records-json", "Records and JSON", 13, {
       summary: "A list of dicts stores many records. JSON is text that stores such data. Use json.dumps and json.loads to convert, then use [] and get to read nested values safely.",
       sections: [
-        sec("A list of dicts is a table of records", ["A record is one item with named fields. In Python, a dict is a good record. Each key is a field name, such as \"name\" or \"marks\".", "Put many records in a list. Now you have something like a table. Loop over the list to read, add, or filter. Use append to add a new record."], { title: "Student records", code: "students = [\n    {\"name\": \"Asha\", \"marks\": 82},\n    {\"name\": \"Ravi\", \"marks\": 47},\n    {\"name\": \"Meena\", \"marks\": 91},\n]\n\nstudents.append({\"name\": \"Imran\", \"marks\": 66})\n\ntotal = 0\nfor s in students:\n    total += s[\"marks\"]\n    if s[\"marks\"] >= 80:\n        print(s[\"name\"], \"scored high\")\n\nprint(\"Average:\", total / len(students))\n", explanation: "Each s is one dict. The s[\"marks\"] part reads one field. The loop adds all marks and prints the high scorers. Output: Asha scored high / Meena scored high / Average: 71.5" }),
-        sec("JSON text: dumps and loads", ["JSON is a text format for data. Web services and files use it a lot. Use json.dumps to turn Python data into JSON text. Use json.loads to turn JSON text back into Python data.", "Use indent=2 to make the text easy to read. Use sort_keys=True to put keys in alphabetical order. A trap: JSON keys are always text. An integer key 1 becomes \"1\". Also, JSON text needs double quotes."], { title: "Round trip with dumps and loads", code: "import json\n\nrecord = {\"name\": \"Asha\", \"marks\": [82, 75], \"passed\": True, \"mentor\": None}\n\ntext = json.dumps(record, indent=2, sort_keys=True)\nprint(text)\n\nback = json.loads(text)\nprint(type(text).__name__, type(back).__name__)\nprint(back[\"passed\"], back[\"mentor\"])\n\nprint(json.dumps({1: \"one\"}))\nprint(json.loads('{\"1\": \"one\"}') == {1: \"one\"})\n", explanation: "True becomes true in JSON, and None becomes null. After loads, they return as True and None. The last line shows that the key 1 came back as text. Output: { /   \"marks\": [ /     82, /     75 /   ], /   \"mentor\": null, /   \"name\": \"Asha\", /   \"passed\": true / } / str dict / True None / {\"1\": \"one\"} / False" }),
-        sec("Nested data and missing keys", ["Data often has levels: a dict inside a dict, or a list of dicts inside a dict. Read it step by step. Write one [] for each level, from the outside to the inside.", "If a key is missing, data[\"key\"] raises KeyError. The get method returns None instead. You can give a default value as the second argument. For a missing nested dict, use get with {} as the default."], { title: "Reading nested JSON safely", code: "import json\n\ntext = '''{\n  \"name\": \"Ravi\",\n  \"address\": {\"city\": \"Nagpur\", \"pin\": \"440001\"},\n  \"courses\": [{\"code\": \"CS101\", \"grade\": \"A\"}, {\"code\": \"MA102\"}]\n}'''\ndata = json.loads(text)\n\nprint(data[\"address\"][\"city\"])\nprint(data[\"courses\"][0][\"code\"])\n\nfor c in data[\"courses\"]:\n    print(c[\"code\"], c.get(\"grade\", \"no grade\"))\n\nprint(data.get(\"phone\"))\nprint(data.get(\"phone\", {}).get(\"mobile\", \"unknown\"))\ntry:\n    print(data[\"phone\"])\nexcept KeyError as e:\n    print(\"KeyError:\", e)\n", explanation: "The second course has no grade, so get gives the default. The phone key is missing. The get chain is safe, but the plain [] raises KeyError. Output: Nagpur / CS101 / CS101 A / MA102 no grade / None / unknown / KeyError: 'phone'" }),
+        sec("A list of dicts is a table of records", ["A record is one item with named fields."], { title: "Student records", code: "students = [\n    {\"name\": \"Asha\", \"marks\": 82},\n    {\"name\": \"Ravi\", \"marks\": 47},\n    {\"name\": \"Meena\", \"marks\": 91},\n]\n\nstudents.append({\"name\": \"Imran\", \"marks\": 66})\n\ntotal = 0\nfor s in students:\n    total += s[\"marks\"]\n    if s[\"marks\"] >= 80:\n        print(s[\"name\"], \"scored high\")\n\nprint(\"Average:\", total / len(students))\n", explanation: "Each s is one dict. The s[\"marks\"] part reads one field. The loop adds all marks and prints the high scorers. Output: Asha scored high / Meena scored high / Average: 71.5" }, {
+          bullets: [
+            "In Python, a dict is a good record.",
+            "Each key is a field name, such as \"name\" or \"marks\".",
+            "Put many records in a list.",
+            "Now you have something like a table.",
+            "Loop over the list to read, add, or filter.",
+            "Use append to add a new record.",
+          ],
+        }),
+        sec("JSON text: dumps and loads", ["JSON is a text format for data."], { title: "Round trip with dumps and loads", code: "import json\n\nrecord = {\"name\": \"Asha\", \"marks\": [82, 75], \"passed\": True, \"mentor\": None}\n\ntext = json.dumps(record, indent=2, sort_keys=True)\nprint(text)\n\nback = json.loads(text)\nprint(type(text).__name__, type(back).__name__)\nprint(back[\"passed\"], back[\"mentor\"])\n\nprint(json.dumps({1: \"one\"}))\nprint(json.loads('{\"1\": \"one\"}') == {1: \"one\"})\n", explanation: "True becomes true in JSON, and None becomes null. After loads, they return as True and None. The last line shows that the key 1 came back as text. Output: { /   \"marks\": [ /     82, /     75 /   ], /   \"mentor\": null, /   \"name\": \"Asha\", /   \"passed\": true / } / str dict / True None / {\"1\": \"one\"} / False" }, {
+          bullets: [
+            "Web services and files use it a lot.",
+            "Use json.dumps to turn Python data into JSON text.",
+            "Use json.loads to turn JSON text back into Python data.",
+            "Use indent=2 to make the text easy to read.",
+            "Use sort_keys=True to put keys in alphabetical order.",
+            "A trap: JSON keys are always text.",
+            "An integer key 1 becomes \"1\".",
+            "Also, JSON text needs double quotes.",
+          ],
+        }),
+        sec("Nested data and missing keys", ["Data often has levels: a dict inside a dict, or a list of dicts inside a dict."], { title: "Reading nested JSON safely", code: "import json\n\ntext = '''{\n  \"name\": \"Ravi\",\n  \"address\": {\"city\": \"Nagpur\", \"pin\": \"440001\"},\n  \"courses\": [{\"code\": \"CS101\", \"grade\": \"A\"}, {\"code\": \"MA102\"}]\n}'''\ndata = json.loads(text)\n\nprint(data[\"address\"][\"city\"])\nprint(data[\"courses\"][0][\"code\"])\n\nfor c in data[\"courses\"]:\n    print(c[\"code\"], c.get(\"grade\", \"no grade\"))\n\nprint(data.get(\"phone\"))\nprint(data.get(\"phone\", {}).get(\"mobile\", \"unknown\"))\ntry:\n    print(data[\"phone\"])\nexcept KeyError as e:\n    print(\"KeyError:\", e)\n", explanation: "The second course has no grade, so get gives the default. The phone key is missing. The get chain is safe, but the plain [] raises KeyError. Output: Nagpur / CS101 / CS101 A / MA102 no grade / None / unknown / KeyError: 'phone'" }, {
+          bullets: [
+            "Read it step by step.",
+            "Write one [] for each level, from the outside to the inside.",
+            "If a key is missing, data[\"key\"] raises KeyError.",
+            "The get method returns None instead.",
+            "You can give a default value as the second argument.",
+            "For a missing nested dict, use get with {} as the default.",
+          ],
+        }),
       ],
       takeaways: ["A list of dicts is a simple way to hold many records; loop over it to read each one.", "json.dumps makes text (use indent and sort_keys); json.loads makes Python data from text.", "Use [] when a key must exist. Use get with a default when it may be missing."],
       mistakes: ["Writing JSON text with single quotes. JSON needs double quotes, so json.loads fails on it.", "Expecting integer keys to stay integers after dumps and loads. They come back as text.", "Chaining data.get(\"a\").get(\"b\") with no default. If \"a\" is missing, get returns None and the next call fails."],
@@ -25,9 +54,43 @@ export const dataWork: TrackModule = {
     lesson("clean-validate", "Cleaning and validating data", 13, {
       summary: "Real data is messy. Clean it in a fixed order: strip spaces, handle missing values, convert types safely, remove duplicates, then check simple rules. Each step is small.",
       sections: [
-        sec("Strip spaces and handle missing values", ["Data from files and forms often has extra spaces. The strip() method removes spaces from both ends of a string. Capital letters can also differ, so title() or lower() makes the text uniform.", "A missing value is an empty string or None. None means no value at all. Calling strip() on None gives an error. The expression (item or \"\") turns None into an empty string first. Then you can test for empty."], { title: "Clean names and skip missing ones", code: "raw = [\"  Asha \", \"ravi\", \"\", None, \"MEENA  \", \"   \"]\nclean = []\nfor item in raw:\n    name = (item or \"\").strip().title()\n    if name == \"\":\n        print(\"missing value, skipped\")\n        continue\n    clean.append(name)\nprint(clean)\n", explanation: "(item or \"\") replaces None with an empty string. A string of only spaces becomes empty after strip(), so it is also caught as missing. Output: missing value, skipped / missing value, skipped / missing value, skipped / ['Asha', 'Ravi', 'Meena']" }),
-        sec("Convert types safely with try/except", ["Text from files is always a string. To do maths you need int() or float(). If the text is not a number, Python raises ValueError. Your program stops unless you catch it.", "Put the risky line inside try. Put the recovery inside except ValueError. Return None for bad values, so the caller can decide what to do. Note that int(\"3.5\") also fails. Use float() for decimals. Never write a bare except, because it hides real bugs."], { title: "A safe integer converter", code: "def to_int(text):\n    try:\n        return int(text.strip())\n    except ValueError:\n        return None\n\nvalues = [\" 42\", \"17 \", \"abc\", \"3.5\", \"\"]\nfor v in values:\n    print(repr(v), \"->\", to_int(v))\n", explanation: "The function strips first, then converts. Text such as \"abc\", \"3.5\" and an empty string raise ValueError, so each gives None. repr() shows the spaces. Output: ' 42' -> 42 / '17 ' -> 17 / 'abc' -> None / '3.5' -> None / '' -> None" }),
-        sec("Drop duplicates and validate rules", ["To drop duplicates, keep a set of keys you have already seen. A set checks membership very fast. Always clean the text first. Otherwise \"Asha\" and \"asha \" look different. A real limit: two different people can share a name, so choose a good key.", "A validation rule is a check that a value makes sense. For example, age must be between 0 and 120. Conversion only proves the text is a number. It does not prove the number is sensible. Check the range after you convert."], { title: "Clean, convert, validate, deduplicate", code: "rows = [(\"Asha\", \"20\"), (\"asha \", \"20\"), (\"Ravi\", \"abc\"),\n        (\"Meena\", \"150\"), (\"Kiran\", \"19\")]\nseen = set()\ngood = []\nfor name, age_text in rows:\n    name = name.strip().title()\n    try:\n        age = int(age_text)\n    except ValueError:\n        print(\"bad age for\", name)\n        continue\n    if not 0 <= age <= 120:\n        print(\"age out of range for\", name)\n        continue\n    if name in seen:\n        print(\"duplicate\", name)\n        continue\n    seen.add(name)\n    good.append((name, age))\nprint(good)\n", explanation: "Each row passes three gates. The set seen is only used for lookup, never printed. The list good keeps the original order of the rows that pass. Output: duplicate Asha / bad age for Ravi / age out of range for Meena / [('Asha', 20), ('Kiran', 19)]" }),
+        sec("Strip spaces and handle missing values", ["Data from files and forms often has extra spaces."], { title: "Clean names and skip missing ones", code: "raw = [\"  Asha \", \"ravi\", \"\", None, \"MEENA  \", \"   \"]\nclean = []\nfor item in raw:\n    name = (item or \"\").strip().title()\n    if name == \"\":\n        print(\"missing value, skipped\")\n        continue\n    clean.append(name)\nprint(clean)\n", explanation: "(item or \"\") replaces None with an empty string. A string of only spaces becomes empty after strip(), so it is also caught as missing. Output: missing value, skipped / missing value, skipped / missing value, skipped / ['Asha', 'Ravi', 'Meena']" }, {
+          bullets: [
+            "The strip() method removes spaces from both ends of a string.",
+            "Capital letters can also differ, so title() or lower() makes the text uniform.",
+            "A missing value is an empty string or None.",
+            "None means no value at all.",
+            "Calling strip() on None gives an error.",
+            "The expression (item or \"\") turns None into an empty string first.",
+            "Then you can test for empty.",
+          ],
+        }),
+        sec("Convert types safely with try/except", ["Text from files is always a string."], { title: "A safe integer converter", code: "def to_int(text):\n    try:\n        return int(text.strip())\n    except ValueError:\n        return None\n\nvalues = [\" 42\", \"17 \", \"abc\", \"3.5\", \"\"]\nfor v in values:\n    print(repr(v), \"->\", to_int(v))\n", explanation: "The function strips first, then converts. Text such as \"abc\", \"3.5\" and an empty string raise ValueError, so each gives None. repr() shows the spaces. Output: ' 42' -> 42 / '17 ' -> 17 / 'abc' -> None / '3.5' -> None / '' -> None" }, {
+          bullets: [
+            "To do maths you need int() or float().",
+            "If the text is not a number, Python raises ValueError.",
+            "Your program stops unless you catch it.",
+            "Put the risky line inside try.",
+            "Put the recovery inside except ValueError.",
+            "Return None for bad values, so the caller can decide what to do.",
+            "Note that int(\"3.5\") also fails.",
+            "Use float() for decimals.",
+            "Never write a bare except, because it hides real bugs.",
+          ],
+        }),
+        sec("Drop duplicates and validate rules", ["To drop duplicates, keep a set of keys you have already seen."], { title: "Clean, convert, validate, deduplicate", code: "rows = [(\"Asha\", \"20\"), (\"asha \", \"20\"), (\"Ravi\", \"abc\"),\n        (\"Meena\", \"150\"), (\"Kiran\", \"19\")]\nseen = set()\ngood = []\nfor name, age_text in rows:\n    name = name.strip().title()\n    try:\n        age = int(age_text)\n    except ValueError:\n        print(\"bad age for\", name)\n        continue\n    if not 0 <= age <= 120:\n        print(\"age out of range for\", name)\n        continue\n    if name in seen:\n        print(\"duplicate\", name)\n        continue\n    seen.add(name)\n    good.append((name, age))\nprint(good)\n", explanation: "Each row passes three gates. The set seen is only used for lookup, never printed. The list good keeps the original order of the rows that pass. Output: duplicate Asha / bad age for Ravi / age out of range for Meena / [('Asha', 20), ('Kiran', 19)]" }, {
+          bullets: [
+            "A set checks membership very fast.",
+            "Always clean the text first.",
+            "Otherwise \"Asha\" and \"asha \" look different.",
+            "A real limit: two different people can share a name, so choose a good key.",
+            "A validation rule is a check that a value makes sense.",
+            "For example, age must be between 0 and 120.",
+            "Conversion only proves the text is a number.",
+            "It does not prove the number is sensible.",
+            "Check the range after you convert.",
+          ],
+        }),
       ],
       takeaways: ["Strip and normalise text first, then compare, convert or check it.", "Catch ValueError around int() or float(). Never use a bare except.", "Conversion is not validation. Also check ranges and remove duplicates."],
       mistakes: ["Checking for duplicates before stripping and fixing case, so \"Asha\" and \"asha \" both stay.", "Writing a bare except, which hides real bugs and not only bad numbers.", "Thinking int(\"3.5\") works. It raises ValueError. Use float() for decimal text."],
@@ -41,9 +104,41 @@ export const dataWork: TrackModule = {
     lesson("group-aggregate", "Group, count and summarise", 14, {
       summary: "Use defaultdict to group records by a key. Then work out the total, average, minimum and maximum for each group. Sort the results, take the top N, and print a neat table.",
       sections: [
-        sec("Group records with defaultdict", ["Grouping means putting records with the same key together. For example, all sales from one city go into one list. A normal dict fails here. You must check whether the key exists before you add to it.", "A defaultdict fixes this. You give it a factory, such as list or int. A factory is a function that makes a starting value. When you use a missing key, defaultdict makes that value for you. Trap: even just reading a missing key adds it."], { title: "Group and count sales by city", code: "from collections import defaultdict\n\nsales = [\n    (\"Pune\", 250), (\"Delhi\", 400), (\"Pune\", 150),\n    (\"Patna\", 90), (\"Delhi\", 100), (\"Pune\", 300),\n]\n\ngroups = defaultdict(list)\ncounts = defaultdict(int)\nfor city, amount in sales:\n    groups[city].append(amount)\n    counts[city] += 1\n\nfor city in sorted(groups):\n    print(city, groups[city], counts[city])\n\nprint(\"Goa\" in groups)\ngroups[\"Goa\"]\nprint(\"Goa\" in groups)\n", explanation: "The list factory starts each city with an empty list. The int factory starts each count at 0. We sort the keys so the output order is fixed. Reading groups[\"Goa\"] quietly added Goa. Output: Delhi [400, 100] 2 / Patna [90] 1 / Pune [250, 150, 300] 3 / False / True" }),
-        sec("Sum, average, min, max and top N", ["Once each key has a list, the built-in functions do the work. Use sum, min, max and len on each list. The average is the sum divided by the length. Never divide by the length of all records.", "To find the top N, sort the pairs by the value. Use sorted with a key function and reverse=True. Then slice the first N items. If two groups have the same total, sorted keeps their old order. Add a second key, such as the name, to make ties fixed."], { title: "Top 2 cities by total sales", code: "from collections import defaultdict\n\nsales = [\n    (\"Pune\", 250), (\"Delhi\", 400), (\"Pune\", 150),\n    (\"Patna\", 90), (\"Delhi\", 100), (\"Pune\", 300),\n]\n\ngroups = defaultdict(list)\nfor city, amount in sales:\n    groups[city].append(amount)\n\ntotals = {city: sum(v) for city, v in groups.items()}\nranked = sorted(totals.items(), key=lambda item: item[1], reverse=True)\n\nfor city, total in ranked[:2]:\n    print(city, total)\n\npune = groups[\"Pune\"]\nprint(min(pune), max(pune))\nprint(round(sum(pune) / len(pune), 2))\n", explanation: "totals.items() gives (city, total) pairs. The key picks the total, item[1]. The slice [:2] keeps only the top two. The last lines show min, max and average for Pune. Output: Pune 700 / Delhi 500 / 150 300 / 233.33" }),
-        sec("Print a small report as a table", ["A report is easier to read when columns line up. Use f-strings with width codes. In {x:<8}, the text is left-aligned in 8 spaces. In {x:>6}, it is right-aligned in 6 spaces.", "Build one row of numbers per group first. Then sort the rows, print a header, and print each row. Use {avg:>8.1f} to show one digit after the decimal point. Names longer than the column width will push the table out of line."], { title: "A sales report table", code: "from collections import defaultdict\n\nsales = [\n    (\"Pune\", 250), (\"Delhi\", 400), (\"Pune\", 150),\n    (\"Patna\", 90), (\"Delhi\", 100), (\"Pune\", 300),\n]\n\ngroups = defaultdict(list)\nfor city, amount in sales:\n    groups[city].append(amount)\n\nrows = []\nfor city, v in groups.items():\n    rows.append((city, len(v), sum(v), sum(v) / len(v), min(v), max(v)))\nrows.sort(key=lambda r: (-r[2], r[0]))\n\nprint(f\"{'City':<8}{'Count':>6}{'Total':>8}{'Avg':>8}{'Min':>6}{'Max':>6}\")\nprint(\"-\" * 42)\nfor city, n, total, avg, lo, hi in rows:\n    print(f\"{city:<8}{n:>6}{total:>8}{avg:>8.1f}{lo:>6}{hi:>6}\")\n", explanation: "Each row is a tuple. Sorting by (-total, city) puts the biggest total first and breaks ties by name. The column widths add up to 42, so the dash line matches the table. Output: City     Count   Total     Avg   Min   Max / ------------------------------------------ / Pune         3     700   233.3   150   300 / Delhi        2     500   250.0   100   400 / Patna        1      90    90.0    90    90" }),
+        sec("Group records with defaultdict", ["Grouping means putting records with the same key together."], { title: "Group and count sales by city", code: "from collections import defaultdict\n\nsales = [\n    (\"Pune\", 250), (\"Delhi\", 400), (\"Pune\", 150),\n    (\"Patna\", 90), (\"Delhi\", 100), (\"Pune\", 300),\n]\n\ngroups = defaultdict(list)\ncounts = defaultdict(int)\nfor city, amount in sales:\n    groups[city].append(amount)\n    counts[city] += 1\n\nfor city in sorted(groups):\n    print(city, groups[city], counts[city])\n\nprint(\"Goa\" in groups)\ngroups[\"Goa\"]\nprint(\"Goa\" in groups)\n", explanation: "The list factory starts each city with an empty list. The int factory starts each count at 0. We sort the keys so the output order is fixed. Reading groups[\"Goa\"] quietly added Goa. Output: Delhi [400, 100] 2 / Patna [90] 1 / Pune [250, 150, 300] 3 / False / True" }, {
+          bullets: [
+            "For example, all sales from one city go into one list.",
+            "A normal dict fails here.",
+            "You must check whether the key exists before you add to it.",
+            "A defaultdict fixes this.",
+            "You give it a factory, such as list or int.",
+            "A factory is a function that makes a starting value.",
+            "When you use a missing key, defaultdict makes that value for you.",
+            "Trap: even just reading a missing key adds it.",
+          ],
+        }),
+        sec("Sum, average, min, max and top N", ["Once each key has a list, the built-in functions do the work."], { title: "Top 2 cities by total sales", code: "from collections import defaultdict\n\nsales = [\n    (\"Pune\", 250), (\"Delhi\", 400), (\"Pune\", 150),\n    (\"Patna\", 90), (\"Delhi\", 100), (\"Pune\", 300),\n]\n\ngroups = defaultdict(list)\nfor city, amount in sales:\n    groups[city].append(amount)\n\ntotals = {city: sum(v) for city, v in groups.items()}\nranked = sorted(totals.items(), key=lambda item: item[1], reverse=True)\n\nfor city, total in ranked[:2]:\n    print(city, total)\n\npune = groups[\"Pune\"]\nprint(min(pune), max(pune))\nprint(round(sum(pune) / len(pune), 2))\n", explanation: "totals.items() gives (city, total) pairs. The key picks the total, item[1]. The slice [:2] keeps only the top two. The last lines show min, max and average for Pune. Output: Pune 700 / Delhi 500 / 150 300 / 233.33" }, {
+          bullets: [
+            "Use sum, min, max and len on each list.",
+            "The average is the sum divided by the length.",
+            "Never divide by the length of all records.",
+            "To find the top N, sort the pairs by the value.",
+            "Use sorted with a key function and reverse=True.",
+            "Then slice the first N items.",
+            "If two groups have the same total, sorted keeps their old order.",
+            "Add a second key, such as the name, to make ties fixed.",
+          ],
+        }),
+        sec("Print a small report as a table", ["A report is easier to read when columns line up."], { title: "A sales report table", code: "from collections import defaultdict\n\nsales = [\n    (\"Pune\", 250), (\"Delhi\", 400), (\"Pune\", 150),\n    (\"Patna\", 90), (\"Delhi\", 100), (\"Pune\", 300),\n]\n\ngroups = defaultdict(list)\nfor city, amount in sales:\n    groups[city].append(amount)\n\nrows = []\nfor city, v in groups.items():\n    rows.append((city, len(v), sum(v), sum(v) / len(v), min(v), max(v)))\nrows.sort(key=lambda r: (-r[2], r[0]))\n\nprint(f\"{'City':<8}{'Count':>6}{'Total':>8}{'Avg':>8}{'Min':>6}{'Max':>6}\")\nprint(\"-\" * 42)\nfor city, n, total, avg, lo, hi in rows:\n    print(f\"{city:<8}{n:>6}{total:>8}{avg:>8.1f}{lo:>6}{hi:>6}\")\n", explanation: "Each row is a tuple. Sorting by (-total, city) puts the biggest total first and breaks ties by name. The column widths add up to 42, so the dash line matches the table. Output: City     Count   Total     Avg   Min   Max / ------------------------------------------ / Pune         3     700   233.3   150   300 / Delhi        2     500   250.0   100   400 / Patna        1      90    90.0    90    90" }, {
+          bullets: [
+            "Use f-strings with width codes.",
+            "In {x:<8}, the text is left-aligned in 8 spaces.",
+            "In {x:>6}, it is right-aligned in 6 spaces.",
+            "Build one row of numbers per group first.",
+            "Then sort the rows, print a header, and print each row.",
+            "Use {avg:>8.1f} to show one digit after the decimal point.",
+            "Names longer than the column width will push the table out of line.",
+          ],
+        }),
       ],
       takeaways: ["defaultdict(list) and defaultdict(int) create missing values for you, so you skip the key check.", "Compute sum, len, min and max on each group's own list, then sort with a key function.", "Use f-string width codes like <8, >6 and >8.1f to line up a table."],
       mistakes: ["Reading a missing key in a defaultdict, such as to check it, adds that key with an empty value.", "Dividing a group's total by the number of all records instead of that group's own length.", "Sorting a dict directly and expecting values to be ranked. Sort d.items() with a key instead."],
@@ -57,9 +152,39 @@ export const dataWork: TrackModule = {
     lesson("stats-thinking", "Thinking with numbers", 13, {
       summary: "Mean and median can tell different stories. Percent change depends on the starting value. Floats are not exact, so use Decimal for money. Always ask if a result makes sense.",
       sections: [
-        sec("Mean, median and outliers", ["The mean is the sum divided by the count. The median is the middle value after sorting. If the count is even, it is the average of the two middle values.", "An outlier is a value far away from the others. One outlier can pull the mean a lot. The median barely moves. So for salaries or house prices, check the median too."], { title: "One big salary changes the mean", code: "import statistics\n\nsalaries = [20000, 22000, 21000, 23000, 25000, 400000]\n\nmean = statistics.mean(salaries)\nmedian = statistics.median(salaries)\nprint(\"Mean:\", round(mean, 2))\nprint(\"Median:\", median)\n\nwithout_big = salaries[:-1]\nprint(\"Mean without the largest:\", statistics.mean(without_big))\nprint(\"Count:\", len(salaries))\n", explanation: "The mean is far above five of the six salaries. The median stays close to a typical salary. Removing the outlier brings the mean down. Output: Mean: 85166.67 / Median: 22500.0 / Mean without the largest: 22200 / Count: 6" }),
-        sec("Percent change and its base", ["Percent change is (new - old) / old * 100. The old value is the base. A change is always measured against the base, not against the new value.", "Going up 100 percent and then down 50 percent returns to the start. The bases are different. Also, the base cannot be zero, because you cannot divide by zero. Percentage points are different: 40 percent to 60 percent is 20 points."], { title: "A safe percent change function", code: "def percent_change(old, new):\n    if old == 0:\n        return None\n    return (new - old) / old * 100\n\nup = percent_change(50, 100)\ndown = percent_change(100, 50)\nprint(\"50 to 100:\", up, \"percent\")\nprint(\"100 to 50:\", down, \"percent\")\nprint(\"0 to 10:\", percent_change(0, 10))\n\nbefore, after = 40, 60\nprint(\"Points:\", after - before)\nprint(\"Percent:\", percent_change(before, after))\n", explanation: "The same gap of 50 gives different percentages from different bases. The function returns None when the base is zero. Points and percent are two different answers. Output: 50 to 100: 100.0 percent / 100 to 50: -50.0 percent / 0 to 10: None / Points: 20 / Percent: 50.0" }),
-        sec("Rounding, floats and Decimal", ["Python floats store numbers in binary. Many decimal numbers, like 0.1, cannot be stored exactly. So 0.1 + 0.2 is not exactly 0.3. Never compare floats with ==. Use math.isclose instead.", "The round function can surprise you. It rounds a tie to the nearest even number. Also, 2.675 is stored a little below 2.675. For money, use Decimal from the decimal module. Build it from a string, not from a float."], { title: "Float surprises and Decimal", code: "from decimal import Decimal, ROUND_HALF_UP\n\nprint(0.1 + 0.2 == 0.3)\nprint(round(2.675, 2))\nprint(round(0.5), round(1.5), round(2.5))\n\nprice = Decimal(\"2.675\")\ncent = Decimal(\"0.01\")\nprint(price.quantize(cent, rounding=ROUND_HALF_UP))\n\ntotal = Decimal(\"0.1\") + Decimal(\"0.2\")\nprint(total == Decimal(\"0.3\"))\n", explanation: "Floats fail the equality test and round 2.675 down. Round on ties goes to even numbers. Decimal built from strings is exact. Quantize with ROUND_HALF_UP gives the school-style answer. Output: False / 2.67 / 0 2 2 / 2.68 / True" }),
+        sec("Mean, median and outliers", ["The mean is the sum divided by the count."], { title: "One big salary changes the mean", code: "import statistics\n\nsalaries = [20000, 22000, 21000, 23000, 25000, 400000]\n\nmean = statistics.mean(salaries)\nmedian = statistics.median(salaries)\nprint(\"Mean:\", round(mean, 2))\nprint(\"Median:\", median)\n\nwithout_big = salaries[:-1]\nprint(\"Mean without the largest:\", statistics.mean(without_big))\nprint(\"Count:\", len(salaries))\n", explanation: "The mean is far above five of the six salaries. The median stays close to a typical salary. Removing the outlier brings the mean down. Output: Mean: 85166.67 / Median: 22500.0 / Mean without the largest: 22200 / Count: 6" }, {
+          bullets: [
+            "The median is the middle value after sorting.",
+            "If the count is even, it is the average of the two middle values.",
+            "An outlier is a value far away from the others.",
+            "One outlier can pull the mean a lot.",
+            "The median barely moves.",
+            "So for salaries or house prices, check the median too.",
+          ],
+        }),
+        sec("Percent change and its base", ["Percent change is (new - old) / old * 100."], { title: "A safe percent change function", code: "def percent_change(old, new):\n    if old == 0:\n        return None\n    return (new - old) / old * 100\n\nup = percent_change(50, 100)\ndown = percent_change(100, 50)\nprint(\"50 to 100:\", up, \"percent\")\nprint(\"100 to 50:\", down, \"percent\")\nprint(\"0 to 10:\", percent_change(0, 10))\n\nbefore, after = 40, 60\nprint(\"Points:\", after - before)\nprint(\"Percent:\", percent_change(before, after))\n", explanation: "The same gap of 50 gives different percentages from different bases. The function returns None when the base is zero. Points and percent are two different answers. Output: 50 to 100: 100.0 percent / 100 to 50: -50.0 percent / 0 to 10: None / Points: 20 / Percent: 50.0" }, {
+          bullets: [
+            "The old value is the base.",
+            "A change is always measured against the base, not against the new value.",
+            "Going up 100 percent and then down 50 percent returns to the start.",
+            "The bases are different.",
+            "Also, the base cannot be zero, because you cannot divide by zero.",
+            "Percentage points are different: 40 percent to 60 percent is 20 points.",
+          ],
+        }),
+        sec("Rounding, floats and Decimal", ["Python floats store numbers in binary."], { title: "Float surprises and Decimal", code: "from decimal import Decimal, ROUND_HALF_UP\n\nprint(0.1 + 0.2 == 0.3)\nprint(round(2.675, 2))\nprint(round(0.5), round(1.5), round(2.5))\n\nprice = Decimal(\"2.675\")\ncent = Decimal(\"0.01\")\nprint(price.quantize(cent, rounding=ROUND_HALF_UP))\n\ntotal = Decimal(\"0.1\") + Decimal(\"0.2\")\nprint(total == Decimal(\"0.3\"))\n", explanation: "Floats fail the equality test and round 2.675 down. Round on ties goes to even numbers. Decimal built from strings is exact. Quantize with ROUND_HALF_UP gives the school-style answer. Output: False / 2.67 / 0 2 2 / 2.68 / True" }, {
+          bullets: [
+            "Many decimal numbers, like 0.1, cannot be stored exactly.",
+            "So 0.1 + 0.2 is not exactly 0.3.",
+            "Never compare floats with ==.",
+            "Use math.isclose instead.",
+            "The round function can surprise you.",
+            "It rounds a tie to the nearest even number.",
+            "Also, 2.675 is stored a little below 2.675.",
+            "For money, use Decimal from the decimal module.",
+            "Build it from a string, not from a float.",
+          ],
+        }),
       ],
       takeaways: ["Check the median when outliers may exist. The mean can hide the typical value.", "Percent change uses the old value as the base. Handle a base of zero.", "Never compare floats with ==. Use Decimal built from strings for money."],
       mistakes: ["Reporting only the mean. One outlier can make it a poor picture of the typical value.", "Dividing by the new value instead of the old value when finding percent change.", "Writing Decimal(0.1). The float error is already inside it. Write Decimal(\"0.1\") instead."],

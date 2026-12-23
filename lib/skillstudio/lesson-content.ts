@@ -20,7 +20,7 @@ export const TheoryLesson = z.object({
       })
     )
     .min(2)
-    .max(6),
+    .max(8),
   takeaways: z.array(z.string().max(200)).min(3).max(6),
   mistakes: z.array(z.string().max(240)).max(4).default([]),
   check: z.array(CheckQuestion).min(3).max(4),

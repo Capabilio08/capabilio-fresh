@@ -23,6 +23,12 @@ const tracks: Track[] = [cTrack, javaTrack, pythonTrack, cppTrack, sqlTrack, htm
 describe.each(tracks)("$title track", (track) => {
   const lessons = allLessons(track);
 
+  it("includes tutorial aids in every lesson", () => {
+    for (const { key, lesson } of lessons) {
+      expect(lesson.sections.some(s => s.bullets?.length || s.syntax || s.table || s.note), key).toBe(true);
+    }
+  });
+
   it("has unique module and lesson keys", () => {
     const keys = lessons.map((l) => l.key);
     expect(new Set(keys).size).toBe(keys.length);

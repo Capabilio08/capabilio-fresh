@@ -28,4 +28,10 @@ describe("RoleChangeBodySchema", () => {
     expect(RoleChangeBodySchema.safeParse({ careerId: CAREER, reason: "better_fit", studentId: CAREER }).success).toBe(false);
     expect(RoleChangeBodySchema.safeParse({ careerId: CAREER, reason: "made_up" }).success).toBe(false);
   });
+  it("accepts an optional confident flag, and nothing else that isn't boolean", () => {
+    expect(RoleChangeBodySchema.safeParse({ careerId: CAREER, reason: "better_fit", confident: true }).success).toBe(true);
+    expect(RoleChangeBodySchema.safeParse({ careerId: CAREER, reason: "better_fit", confident: false }).success).toBe(true);
+    expect(RoleChangeBodySchema.safeParse({ careerId: CAREER, reason: "better_fit" }).success).toBe(true);
+    expect(RoleChangeBodySchema.safeParse({ careerId: CAREER, reason: "better_fit", confident: "yes" }).success).toBe(false);
+  });
 });

@@ -4,7 +4,10 @@ import { lessonPractice } from "./html/practice";
 import { judgePage } from "./html-judge";
 import type { HtmlChallenge } from "./types";
 
-const lessons = htmlTrack.modules.flatMap((m) => m.lessons.map((l) => l.key));
+// These four introductory lessons are concept-only, like "what is C" and "install a compiler" in the other tracks: the questions finish the
+// step, and there is no coding task to write by hand for them.
+const CONCEPT_ONLY = new Set(["what-is-html", "html-vs-css-js", "setup-html", "html-syntax"]);
+const lessons = htmlTrack.modules.flatMap((m) => m.lessons.map((l) => l.key)).filter((k) => !CONCEPT_ONLY.has(k));
 const tasks = Object.entries(lessonPractice).flatMap(([lesson, list]) => list.map((c, i) => [`${lesson} #${i + 1}`, c] as const));
 
 describe("HTML and CSS lesson practice", () => {

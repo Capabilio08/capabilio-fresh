@@ -9,9 +9,35 @@ export const stdlibPractical: TrackModule = {
     lesson("datetime-module", "Dates and times", 12, {
       summary: "Use date for calendar days, datetime for day plus time, and timedelta for a length of time. Subtract dates to get a timedelta. Use strptime to read text and strftime to write text.",
       sections: [
-        sec("date, weekday and the calendar", ["The datetime module is in the standard library. Its date class holds a year, a month and a day. You build one with date(year, month, day).", "The weekday() method returns a number. Monday is 0 and Sunday is 6. Be careful: isoweekday() is different. It gives Monday as 1 and Sunday as 7."], { title: "Make a date and find its weekday", code: "from datetime import date\n\nd = date(2024, 8, 15)\nprint(d)\nprint(d.year, d.month, d.day)\nprint(d.weekday())\n\nnames = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\nprint(names[d.weekday()])\nprint(d.isoweekday())\n", explanation: "The date prints as year-month-day. We use the weekday number as a list index to get a name. Note that isoweekday() starts at 1. Output: 2024-08-15 / 2024 8 15 / 3 / Thu / 4" }),
-        sec("Differences and timedelta", ["A timedelta is a length of time, such as 3 days or 2 hours. Add it to a date to move forward. Subtract it to move back.", "Subtract one date from another and you get a timedelta. Its days attribute is only the whole-day part. For a datetime gap, use total_seconds() to get the full length."], { title: "Subtract dates and add days", code: "from datetime import date, datetime, timedelta\n\nstart = date(2024, 1, 1)\nend = date(2024, 3, 1)\ngap = end - start\nprint(gap)\nprint(gap.days)\nprint(start + timedelta(days=45))\n\na = datetime(2024, 1, 1, 9, 30)\nb = datetime(2024, 1, 2, 11, 0)\ndiff = b - a\nprint(diff)\nprint(diff.days)\nprint(diff.total_seconds())\n", explanation: "2024 is a leap year, so February has 29 days. For the datetime gap, days ignores the extra hours. total_seconds() counts everything. Output: 60 days, 0:00:00 / 60 / 2024-02-15 / 1 day, 1:30:00 / 1 / 91800.0" }),
-        sec("Text to date and back", ["strptime reads text and makes a datetime. You give it the text and a format. Codes like %d, %m, %Y, %H and %M show where each part sits.", "strftime does the reverse. It turns a date or datetime into text. If the text does not match the format, strptime raises ValueError. Real dates are checked too, so 31 February fails."], { title: "Parse and format", code: "from datetime import datetime\n\ntext = \"15/08/2024 18:45\"\nwhen = datetime.strptime(text, \"%d/%m/%Y %H:%M\")\nprint(when)\nprint(when.strftime(\"%d %B %Y\"))\nprint(when.strftime(\"%A, %I:%M %p\"))\nprint(when.strftime(\"%Y-%m-%d\"))\n\ntry:\n    datetime.strptime(\"31/02/2024\", \"%d/%m/%Y\")\nexcept ValueError:\n    print(\"Not a real date\")\n", explanation: "%d is the day, %m the month, %Y the four-digit year. %B and %A give names, and %I with %p gives a 12-hour clock. The last call fails, so we catch ValueError. Output: 2024-08-15 18:45:00 / 15 August 2024 / Thursday, 06:45 PM / 2024-08-15 / Not a real date" }),
+        sec("date, weekday and the calendar", ["The datetime module is in the standard library."], { title: "Make a date and find its weekday", code: "from datetime import date\n\nd = date(2024, 8, 15)\nprint(d)\nprint(d.year, d.month, d.day)\nprint(d.weekday())\n\nnames = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\nprint(names[d.weekday()])\nprint(d.isoweekday())\n", explanation: "The date prints as year-month-day. We use the weekday number as a list index to get a name. Note that isoweekday() starts at 1. Output: 2024-08-15 / 2024 8 15 / 3 / Thu / 4" }, {
+          bullets: [
+            "Its date class holds a year, a month and a day.",
+            "You build one with date(year, month, day).",
+            "The weekday() method returns a number.",
+            "Monday is 0 and Sunday is 6.",
+            "Be careful: isoweekday() is different.",
+            "It gives Monday as 1 and Sunday as 7.",
+          ],
+        }),
+        sec("Differences and timedelta", ["A timedelta is a length of time, such as 3 days or 2 hours."], { title: "Subtract dates and add days", code: "from datetime import date, datetime, timedelta\n\nstart = date(2024, 1, 1)\nend = date(2024, 3, 1)\ngap = end - start\nprint(gap)\nprint(gap.days)\nprint(start + timedelta(days=45))\n\na = datetime(2024, 1, 1, 9, 30)\nb = datetime(2024, 1, 2, 11, 0)\ndiff = b - a\nprint(diff)\nprint(diff.days)\nprint(diff.total_seconds())\n", explanation: "2024 is a leap year, so February has 29 days. For the datetime gap, days ignores the extra hours. total_seconds() counts everything. Output: 60 days, 0:00:00 / 60 / 2024-02-15 / 1 day, 1:30:00 / 1 / 91800.0" }, {
+          bullets: [
+            "Add it to a date to move forward.",
+            "Subtract it to move back.",
+            "Subtract one date from another and you get a timedelta.",
+            "Its days attribute is only the whole-day part.",
+            "For a datetime gap, use total_seconds() to get the full length.",
+          ],
+        }),
+        sec("Text to date and back", ["strptime reads text and makes a datetime."], { title: "Parse and format", code: "from datetime import datetime\n\ntext = \"15/08/2024 18:45\"\nwhen = datetime.strptime(text, \"%d/%m/%Y %H:%M\")\nprint(when)\nprint(when.strftime(\"%d %B %Y\"))\nprint(when.strftime(\"%A, %I:%M %p\"))\nprint(when.strftime(\"%Y-%m-%d\"))\n\ntry:\n    datetime.strptime(\"31/02/2024\", \"%d/%m/%Y\")\nexcept ValueError:\n    print(\"Not a real date\")\n", explanation: "%d is the day, %m the month, %Y the four-digit year. %B and %A give names, and %I with %p gives a 12-hour clock. The last call fails, so we catch ValueError. Output: 2024-08-15 18:45:00 / 15 August 2024 / Thursday, 06:45 PM / 2024-08-15 / Not a real date" }, {
+          bullets: [
+            "You give it the text and a format.",
+            "Codes like %d, %m, %Y, %H and %M show where each part sits.",
+            "strftime does the reverse.",
+            "It turns a date or datetime into text.",
+            "If the text does not match the format, strptime raises ValueError.",
+            "Real dates are checked too, so 31 February fails.",
+          ],
+        }),
       ],
       takeaways: ["date holds a day, datetime adds the time, and timedelta is a length of time.", "Subtracting two dates gives a timedelta. Use .days for days and total_seconds() for exact time.", "strptime turns text into a datetime. strftime turns a datetime into text."],
       mistakes: ["Thinking weekday() starts at 1. It returns 0 for Monday and 6 for Sunday.", "Using the wrong format code, such as %m for minutes. %m is month and %M is minutes.", "Using .days on a datetime gap and ignoring the hours. Use total_seconds() when hours matter."],
@@ -25,9 +51,46 @@ export const stdlibPractical: TrackModule = {
     lesson("collections-module", "collections: Counter, defaultdict, namedtuple", 13, {
       summary: "Counter counts items. defaultdict(list) groups items without key checks. namedtuple and dataclass make small records. deque is a fast queue that works at both ends.",
       sections: [
-        sec("Counter and defaultdict: count and group", ["The collections module is part of Python. It gives you ready-made containers. A Counter is a dictionary that counts things. Give it a list, and it counts each item. The method most_common(n) returns the n biggest counts as a list of pairs.", "A defaultdict makes a default value when a key is missing. With defaultdict(list), a new key starts with an empty list. You can append straight away. Trap: just reading a missing key also creates it. Counter is different. Reading a missing key gives 0 and adds nothing."], { title: "Count words, group words by length", code: "from collections import Counter, defaultdict\n\nwords = \"red blue red green blue red\".split()\n\ncounts = Counter(words)\nprint(counts.most_common(2))\nprint(counts[\"yellow\"])\nprint(\"yellow\" in counts)\n\ngroups = defaultdict(list)\nfor word in words:\n    groups[len(word)].append(word)\nprint(dict(groups))\n\ngroups[9]\nprint(9 in groups)\n", explanation: "most_common(2) gives the two top words with counts. Reading yellow gives 0 but does not add it. Reading groups[9] does create the key 9 with an empty list. Output: [('red', 3), ('blue', 2)] / 0 / False / {3: ['red', 'red', 'red'], 4: ['blue', 'blue'], 5: ['green']} / True" }),
-        sec("namedtuple and dataclass: small records", ["A namedtuple is a tuple whose places have names. You write p.x instead of p[0]. It is light and fast. It can be unpacked like a tuple. But it is immutable, so you cannot change a field after creation.", "A dataclass is a normal class that Python fills in for you. It writes __init__ and a readable print form. Fields can have default values, and you can change them. Type hints like str are only notes. Python does not check them. Use namedtuple for fixed data. Use dataclass when data changes."], { title: "The same idea, two tools", code: "from collections import namedtuple\nfrom dataclasses import dataclass\n\nPoint = namedtuple(\"Point\", [\"x\", \"y\"])\np = Point(2, 3)\nx, y = p\nprint(p, p.x, x + y)\n\n\n@dataclass\nclass Student:\n    name: str\n    marks: int = 0\n\n\ns = Student(\"Asha\")\ns.marks = 80\nprint(s)\n\ntry:\n    p.x = 5\nexcept AttributeError:\n    print(\"namedtuple cannot change\")\n", explanation: "The Point can be unpacked like a tuple, but setting p.x fails. The Student starts with marks 0, and we change it to 80 without any error. Output: Point(x=2, y=3) 2 5 / Student(name='Asha', marks=80) / namedtuple cannot change" }),
-        sec("deque: a fast queue", ["A deque (say \"deck\") is a double-ended queue. You can add and remove at both ends quickly. A list is slow when you remove from the front with pop(0), because every other item must move. A deque has popleft() for this, and it is fast.", "A deque can also have a maxlen. When it is full, adding on one side drops an item from the other side. This is good for keeping the last few items. Trap: reading from the middle of a long deque is slow. Use a list when you need index access."], { title: "Keep only the last three items", code: "from collections import deque\n\nlast = deque(maxlen=3)\nfor n in range(1, 6):\n    last.append(n)\nprint(list(last))\n\nlast.appendleft(9)\nprint(list(last))\n\nprint(last.popleft())\nprint(list(last))\n", explanation: "After five appends, only 3, 4, 5 remain, since old items fall off the left. Then appendleft(9) pushes 5 off the right end. popleft() returns 9. Output: [3, 4, 5] / [9, 3, 4] / 9 / [3, 4]" }),
+        sec("Counter and defaultdict: count and group", ["The collections module is part of Python."], { title: "Count words, group words by length", code: "from collections import Counter, defaultdict\n\nwords = \"red blue red green blue red\".split()\n\ncounts = Counter(words)\nprint(counts.most_common(2))\nprint(counts[\"yellow\"])\nprint(\"yellow\" in counts)\n\ngroups = defaultdict(list)\nfor word in words:\n    groups[len(word)].append(word)\nprint(dict(groups))\n\ngroups[9]\nprint(9 in groups)\n", explanation: "most_common(2) gives the two top words with counts. Reading yellow gives 0 but does not add it. Reading groups[9] does create the key 9 with an empty list. Output: [('red', 3), ('blue', 2)] / 0 / False / {3: ['red', 'red', 'red'], 4: ['blue', 'blue'], 5: ['green']} / True" }, {
+          bullets: [
+            "It gives you ready-made containers.",
+            "A Counter is a dictionary that counts things.",
+            "Give it a list, and it counts each item.",
+            "The method most_common(n) returns the n biggest counts as a list of pairs.",
+            "A defaultdict makes a default value when a key is missing.",
+            "With defaultdict(list), a new key starts with an empty list.",
+            "You can append straight away.",
+            "Trap: just reading a missing key also creates it.",
+            "Counter is different.",
+            "Reading a missing key gives 0 and adds nothing.",
+          ],
+        }),
+        sec("namedtuple and dataclass: small records", ["A namedtuple is a tuple whose places have names."], { title: "The same idea, two tools", code: "from collections import namedtuple\nfrom dataclasses import dataclass\n\nPoint = namedtuple(\"Point\", [\"x\", \"y\"])\np = Point(2, 3)\nx, y = p\nprint(p, p.x, x + y)\n\n\n@dataclass\nclass Student:\n    name: str\n    marks: int = 0\n\n\ns = Student(\"Asha\")\ns.marks = 80\nprint(s)\n\ntry:\n    p.x = 5\nexcept AttributeError:\n    print(\"namedtuple cannot change\")\n", explanation: "The Point can be unpacked like a tuple, but setting p.x fails. The Student starts with marks 0, and we change it to 80 without any error. Output: Point(x=2, y=3) 2 5 / Student(name='Asha', marks=80) / namedtuple cannot change" }, {
+          bullets: [
+            "You write p.x instead of p[0]. It is light and fast.",
+            "It can be unpacked like a tuple.",
+            "But it is immutable, so you cannot change a field after creation.",
+            "A dataclass is a normal class that Python fills in for you.",
+            "It writes __init__ and a readable print form.",
+            "Fields can have default values, and you can change them.",
+            "Type hints like str are only notes.",
+            "Python does not check them.",
+            "Use namedtuple for fixed data.",
+            "Use dataclass when data changes.",
+          ],
+        }),
+        sec("deque: a fast queue", ["A deque (say \"deck\") is a double-ended queue."], { title: "Keep only the last three items", code: "from collections import deque\n\nlast = deque(maxlen=3)\nfor n in range(1, 6):\n    last.append(n)\nprint(list(last))\n\nlast.appendleft(9)\nprint(list(last))\n\nprint(last.popleft())\nprint(list(last))\n", explanation: "After five appends, only 3, 4, 5 remain, since old items fall off the left. Then appendleft(9) pushes 5 off the right end. popleft() returns 9. Output: [3, 4, 5] / [9, 3, 4] / 9 / [3, 4]" }, {
+          bullets: [
+            "You can add and remove at both ends quickly.",
+            "A list is slow when you remove from the front with pop(0), because every other item must move.",
+            "A deque has popleft() for this, and it is fast.",
+            "A deque can also have a maxlen.",
+            "When it is full, adding on one side drops an item from the other side.",
+            "This is good for keeping the last few items.",
+            "Trap: reading from the middle of a long deque is slow.",
+            "Use a list when you need index access.",
+          ],
+        }),
       ],
       takeaways: ["Counter(items).most_common(n) gives the n most frequent items as (item, count) pairs.", "defaultdict(list) builds groups easily, but reading a missing key still creates it.", "Use namedtuple for fixed records, dataclass for changeable ones, and deque for fast queues."],
       mistakes: ["Thinking most_common returns only the item. It returns a list of (item, count) pairs.", "Reading a defaultdict key just to check it. This adds the key. Use the in operator instead.", "Using list.pop(0) for a big queue. It is slow. Use deque and popleft() instead."],
@@ -41,9 +104,36 @@ export const stdlibPractical: TrackModule = {
     lesson("csv-pathlib", "CSV and paths", 12, {
       summary: "CSV is plain text with values split by commas. Python's csv module reads and writes it safely. Path objects from pathlib handle file names without string tricks.",
       sections: [
-        sec("Reading CSV: reader and DictReader", ["CSV means comma-separated values. Each line is one row. The csv module splits each line into fields for you. io.StringIO makes text in memory act like a file.", "csv.reader gives each row as a list of strings. csv.DictReader uses the first row as column names. Then each row works like a dictionary. Every value is a string, even numbers."], { title: "Same text, two readers", code: "import csv\nimport io\n\ntext = \"name,marks\\nAsha,82\\nRavi,67\\n\"\nrows = list(csv.reader(io.StringIO(text)))\nprint(rows)\nfor row in csv.DictReader(io.StringIO(text)):\n    print(row[\"name\"], int(row[\"marks\"]) + 5)\n", explanation: "We make a new StringIO for each reader, because reading uses it up. The plain reader returns the header as a normal row. DictReader hides the header and uses it as keys. We call int() because marks are strings. Output: [['name', 'marks'], ['Asha', '82'], ['Ravi', '67']] / Asha 87 / Ravi 72" }),
-        sec("Writing CSV with csv.writer", ["csv.writer sends rows to any file-like object. Call writerow with a list. Call writerows with a list of lists. A StringIO object lets you see the result without a file.", "The writer adds quotes when a value contains a comma. This keeps the columns correct. The default line ending is \\r\\n. Pass lineterminator=\"\\n\" if you want a plain newline. With real files, open them with newline=\"\"."], { title: "Writing rows to memory", code: "import csv\nimport io\n\nbuffer = io.StringIO()\nwriter = csv.writer(buffer, lineterminator=\"\\n\")\nwriter.writerow([\"name\", \"city\"])\nwriter.writerow([\"Asha\", \"Pune\"])\nwriter.writerow([\"Rao, Ravi\", \"Patna\"])\nwriter.writerow([\"Meena\", 2024])\nprint(buffer.getvalue())\n", explanation: "Each writerow call adds one line. The name with a comma gets quotes, so it stays one column. The number 2024 is turned into text for you. getvalue() returns everything written so far. Output: name,city / Asha,Pune / \"Rao, Ravi\",Patna / Meena,2024" }),
-        sec("File paths with pathlib.Path", ["A path is the address of a file, like data/marks.csv. The Path class from pathlib treats it as an object, not plain text. Many Path actions only work on the name, so no file is needed.", "Use the / operator to join parts. Use .name, .stem, .suffix and .parent to take a path apart. Windows uses backslashes and Linux uses forward slashes. as_posix() always prints forward slashes."], { title: "Building and splitting a path", code: "from pathlib import Path\n\np = Path(\"data\") / \"2024\" / \"marks.csv\"\nprint(p.as_posix())\nprint(p.name)\nprint(p.stem)\nprint(p.suffix)\nprint(p.parent.as_posix())\nprint(p.with_suffix(\".txt\").as_posix())\nprint(p.parts)\n", explanation: "Nothing here touches the disk. The path is only a name. stem is the name without the last suffix. with_suffix gives a new path and leaves the old one unchanged. parts is a tuple of the pieces. Output: data/2024/marks.csv / marks.csv / marks / .csv / data/2024 / data/2024/marks.txt / ('data', '2024', 'marks.csv')" }),
+        sec("Reading CSV: reader and DictReader", ["CSV means comma-separated values."], { title: "Same text, two readers", code: "import csv\nimport io\n\ntext = \"name,marks\\nAsha,82\\nRavi,67\\n\"\nrows = list(csv.reader(io.StringIO(text)))\nprint(rows)\nfor row in csv.DictReader(io.StringIO(text)):\n    print(row[\"name\"], int(row[\"marks\"]) + 5)\n", explanation: "We make a new StringIO for each reader, because reading uses it up. The plain reader returns the header as a normal row. DictReader hides the header and uses it as keys. We call int() because marks are strings. Output: [['name', 'marks'], ['Asha', '82'], ['Ravi', '67']] / Asha 87 / Ravi 72" }, {
+          bullets: [
+            "Each line is one row.",
+            "The csv module splits each line into fields for you. io.StringIO makes text in memory act like a file.",
+            "csv.reader gives each row as a list of strings. csv.DictReader uses the first row as column names.",
+            "Then each row works like a dictionary.",
+            "Every value is a string, even numbers.",
+          ],
+        }),
+        sec("Writing CSV with csv.writer", ["csv.writer sends rows to any file-like object."], { title: "Writing rows to memory", code: "import csv\nimport io\n\nbuffer = io.StringIO()\nwriter = csv.writer(buffer, lineterminator=\"\\n\")\nwriter.writerow([\"name\", \"city\"])\nwriter.writerow([\"Asha\", \"Pune\"])\nwriter.writerow([\"Rao, Ravi\", \"Patna\"])\nwriter.writerow([\"Meena\", 2024])\nprint(buffer.getvalue())\n", explanation: "Each writerow call adds one line. The name with a comma gets quotes, so it stays one column. The number 2024 is turned into text for you. getvalue() returns everything written so far. Output: name,city / Asha,Pune / \"Rao, Ravi\",Patna / Meena,2024" }, {
+          bullets: [
+            "Call writerow with a list.",
+            "Call writerows with a list of lists.",
+            "A StringIO object lets you see the result without a file.",
+            "The writer adds quotes when a value contains a comma.",
+            "This keeps the columns correct.",
+            "The default line ending is \\r\\n.",
+            "Pass lineterminator=\"\\n\" if you want a plain newline.",
+            "With real files, open them with newline=\"\".",
+          ],
+        }),
+        sec("File paths with pathlib.Path", ["A path is the address of a file, like data/marks.csv."], { title: "Building and splitting a path", code: "from pathlib import Path\n\np = Path(\"data\") / \"2024\" / \"marks.csv\"\nprint(p.as_posix())\nprint(p.name)\nprint(p.stem)\nprint(p.suffix)\nprint(p.parent.as_posix())\nprint(p.with_suffix(\".txt\").as_posix())\nprint(p.parts)\n", explanation: "Nothing here touches the disk. The path is only a name. stem is the name without the last suffix. with_suffix gives a new path and leaves the old one unchanged. parts is a tuple of the pieces. Output: data/2024/marks.csv / marks.csv / marks / .csv / data/2024 / data/2024/marks.txt / ('data', '2024', 'marks.csv')" }, {
+          bullets: [
+            "The Path class from pathlib treats it as an object, not plain text.",
+            "Many Path actions only work on the name, so no file is needed.",
+            "Use the / operator to join parts.",
+            "Use .name, .stem, .suffix and .parent to take a path apart.",
+            "Windows uses backslashes and Linux uses forward slashes. as_posix() always prints forward slashes.",
+          ],
+        }),
       ],
       takeaways: ["csv.reader gives lists of strings. DictReader gives rows keyed by the header names.", "Every value read from CSV is a string. Convert it with int() or float() before maths.", "Join paths with the / operator, and use .name, .stem, .suffix and .parent to split them."],
       mistakes: ["Forgetting that CSV values are strings, then adding them as numbers. This gives a TypeError or joins text.", "Passing a string to writerow, like writerow(\"Asha\"). The writer treats it as letters and makes one column per letter.", "Joining paths with + and slashes by hand. This breaks easily across systems. Use Path and the / operator."],
@@ -57,9 +147,37 @@ export const stdlibPractical: TrackModule = {
     lesson("logging-random", "logging, random and statistics", 12, {
       summary: "Use logging instead of print for messages with levels. Use random.seed to repeat random results. Use statistics for mean, median and standard deviation.",
       sections: [
-        sec("Logging: messages with levels", ["Logging is a way to record messages while a program runs. Each message has a level. The levels, from low to high, are DEBUG, INFO, WARNING, ERROR and CRITICAL.", "You set a minimum level. Messages below it are hidden. By default, logging shows only WARNING and above, and it writes to stderr, not stdout. Use basicConfig to send messages to stdout and to choose a format."], { title: "Logging to stdout with a format", code: "import logging\nimport sys\n\nlogging.basicConfig(\n    stream=sys.stdout,\n    level=logging.INFO,\n    format=\"%(levelname)s - %(message)s\",\n)\n\nlogging.debug(\"This is hidden\")\nlogging.info(\"Program started\")\nlogging.warning(\"Disk is almost full\")\nlogging.error(\"Could not open file\")\nprint(\"Done\")\n", explanation: "The level is INFO, so the debug line is hidden. The format shows the level name, a dash, then the message. basicConfig works only once, so call it early. Output: INFO - Program started / WARNING - Disk is almost full / ERROR - Could not open file / Done" }),
-        sec("Random with a fixed seed", ["The random module gives numbers that look random. They come from a formula. The formula starts from a number called the seed.", "If you call random.seed with the same value, you get the same numbers again. This helps in tests and in bug reports. Do not use random for passwords. The secrets module is made for that."], { title: "Same seed, same numbers", code: "import random\n\nrandom.seed(7)\nfirst = [random.randint(1, 6) for _ in range(5)]\n\nrandom.seed(7)\nsecond = [random.randint(1, 6) for _ in range(5)]\n\nprint(first)\nprint(second)\nprint(first == second)\n\nrandom.seed(7)\nnames = [\"Asha\", \"Ravi\", \"Meena\", \"Karan\"]\nprint(random.choice(names))\n", explanation: "We reset the seed before the second list. So both lists match, and the last line prints True. The choice call after a new seed is also repeatable. Output: [3, 2, 4, 6, 1] / [3, 2, 4, 6, 1] / True / Meena" }),
-        sec("Statistics: mean, median, stdev", ["The mean is the sum divided by the count. The median is the middle value after sorting. With an even count, it is the average of the two middle values. One very large value pulls the mean more than the median.", "The stdev, or standard deviation, shows how spread out the values are. A small stdev means values stay close to the mean. The stdev function needs at least two values. With fewer, it raises StatisticsError."], { title: "Summary of marks", code: "import statistics\n\nmarks = [40, 55, 55, 60, 95]\n\nprint(\"mean:\", statistics.mean(marks))\nprint(\"median:\", statistics.median(marks))\nprint(\"stdev:\", round(statistics.stdev(marks), 2))\n\ntry:\n    statistics.stdev([50])\nexcept statistics.StatisticsError:\n    print(\"stdev needs two values\")\n", explanation: "The mark 95 is high, so the mean and median differ. We round the stdev to two places for easy reading. The last part catches the error for a single value. Output: mean: 61 / median: 55 / stdev: 20.43 / stdev needs two values" }),
+        sec("Logging: messages with levels", ["Logging is a way to record messages while a program runs."], { title: "Logging to stdout with a format", code: "import logging\nimport sys\n\nlogging.basicConfig(\n    stream=sys.stdout,\n    level=logging.INFO,\n    format=\"%(levelname)s - %(message)s\",\n)\n\nlogging.debug(\"This is hidden\")\nlogging.info(\"Program started\")\nlogging.warning(\"Disk is almost full\")\nlogging.error(\"Could not open file\")\nprint(\"Done\")\n", explanation: "The level is INFO, so the debug line is hidden. The format shows the level name, a dash, then the message. basicConfig works only once, so call it early. Output: INFO - Program started / WARNING - Disk is almost full / ERROR - Could not open file / Done" }, {
+          bullets: [
+            "Each message has a level.",
+            "The levels, from low to high, are DEBUG, INFO, WARNING, ERROR and CRITICAL.",
+            "You set a minimum level.",
+            "Messages below it are hidden.",
+            "By default, logging shows only WARNING and above, and it writes to stderr, not stdout.",
+            "Use basicConfig to send messages to stdout and to choose a format.",
+          ],
+        }),
+        sec("Random with a fixed seed", ["The random module gives numbers that look random."], { title: "Same seed, same numbers", code: "import random\n\nrandom.seed(7)\nfirst = [random.randint(1, 6) for _ in range(5)]\n\nrandom.seed(7)\nsecond = [random.randint(1, 6) for _ in range(5)]\n\nprint(first)\nprint(second)\nprint(first == second)\n\nrandom.seed(7)\nnames = [\"Asha\", \"Ravi\", \"Meena\", \"Karan\"]\nprint(random.choice(names))\n", explanation: "We reset the seed before the second list. So both lists match, and the last line prints True. The choice call after a new seed is also repeatable. Output: [3, 2, 4, 6, 1] / [3, 2, 4, 6, 1] / True / Meena" }, {
+          bullets: [
+            "They come from a formula.",
+            "The formula starts from a number called the seed.",
+            "If you call random.seed with the same value, you get the same numbers again.",
+            "This helps in tests and in bug reports.",
+            "Do not use random for passwords.",
+            "The secrets module is made for that.",
+          ],
+        }),
+        sec("Statistics: mean, median, stdev", ["The mean is the sum divided by the count."], { title: "Summary of marks", code: "import statistics\n\nmarks = [40, 55, 55, 60, 95]\n\nprint(\"mean:\", statistics.mean(marks))\nprint(\"median:\", statistics.median(marks))\nprint(\"stdev:\", round(statistics.stdev(marks), 2))\n\ntry:\n    statistics.stdev([50])\nexcept statistics.StatisticsError:\n    print(\"stdev needs two values\")\n", explanation: "The mark 95 is high, so the mean and median differ. We round the stdev to two places for easy reading. The last part catches the error for a single value. Output: mean: 61 / median: 55 / stdev: 20.43 / stdev needs two values" }, {
+          bullets: [
+            "The median is the middle value after sorting.",
+            "With an even count, it is the average of the two middle values.",
+            "One very large value pulls the mean more than the median.",
+            "The stdev, or standard deviation, shows how spread out the values are.",
+            "A small stdev means values stay close to the mean.",
+            "The stdev function needs at least two values.",
+            "With fewer, it raises StatisticsError.",
+          ],
+        }),
       ],
       takeaways: ["Set logging level and stream with basicConfig. Lower-level messages are hidden.", "Call random.seed with a fixed number to repeat the same random results.", "statistics gives mean, median and stdev. Stdev needs at least two values."],
       mistakes: ["Expecting logging.info to show with default settings. The default level is WARNING, so INFO is hidden.", "Calling random.seed once and expecting the same numbers later. You must reseed before each repeat run.", "Using stdev on one value. It raises StatisticsError. Also, do not use random for passwords."],

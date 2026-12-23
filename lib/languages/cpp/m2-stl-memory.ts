@@ -8,19 +8,19 @@ export const stl: TrackModule = {
     lesson("strings-vectors", "std::string and std::vector", 14, {
       summary: "std::string and std::vector manage their own memory and know their size. They replace nearly every use of raw arrays.",
       sections: [
-        sec("std::vector", [
-          "A vector is a resizable array. push_back adds an element, size() counts, v[i] reads without checking while v.at(i) checks the range and throws, and pop_back removes the last item. Elements are stored contiguously, so access is fast. reserve(n) avoids repeated reallocation when you know the size in advance.",
-        ], {
+        sec("std::vector", ["A vector is a resizable array. push_back adds an element, size() counts, v[i] reads without checking while v.at(i) checks the range and throws, and pop_back removes the last item."], {
           title: "Building a vector",
           code: '#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> squares;\n    for (int i = 1; i <= 5; i++) {\n        squares.push_back(i * i);\n    }\n    squares.pop_back();\n    std::cout << squares.size() << \' \' << squares.back() << \' \' << squares.at(1) << \'\\n\';\n    return 0;\n}\n',
           explanation: "Five squares are added and the last is removed, leaving 1, 4, 9, 16. Output: 4 16 4.",
+        }, {
+          note: {"kind":"note","text":"Elements are stored contiguously, so access is fast. reserve(n) avoids repeated reallocation when you know the size in advance."},
         }),
-        sec("std::string", [
-          "std::string supports + for joining, == for comparing, length(), substr(pos, len), find (returning string::npos when absent), and indexing. Unlike C strings it needs no terminator handling and grows as needed. to_string and stoi convert between numbers and text.",
-        ], {
+        sec("std::string", ["std::string supports + for joining, == for comparing, length(), substr(pos, len), find (returning string::npos when absent), and indexing."], {
           title: "String operations",
           code: '#include <iostream>\n#include <string>\n\nint main() {\n    std::string s = "learn c++";\n    std::string t = s.substr(6) + std::to_string(20);\n    bool found = s.find("rn") != std::string::npos;\n    std::cout << t << \' \' << s.length() << \' \' << found << \' \' << std::stoi("42") + 1 << \'\\n\';\n    return 0;\n}\n',
           explanation: "substr(6) is c++, joined with 20; find locates rn. Output: c++20 9 1 43.",
+        }, {
+          note: {"kind":"note","text":"Unlike C strings it needs no terminator handling and grows as needed. to_string and stoi convert between numbers and text."},
         }),
       ],
       takeaways: ["Prefer vector and string over raw arrays.", "at() checks bounds; [] does not.", "find returns npos when nothing matches."],
@@ -34,19 +34,19 @@ export const stl: TrackModule = {
     lesson("maps-sets", "map, set and unordered containers", 14, {
       summary: "set and map keep their keys sorted (O(log n)); unordered_set and unordered_map use hashing (O(1) on average). Choosing the right container is half of a fast solution.",
       sections: [
-        sec("Maps", [
-          "map<K, V> stores key-value pairs in sorted key order. m[key] creates the entry with a default value if it is missing, which makes counting easy: counts[word]++. find(key) returns an iterator to check existence without inserting. Loop with for (const auto& [key, value] : m) to unpack each pair.",
-        ], {
+        sec("Maps", ["map<K, V> stores key-value pairs in sorted key order. m[key] creates the entry with a default value if it is missing, which makes counting easy: counts[word]++. find(key) returns an iterator to check existence without inserting."], {
           title: "Counting words",
           code: '#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> words{"to", "be", "or", "not", "to", "be"};\n    std::map<std::string, int> counts;\n    for (const auto& w : words) {\n        counts[w]++;\n    }\n    for (const auto& [word, n] : counts) {\n        std::cout << word << \'=\' << n << \' \';\n    }\n    std::cout << \'\\n\';\n    return 0;\n}\n',
           explanation: "map orders keys alphabetically. Output: be=2 not=1 or=1 to=2.",
+        }, {
+          note: {"kind":"note","text":"Loop with for (const auto& [key, value] : m) to unpack each pair."},
         }),
-        sec("Sets and unordered containers", [
-          "A set holds unique sorted values and insert returns whether the value was new. unordered_map and unordered_set are faster on average but have no order. For queues and stacks use std::queue, std::stack, or priority_queue for the largest or smallest item first.",
-        ], {
+        sec("Sets and unordered containers", ["A set holds unique sorted values and insert returns whether the value was new. unordered_map and unordered_set are faster on average but have no order."], {
           title: "Unique values",
           code: '#include <iostream>\n#include <set>\n#include <unordered_map>\n\nint main() {\n    std::set<int> s{5, 1, 4, 1, 5};\n    std::unordered_map<char, int> seen;\n    seen[\'a\'] = 1;\n    std::cout << s.size() << \' \' << *s.begin() << \' \' << seen.count(\'a\') << seen.count(\'z\') << \'\\n\';\n    return 0;\n}\n',
           explanation: "The set keeps 1, 4, 5 with 1 first; count tells whether a key exists. Output: 3 1 10.",
+        }, {
+          note: {"kind":"note","text":"For queues and stacks use std::queue, std::stack, or priority_queue for the largest or smallest item first."},
         }),
       ],
       takeaways: ["map and set are sorted; unordered versions are hashed.", "m[key] inserts a default if missing; use find or count to test.", "Structured bindings unpack pairs in loops."],
@@ -60,16 +60,16 @@ export const stl: TrackModule = {
     lesson("algorithms", "The algorithm library", 14, {
       summary: "<algorithm> provides tested versions of sort, search, count, min/max and more. Using them is shorter and usually faster than writing loops by hand.",
       sections: [
-        sec("Sorting and searching", [
-          "std::sort(begin, end) sorts in O(n log n); pass a lambda for a custom order. After sorting, binary_search, lower_bound and upper_bound find values in O(log n). reverse, unique, accumulate (in <numeric>), min_element, max_element and next_permutation cover many routine tasks.",
-        ], {
+        sec("Sorting and searching", ["std::sort(begin, end) sorts in O(n log n); pass a lambda for a custom order."], {
           title: "Sort and search",
           code: '#include <algorithm>\n#include <iostream>\n#include <numeric>\n#include <vector>\n\nint main() {\n    std::vector<int> v{5, 1, 4, 2, 8};\n    std::sort(v.begin(), v.end());\n    auto pos = std::lower_bound(v.begin(), v.end(), 4) - v.begin();\n    int total = std::accumulate(v.begin(), v.end(), 0);\n    std::cout << v.front() << \' \' << pos << \' \' << total << \' \' << *std::max_element(v.begin(), v.end()) << \'\\n\';\n    return 0;\n}\n',
           explanation: "Sorted: 1 2 4 5 8. The value 4 is at index 2, the total is 20 and the maximum is 8. Output: 1 2 20 8.",
+        }, {
+          note: {"kind":"note","text":"After sorting, binary_search, lower_bound and upper_bound find values in O(log n). reverse, unique, accumulate (in <numeric>), min_element, max_element and next_permutation cover many routine tasks."},
         }),
-        sec("Complexity awareness", [
-          "Know the cost of what you call: vector push_back is amortised O(1), sort is O(n log n), map operations are O(log n), unordered_map O(1) on average, and erasing from the middle of a vector is O(n). A solution that is correct but too slow fails the time limit, so complexity is part of correctness in interviews and contests.",
-        ]),
+        sec("Complexity awareness", ["Know the cost of what you call: vector push_back is amortised O(1), sort is O(n log n), map operations are O(log n), unordered_map O(1) on average, and erasing from the middle of a vector is O(n)."], undefined, {
+          note: {"kind":"note","text":"A solution that is correct but too slow fails the time limit, so complexity is part of correctness in interviews and contests."},
+        }),
       ],
       takeaways: ["Prefer library algorithms to hand-written loops.", "Binary search functions need sorted input.", "Know the complexity of each container operation."],
       mistakes: ["Using binary_search on unsorted data.", "Erasing from a vector inside a loop without care.", "Ignoring complexity until a test times out."],
@@ -90,16 +90,29 @@ export const memory: TrackModule = {
     lesson("pointers-new", "Pointers and dynamic memory", 14, {
       summary: "C++ keeps C's pointers and adds new and delete. Raw ownership is error-prone, which is why the rest of the language steers you to safer tools.",
       sections: [
-        sec("Pointers and references", [
-          "A pointer holds an address and can be null (nullptr) or reseated; a reference is an alias that cannot be null or reseated. Use references for parameters and pointers when absence or reassignment matters. new T allocates one object and delete frees it; new T[n] pairs with delete[]. Every new needs exactly one matching delete.",
-        ], {
+        sec("Pointers and references", ["A pointer holds an address and can be null (nullptr) or reseated; a reference is an alias that cannot be null or reseated."], {
           title: "new and delete",
           code: '#include <iostream>\n\nint main() {\n    int* p = new int{42};\n    int* arr = new int[3]{1, 2, 3};\n    std::cout << *p + arr[2] << \'\\n\';\n    delete p;\n    delete[] arr;\n    return 0;\n}\n',
           explanation: "Memory from new must be freed. Output: 45.",
+        }, {
+          table: {
+            caption: "Suppose x holds 7 and p holds the address of x",
+            headers: ["Expression","Meaning","Value"],
+            rows: [
+              ["x","The number stored in x","7"],
+              ["&x","The address of x","An address chosen at runtime"],
+              ["p","The address saved in the pointer","The same address as &x"],
+              ["*p","The value at that address","7. Writing 9 through *p also changes x to 9."],
+            ],
+          },
+          bullets: [
+            "Use references for parameters and pointers when absence or reassignment matters. new T allocates one object and delete frees it; new T[n] pairs with delete[].",
+            "Every new needs exactly one matching delete.",
+          ],
         }),
-        sec("The classic memory bugs", [
-          "A leak forgets to delete, a dangling pointer uses memory after delete, and a double delete frees twice. Compile with -fsanitize=address,undefined while developing and AddressSanitizer will report them with line numbers.",
-        ]),
+        sec("The classic memory bugs", ["A leak forgets to delete, a dangling pointer uses memory after delete, and a double delete frees twice."], undefined, {
+          note: {"kind":"note","text":"Compile with -fsanitize=address,undefined while developing and AddressSanitizer will report them with line numbers."},
+        }),
       ],
       takeaways: ["new pairs with delete; new[] with delete[].", "Prefer references for parameters, nullptr for no object.", "Use AddressSanitizer to find memory bugs."],
       mistakes: ["Forgetting delete.", "Using delete instead of delete[] for arrays.", "Using a pointer after freeing it."],
@@ -112,16 +125,20 @@ export const memory: TrackModule = {
     lesson("raii-smart-pointers", "RAII and smart pointers", 14, {
       summary: "RAII ties a resource to an object's lifetime: the constructor acquires it and the destructor releases it. Smart pointers apply that to heap memory, so you almost never write delete.",
       sections: [
-        sec("unique_ptr and shared_ptr", [
-          "std::unique_ptr owns an object exclusively and deletes it when the pointer goes out of scope. std::shared_ptr counts owners and deletes the object when the last one goes. Create them with make_unique and make_shared. Moving a unique_ptr transfers ownership. Use a raw pointer only to observe an object owned elsewhere.",
-        ], {
+        sec("unique_ptr and shared_ptr", ["std::unique_ptr owns an object exclusively and deletes it when the pointer goes out of scope. std::shared_ptr counts owners and deletes the object when the last one goes."], {
           title: "Automatic cleanup",
           code: '#include <iostream>\n#include <memory>\n\nstruct Resource {\n    ~Resource() { std::cout << "released\\n"; }\n};\n\nint main() {\n    {\n        auto r = std::make_unique<Resource>();\n        std::cout << "using\\n";\n    }\n    auto shared = std::make_shared<int>(7);\n    auto other = shared;\n    std::cout << shared.use_count() << \'\\n\';\n    return 0;\n}\n',
           explanation: "The destructor runs as the inner scope ends; two shared_ptrs share one int. Output: using, released, 2 on separate lines.",
+        }, {
+          bullets: [
+            "Create them with make_unique and make_shared.",
+            "Moving a unique_ptr transfers ownership.",
+            "Use a raw pointer only to observe an object owned elsewhere.",
+          ],
         }),
-        sec("The rule of zero", [
-          "If your class holds its resources in members that manage themselves (string, vector, unique_ptr), you do not need to write a destructor, copy or move operations at all: the compiler's versions are correct. Write them by hand only when a class directly owns a raw resource.",
-        ]),
+        sec("The rule of zero", ["If your class holds its resources in members that manage themselves (string, vector, unique_ptr), you do not need to write a destructor, copy or move operations at all: the compiler's versions are correct."], undefined, {
+          note: {"kind":"note","text":"Write them by hand only when a class directly owns a raw resource."},
+        }),
       ],
       takeaways: ["RAII releases resources when objects leave scope.", "unique_ptr is exclusive; shared_ptr counts owners.", "Let members manage themselves (rule of zero)."],
       mistakes: ["Two shared_ptrs created from the same raw pointer.", "Copying a unique_ptr instead of moving it.", "Using shared_ptr when unique_ptr would do."],

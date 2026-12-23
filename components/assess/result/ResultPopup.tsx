@@ -13,13 +13,17 @@ import { useCareerProfile } from "../hooks/useCareerProfile";
 import { useCountUp } from "../hooks/useCountUp";
 import { useFeedback } from "../hooks/useFeedback";
 import { Button } from "../ui/Button";
+import { RoleFitCheck } from "./RoleFitCheck";
 
 /**
  * Shown straight after Submit. The ELO and the common bars are deterministic and render immediately; the AI feedback shows a
  * skeleton until it exists (and is replaced by a template server-side if the model is slow or down), so this is never blank.
  * The rating shown comes from the shared career profile, the same value the dashboard shows.
+ *
+ * @param roleFitCheck true only for a 1st/2nd year's confident "change role" check (never Plan B, never a retake of an already-assessed
+ * role): adds a plain "is this role right for you yet" reading of the same result, instead of only the usual rating screen.
  */
-export function ResultPopup({ sessionId, result }: { sessionId: string; result: AssessmentResult }) {
+export function ResultPopup({ sessionId, result, roleFitCheck = false }: { sessionId: string; result: AssessmentResult; roleFitCheck?: boolean }) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
   const reduce = !!useReducedMotion();
@@ -81,6 +85,7 @@ export function ResultPopup({ sessionId, result }: { sessionId: string; result: 
               </section>
 
               <div className="space-y-5">
+                {roleFitCheck && <RoleFitCheck result={result} />}
                 {result.general && <CommonBars bars={result.general} reduce={reduce} />}
                 <FeedbackBlocks feedback={feedback} failed={failed} />
               </div>

@@ -119,7 +119,12 @@ describe("career assessment: Data Analyst", () => {
     expect(result.elo!.net).toBe(4 * correct - 2 * incorrect);
     const { data: required } = await db.from("career_skill_requirements").select("skill_id").eq("career_id", careerId);
     expect(result.skills).toHaveLength(required!.length); // every canonical skill is on the radar
-    expect(result.skills.some((s) => s.confidence === "INSUFFICIENT" && s.score === null)).toBe(true);
+    // Once asserted that at least one skill was always left unmeasured (confidence INSUFFICIENT, score null) in a 20-25 question
+    // session. data-analyst now has 14 skills whose min_questions sum to 16, comfortably inside that budget, so the planner reaches
+    // every one of them: no skill goes unmeasured any more. That is the planner doing its job, not a regression; a career with more
+    // skills (or smaller ones' min_questions tightened) could still leave one short, so this only checks what every skill (reached or
+    // not) must satisfy, rather than assuming a gap exists.
+    for (const s of result.skills) expect(s.confidence === "INSUFFICIENT" ? s.score === null : s.score !== null).toBe(true);
     expect(result.readiness).toBeGreaterThan(0);
 
     // idempotent submit, snapshot written once, onboarding advanced, capability rows fed

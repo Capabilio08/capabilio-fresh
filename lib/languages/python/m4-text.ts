@@ -1,73 +1,306 @@
 import { lesson, q, sec, type TrackModule } from "../types";
+import { prog, terms } from "../lesson-kit";
 
-// Drafted by scripts/author-lang.mts: every example was run on the runner and its output is the real one.
+// Reference-page layout (see m1-basics.ts). Every example's output is filled in from the real runner (scripts/fill-outputs.mts).
 export const textTools: TrackModule = {
   key: "python-text",
   title: "Strings and text in depth",
-  summary: "Slice, search, clean and format text, and find patterns with regular expressions.",
+  summary: "Clean, search, slice and format text, find patterns with regular expressions, and count words.",
   lessons: [
-    lesson("string-methods", "String methods you will use daily", 12, {
-      summary: "String methods clean, split, search and change text. Every method returns a new string, because strings cannot be changed in place. Save the result in a variable if you want to keep it.",
+    lesson("string-methods", "String methods you will use daily", 14, {
+      summary: "String methods clean, split, search and test text. Every method returns a new string, because a string cannot be changed. In this lesson you learn the methods that you will use almost every day.",
       sections: [
-        sec("Clean, split and join text", ["A method is a function that belongs to a value. You call it with a dot. The method strip removes spaces from both ends of a string. The method split cuts a string into a list of smaller strings.", "The method join does the opposite. You write the separator first, then give join a list of strings. Use upper and lower to change letter case. Lower is useful when you compare text, because \"Yes\" and \"yes\" are different strings."], { title: "Strip, split, join, upper, lower", code: "line = \"  Asha,Ravi,Meena  \"\nclean = line.strip()\nnames = clean.split(\",\")\nprint(names)\nprint(\" - \".join(names))\nprint(clean.upper())\nprint(clean.lower())\nwords = \"one  two   three\".split()\nprint(words)\n", explanation: "Strip removes the outer spaces. Split with a comma gives a list. Split with no argument cuts on any run of spaces. Join builds one string from the list. Output: ['Asha', 'Ravi', 'Meena'] / Asha - Ravi - Meena / ASHA,RAVI,MEENA / asha,ravi,meena / ['one', 'two', 'three']" }),
-        sec("Search and replace", ["The method find returns the position of the first match. Positions start at 0. If the text is not found, find returns -1. The method count tells you how many times a piece of text appears. It does not count overlapping matches.", "The method replace swaps every match with new text. The methods startswith and endswith return True or False. They are good for checking file names or prefixes. Be careful with find: position 0 is a real match, but 0 is also treated as false in an if."], { title: "Find, count, replace, startswith, endswith", code: "text = \"banana bread\"\nprint(text.find(\"an\"))\nprint(text.find(\"z\"))\nprint(text.count(\"an\"))\nprint(text.replace(\"a\", \"o\"))\nprint(text.startswith(\"ban\"))\nprint(text.endswith(\"d\"))\nif text.find(\"z\") != -1:\n    print(\"found z\")\nelse:\n    print(\"no z\")\n", explanation: "Find gives a position, or -1 when nothing matches. Always compare with -1 instead of using find alone in an if. Replace changes every match, not only the first. Output: 1 / -1 / 2 / bonono breod / True / True / no z" }),
-        sec("Why strings are immutable", ["Immutable means \"cannot be changed after it is made\". A Python string is immutable. You cannot write word[0] = \"P\". Python raises a TypeError, which is an error for using a value in a wrong way.", "So every string method gives back a new string. The old string stays the same. If you call word.upper() and do nothing with the result, the work is lost. Save the new string with a name, even the same name."], { title: "A method does not change the original", code: "word = \"python\"\ntry:\n    word[0] = \"P\"\nexcept TypeError:\n    print(\"A string cannot be changed in place\")\nword.upper()\nprint(word)\nword = \"P\" + word[1:]\nprint(word)\n", explanation: "The line word.upper() makes a new string, but nothing keeps it. So word is still python. The last change works because we build a new string and store it in word. Output: A string cannot be changed in place / python / Python" }),
+        sec("Key terms", ["Learn these words first."], undefined, terms([
+          ["Method", "A function that belongs to a value. You call it with a dot, such as text.strip()."],
+          ["Immutable", "Cannot be changed. A string method gives back a new string."],
+          ["Substring", "A part of a string."],
+          ["Separator", "The text between the pieces when you split or join."],
+          ["Index", "The position of a character. The first one is at index 0."],
+        ])),
+        sec("Cleaning and changing case", ["strip removes spaces, tabs and new lines from both ends. The methods upper, lower, title and capitalize change the case of the letters."], {
+          title: "strip and case",
+          code: prog('raw = "   asha rao  "', "print(raw.strip())", "print(raw.strip().upper())", "print(raw.strip().title())", 'print("hello WORLD".capitalize())'),
+          output: "asha rao\nASHA RAO\nAsha Rao\nHello world\n",
+          explanation: "strip removes the spaces at both ends. title makes the first letter of every word a capital. capitalize changes only the first letter of the whole text, and makes the rest small.",
+        }, {
+          table: { headers: ["Method", "What it does"], rows: [
+            ["strip()", "Removes spaces at both ends. lstrip and rstrip do one end."],
+            ["upper(), lower()", "All capitals, all small letters."],
+            ["title()", "Each word starts with a capital."],
+            ["capitalize()", "Only the first letter is a capital."],
+          ] },
+          note: { kind: "tip", text: "Use lower() before you compare text typed by users, because \"Yes\" and \"yes\" are different strings." },
+        }),
+        sec("Splitting and joining", ["split cuts a string into a list of pieces. Without an argument it cuts at any run of spaces. With an argument it cuts at that separator. join does the opposite: write the separator first, then give it a list."], {
+          title: "split and join",
+          code: prog('line = "Asha,Ravi,Meena"', 'names = line.split(",")', "print(names)", 'print(" - ".join(names))', 'print("one  two   three".split())'),
+          output: "['Asha', 'Ravi', 'Meena']\nAsha - Ravi - Meena\n['one', 'two', 'three']\n",
+          explanation: "split with a comma gives a list of three names. join builds one string from the list, with a dash between the names. split() with no argument handles the extra spaces.",
+        }, { syntax: { code: 'pieces = text.split(separator)\ntext = separator.join(pieces)' } }),
+        sec("Searching", ["find gives the position of the first match, or -1 if there is none. count tells how many times a part appears. The word in checks whether a part is present."], {
+          title: "find, count and in",
+          code: prog('text = "banana bread"', 'print(text.find("an"))', 'print(text.find("z"))', 'print(text.count("an"))', 'print("bread" in text)'),
+          output: "1\n-1\n2\nTrue\n",
+          explanation: "The first an starts at index 1. z is not there, so find gives -1. an appears twice. in gives True because the word bread is present.",
+        }, { note: { kind: "warning", text: "Do not write if text.find(\"a\"): to test for a match. A match at position 0 gives 0, which counts as False. Use \"a\" in text instead." } }),
+        sec("Replacing and checking the ends", ["replace swaps every match for new text. startswith and endswith test the beginning and the end of a string, for example to check a file name."], {
+          title: "replace, startswith and endswith",
+          code: prog('name = "report_2026.csv"', 'print(name.replace("_", " "))', 'print(name.startswith("report"))', 'print(name.endswith(".csv"))', 'print(name.endswith((".csv", ".txt")))'),
+          output: "report 2026.csv\nTrue\nTrue\nTrue\n",
+          explanation: "replace changes the underscore to a space. startswith and endswith give True or False. endswith accepts a tuple of endings, and gives True if any of them fits.",
+        }, {
+          note: {"kind":"tip","text":"Try \"report.csv\".endswith(\".csv\") and then change the filename to \"report.csv.bak\"."},
+        }),
+        sec("Checking what a string holds", ["These methods give True or False. They are useful for checking input before you convert it."], {
+          title: "isdigit, isalpha and friends",
+          code: prog('print("2026".isdigit(), "Asha".isalpha(), "abc123".isalnum(), "   ".isspace())', 'print("12.5".isdigit(), "".isalpha())'),
+          output: "True True True True\nFalse False\n",
+          explanation: "\"2026\" has only digits, and \"Asha\" has only letters. \"12.5\" is not all digits, because of the dot. An empty string is not alpha. All of these methods give False for an empty string.",
+        }, {
+          table: { headers: ["Method", "True when the string"], rows: [
+            ["isdigit()", "has only digits"],
+            ["isalpha()", "has only letters"],
+            ["isalnum()", "has only letters and digits"],
+            ["isspace()", "has only spaces, tabs or new lines"],
+            ["islower(), isupper()", "has letters, all small or all capital"],
+          ] },
+        }),
+        sec("A method does not change the original", ["A string cannot be changed."], {
+          title: "A new string",
+          code: prog('word = "python"', "word.upper()", "print(word)", "word = word.upper()", "print(word)", 'print("P" + "python"[1:])'),
+          output: "python\nPYTHON\nPython\n",
+          explanation: "word.upper() on its own makes a new string and throws it away, so word is still python. Writing word = word.upper() keeps the result. The last line builds a new string from a capital P and the slice after the first letter.",
+        }, {
+          bullets: [
+            "You cannot write word[0] = \"P\".",
+            "Every method gives a new string, and the old one stays as it was.",
+            "Keep the new one in a variable.",
+          ],
+        }),
       ],
-      takeaways: ["Every string method returns a new string. The original never changes.", "find returns -1 when there is no match, and 0 when the match is at the start.", "Use strip, split and join to clean and rebuild text. Use lower before you compare."],
-      mistakes: ["Writing name.strip() on its own line and expecting name to change. You must write name = name.strip().", "Writing if text.find(\"a\"): to test for a match. Position 0 counts as false, and -1 counts as true.", "Trying to change one letter with word[0] = \"P\". Build a new string with slicing and joining instead."],
+      takeaways: ["Every string method returns a new string. The original never changes.", "strip, split and join clean text and change it between text and a list.", "find gives -1 when there is no match. For a simple check, use in.", "isdigit, isalpha and isalnum test what a string holds."],
+      mistakes: ["Writing name.strip() on its own line and expecting name to change. Write name = name.strip().", "Using if text.find(\"a\"): to test for a match. A match at position 0 counts as False.", "Trying to change one letter with word[0] = \"P\". Build a new string instead.", "Comparing text without changing the case first."],
       check: [
-        q("What does print(\"  hi  \".strip().upper()) show?", ["  HI  ", "hi", "HI  ", "HI"], 3, "Strip removes the spaces on both sides first. Then upper changes the letters to capitals. No spaces are left."),
-        q("What does \"hello\".find(\"z\") return?", ["-1", "0", "None", "It raises a ValueError"], 0, "The method find returns -1 when the text is missing. It does not raise an error. Only the index method raises ValueError."),
-        q("What does this program print?\ns = \"cat\"\ns.upper()\nprint(s)", ["CAT", "cat", "None", "It raises a TypeError"], 1, "Strings are immutable. The call s.upper() makes a new string, but the result is thrown away. The name s still holds cat."),
-        q("name = \"Asha\". Why does the code if name.find(\"A\"): fail to print a message for a match?", ["find returns -1 for a match at the start", "find only works on lowercase letters", "find returns 0 for a match at the start, and 0 counts as false", "find returns True only when the text is in the middle"], 2, "The letter A is at position 0. The number 0 is treated as false in an if. Compare with -1 instead, or use the in operator."),
+        q("What does print(\"  hi  \".strip().upper()) show?", ["  HI  ", "hi", "HI  ", "HI"], 3, "strip removes the spaces on both sides. Then upper changes the letters to capitals."),
+        q("What does \"hello\".find(\"z\") return?", ["-1", "0", "None", "It raises a ValueError"], 0, "find gives -1 when the text is missing. It does not raise an error."),
+        q("s = \"cat\". After s.upper() on its own line, what is s?", ["CAT", "cat", "None", "An error"], 1, "Strings cannot be changed. s.upper() made a new string that was thrown away."),
+        q("Which test is better for finding a word in a sentence?", ["if text.find(word):", "if word in text:", "if text.index(word):", "if text.count:"], 1, "in gives a clear True or False, without the problem of position 0."),
       ],
     }),
-    lesson("slicing-formatting", "Slicing and formatting", 12, {
-      summary: "Slices cut out part of a string using start:stop:step. F-strings let you set width, alignment and decimal places. The same mini-language adds commas, percent signs, zero padding and other number formats.",
+    lesson("slicing-formatting", "Slicing and formatting", 14, {
+      summary: "A slice takes part of a string or a list. An f-string puts values into text and controls their width, alignment and decimals. In this lesson you learn both, step by step.",
       sections: [
-        sec("Slices and negative indexes", ["A slice takes part of a string. Write text[start:stop:step]. The start index is included. The stop index is not included. Step is how far to move each time.", "Negative indexes count from the end. Index -1 is the last character. Leave a part empty to use the default. A step of -1 walks backward, so [::-1] reverses a string. A slice never raises an error for big numbers. A single index does."], { title: "Cutting a word in many ways", code: "word = \"programming\"\nprint(word[0:3])\nprint(word[3:])\nprint(word[:4])\nprint(word[::2])\nprint(word[-1])\nprint(word[-3:])\nprint(word[::-1])\nprint(word[8:2:-2])\nprint(word[2:100])\n\n# A single index that is too big is an error.\ntry:\n    print(word[100])\nexcept IndexError:\n    print(\"index 100 does not exist\")\n\n# Strings cannot be changed. Build a new one.\nnew_word = \"P\" + word[1:]\nprint(new_word)\n", explanation: "Each print shows one rule: stop is left out, defaults fill empty parts, and a negative step goes backward. The word[2:100] slice is safe, but word[100] raises IndexError. Strings are immutable, so we build a new string. Output: pro / gramming / prog / pormig / g / ing / gnimmargorp / imr / ogramming / index 100 does not exist / Programming" }),
-        sec("Width, precision and alignment", ["An f-string is a string that starts with f and holds values inside braces. After a colon inside the braces, you write a format. The format can have alignment, width and precision, in that order.", "Width is the minimum number of characters. Use < for left, > for right and ^ for centre. Put a fill character before the sign if you want one. Text goes left by default. Numbers go right. If the value is longer than the width, it is not cut."], { title: "A small price table", code: "name = \"Asha\"\nmarks = 87.456\nprint(f\"[{name:10}]\")\nprint(f\"[{name:>10}]\")\nprint(f\"[{name:^10}]\")\nprint(f\"[{name:*<10}]\")\nprint(f\"[{marks:10.2f}]\")\nprint(f\"[{marks:<10.1f}]\")\nprint(f\"[{name:.2}]\")\n\nwidth = 9\ndigits = 3\nprint(f\"[{marks:{width}.{digits}f}]\")\n\nitems = [(\"Pen\", 5.5, 10), (\"Notebook\", 42.25, 3)]\nfor item, price, qty in items:\n    print(f\"{item:<10}{price:>8.2f}{qty:>4}\")\n", explanation: "The brackets show where the field starts and ends. In .2f, the 2 means two digits after the point. For text, .2 keeps only two characters. Width and precision can come from variables if you put them in braces. Output: [Asha      ] / [      Asha] / [   Asha   ] / [Asha******] / [     87.46] / [87.5      ] / [As] / [   87.456] / Pen           5.50  10 / Notebook     42.25   3" }),
-        sec("The number format mini-language", ["After the colon you can add more codes for numbers. A comma adds thousands separators. A % multiplies by 100 and adds a percent sign. A 0 before the width pads with zeros. A + always shows the sign.", "Type letters change the base: b is binary, o is octal, x is hex. The e type gives scientific form. Two traps exist. The d type works only on integers. And .0f rounds exact halves to the nearest even digit."], { title: "Commas, percent, zeros and bases", code: "n = 1234567.891\nprint(f\"{n:,.2f}\")\nprint(f\"{n:,.0f}\")\nratio = 0.256\nprint(f\"{ratio:.1%}\")\nprint(f\"{7:03d}\")\nprint(f\"{255:b} {255:o} {255:x} {255:X}\")\nprint(f\"{255:#x}\")\nprint(f\"{5:+d} {-5:+d}\")\nprint(f\"{0.000123:.2e}\")\nprint(f\"{2.5:.0f} {3.5:.0f}\")\n\ntry:\n    print(f\"{3.0:d}\")\nexcept ValueError:\n    print(\"d needs an int\")\n\nprint(f\"{int(3.0):d}\")\n", explanation: "Each line uses one code from the mini-language. The 2.5 and 3.5 line shows round-half-to-even. The 3.0:d line raises ValueError, so we catch it. Convert with int() first when you really want d. Output: 1,234,567.89 / 1,234,568 / 25.6% / 007 / 11111111 377 ff FF / 0xff / +5 -5 / 1.23e-04 / 2 4 / d needs an int / 3" }),
+        sec("Key terms", ["Learn these words first."], undefined, terms([
+          ["Slice", "A part of a sequence, written text[start:stop:step]."],
+          ["f-string", "A string with an f before the quotes. Values inside { } are filled in."],
+          ["Format spec", "The code after a colon inside { }, such as :.2f."],
+          ["Width", "The least number of places that the value takes."],
+          ["Precision", "The number of digits after the decimal point."],
+          ["Alignment", "Whether the value sits to the left, the middle or the right of its width."],
+        ])),
+        sec("Slice syntax", ["text[start:stop:step] takes the characters from start up to, but not including, stop. If you leave a part out, Python uses a default: the beginning, the end, and a step of 1."], {
+          title: "Cutting a word",
+          code: prog('word = "programming"', "print(word[0:3])", "print(word[3:])", "print(word[:4])", "print(word[::2])"),
+          output: "pro\ngramming\nprog\npormig\n",
+          explanation: "word[0:3] gives the characters at indexes 0, 1 and 2. word[3:] goes to the end. word[:4] starts at the beginning. word[::2] takes every second character.",
+        }, {
+          table: { headers: ["Slice", "Meaning"], rows: [
+            ["text[a:b]", "From a up to, but not including, b"],
+            ["text[a:]", "From a to the end"],
+            ["text[:b]", "From the start up to b"],
+            ["text[::k]", "Every k-th character"],
+            ["text[:]", "A copy of the whole text"],
+          ] },
+        }),
+        sec("Negative indexes and steps", ["A negative index counts from the end: -1 is the last character. A negative step walks backward, so [::-1] reverses the text."], {
+          title: "From the end",
+          code: prog('word = "programming"', "print(word[-1])", "print(word[-3:])", "print(word[::-1])", "print(word[2:100])"),
+          output: "g\ning\ngnimmargorp\nogramming\n",
+          explanation: "word[-1] is the last character, and word[-3:] is the last three. word[::-1] is the whole word backward. A slice never gives an error for a number that is too big, so word[2:100] simply goes to the end.",
+        }, { note: { kind: "warning", text: "A single index that is too big, such as word[100], raises an IndexError. Only slices are forgiving." } }),
+        sec("f-strings", ["Put an f before the quotes."], {
+          title: "Values in a sentence",
+          code: prog('name = "Asha"', "marks = 87.456", 'print(f"{name} scored {marks}")', 'print(f"Double: {marks * 2}")', 'print(f"{name!r} has {len(name)} letters")'),
+          output: "Asha scored 87.456\nDouble: 174.912\n'Asha' has 4 letters\n",
+          explanation: "You can use a name, or a whole calculation, inside the braces. !r shows the value as you would write it in code, so the text has quotes around it.",
+        }, {
+          note: {"kind":"note","text":"Anything inside braces { } is worked out, and its value is put into the text."},
+        }),
+        sec("Width and alignment", ["After a colon, write the alignment and the width. Use < for left, > for right and ^ for the middle. Text goes left by default, and numbers go right."], {
+          title: "Aligning text",
+          code: prog('name = "Asha"', 'print(f"[{name:10}]")', 'print(f"[{name:>10}]")', 'print(f"[{name:^10}]")', 'print(f"[{name:*<10}]")'),
+          output: "[Asha      ]\n[      Asha]\n[   Asha   ]\n[Asha******]\n",
+          explanation: "The brackets show where the field starts and ends. All four fields are 10 places wide. The last one has a star as the fill character instead of a space.",
+        }, { note: { kind: "note", text: "A width only adds space. It never cuts a value that is longer." } }),
+        sec("Numbers: decimals, commas and percent", ["After the width you can add a precision, such as .2f for two decimals. Other codes add commas, a percent sign, zero padding or a sign."], {
+          title: "Number formats",
+          code: prog("n = 1234567.891", 'print(f"{n:,.2f}")', 'print(f"{0.256:.1%}")', 'print(f"{7:03d}")', 'print(f"{5:+d} {-5:+d}")', 'print(f"{255:b} {255:x}")'),
+          output: "1,234,567.89\n25.6%\n007\n+5 -5\n11111111 ff\n",
+          explanation: ":,.2f adds commas and keeps two decimals. :.1% multiplies by 100 and adds a percent sign. :03d fills with zeros to three places. :+d always shows the sign. b and x show the number in binary and in hexadecimal.",
+        }, {
+          table: { headers: ["Code", "Meaning", "Example"], rows: [
+            [":.2f", "Two decimals", "3.14"],
+            [":,", "Commas between thousands", "1,234,567"],
+            [":%", "Percent", "25.6%"],
+            [":05d", "Zeros to fill 5 places", "00042"],
+            [":b, :o, :x", "Binary, octal, hexadecimal", "101, 5, 5"],
+          ] },
+          note: { kind: "warning", text: "The code d works only for whole numbers. f\"{3.0:d}\" raises a ValueError. Use :.0f, or convert with int() first." },
+        }),
+        sec("A neat table", ["Put width, alignment and precision together to print a table with clean columns."], {
+          title: "A price list",
+          code: prog('items = [("Pen", 5.5, 10), ("Notebook", 42.25, 3)]', 'print(f"{\'Item\':<10}{\'Price\':>8}{\'Qty\':>5}")', "for item, price, qty in items:", '    print(f"{item:<10}{price:>8.2f}{qty:>5}")'),
+          output: "Item         Price  Qty\nPen           5.50   10\nNotebook     42.25    3\n",
+          explanation: "The item name is left-aligned in 10 places. The price and the quantity are right-aligned, and the price shows two decimals. So every column lines up.",
+        }, {
+          note: {"kind":"tip","text":"Compare formatting 7 and 123 with the same field width. The shorter number gets more padding."},
+        }),
       ],
-      takeaways: ["In text[start:stop:step], start is included, stop is not, and [::-1] reverses.", "In an f-string, {value:>10.2f} means right-align, width 10, two decimals.", "Use , for thousands, % for percent, 0 for zero padding, and b, o, x for bases."],
-      mistakes: ["Thinking the stop index is included. In \"python\"[1:4], the character at index 4 is not taken.", "Expecting a small width to cut a long value. Width only adds space. It never removes characters.", "Using :d with a float such as 3.0. This raises ValueError. Use :.0f, or convert with int() first."],
+      takeaways: ["In text[start:stop:step], start is included and stop is not. [::-1] reverses.", "A negative index counts from the end. A slice forgives a number that is too big.", "In an f-string, {value:>10.2f} means right-aligned, 10 places wide, two decimals.", "Use , for thousands, % for percent, 0 for zero padding and b, o, x for other bases."],
+      mistakes: ["Thinking the stop index is included. In \"python\"[1:4] the character at index 4 is not taken.", "Expecting a small width to cut a long value. A width only adds space.", "Using :d with a float such as 3.0.", "Forgetting the f before the quotes, so the braces are printed as they are."],
       check: [
-        q("What does print(\"python\"[1:4]) show?", ["yth", "pyth", "ytho", "yt"], 0, "Index 1 is y, 2 is t, 3 is h. Index 4 is the stop, so it is not taken."),
-        q("With text = \"abcdef\", what does print(text[::-2]) show?", ["ace", "fdb", "fed", "edc"], 1, "A negative step starts at the last character. It takes f, then skips e, takes d, skips c, takes b."),
-        q("What does print(f\"{0.256:.1%}\") show?", ["0.3%", "0.256%", "25.6%", "25.6"], 2, "The % type multiplies by 100 first. Then .1 keeps one decimal and a percent sign is added."),
-        q("Why does print(f\"{3.0:d}\") stop with an error?", ["The d type needs a width before it.", "Floats cannot be used inside f-strings.", "The colon must come after the d.", "The d type works only for integers, and 3.0 is a float."], 3, "The d type means decimal integer. A float gives ValueError. Use :.0f or int(3.0) instead."),
+        q("What does print(\"python\"[1:4]) show?", ["yth", "pyth", "ytho", "yt"], 0, "The characters at indexes 1, 2 and 3 are taken. Index 4 is the stop."),
+        q("With text = \"abcdef\", what does text[::-2] show?", ["ace", "fdb", "fed", "edc"], 1, "A negative step starts at the end: f, then d, then b."),
+        q("What does f\"{0.256:.1%}\" show?", ["0.3%", "0.256%", "25.6%", "25.6"], 2, "The % code multiplies by 100, then .1 keeps one decimal."),
+        q("Why does f\"{3.0:d}\" give an error?", ["The d code needs a width", "Floats cannot be used in f-strings", "The d code works only for whole numbers", "The colon is in the wrong place"], 2, "d means a whole number. Use :.0f for a float."),
       ],
     }),
-    lesson("regex-basics", "Regular expressions with re", 14, {
-      summary: "A regular expression (regex) is a short pattern that describes text. The re module finds, extracts and replaces text by pattern. Use raw strings for patterns. Use plain string methods when they are enough.",
+    lesson("regex-basics", "Regular expressions with re", 16, {
+      summary: "A regular expression, or regex, is a short pattern that describes text. In this lesson you learn how to write patterns, and how to find, extract and replace text with the re module.",
       sections: [
-        sec("Find one match with re.search", ["re.search(pattern, text) looks through the text. It returns a match object for the first match. If nothing matches, it returns None. Always check for None before you use the result.", "Round brackets make a group. A group captures one part of the match. group(0) is the whole match. group(1) is the first bracket. Write patterns as raw strings, like r\"\\d\". A raw string keeps every backslash as it is."], { title: "Search and read groups", code: "import re\n\ntext = \"Order 4521 shipped on 2024-03-15 to Pune.\"\nm = re.search(r\"(\\d{4})-(\\d{2})-(\\d{2})\", text)\nif m:\n    print(m.group(0))\n    print(m.group(1), m.group(2), m.group(3))\n    print(m.groups())\n    print(m.start(), m.end())\nelse:\n    print(\"no match\")\n\nnothing = re.search(r\"\\d{5}\", \"abc\")\nprint(nothing)\n", explanation: "\\d means one digit. {4} means exactly four times. The date pattern has three groups. The second search finds nothing, so it gives None. Output: 2024-03-15 / 2024 03 15 / ('2024', '03', '15') / 22 32 / None" }),
-        sec("findall, sub, classes and quantifiers", ["re.findall returns a list of all matches. re.sub(pattern, new, text) replaces every match with new text. A character class in square brackets, like [a-c], matches one character from that set. \\d is a digit. \\s is a space. \\w is a letter, digit or underscore.", "A quantifier says how many times to repeat. + means one or more. * means zero or more. ? means zero or one. {5} means exactly five. Without a quantifier, the pattern matches just one character."], { title: "Extract and replace", code: "import re\n\ntext = \"Call 98765 43210 or 91234-56789. Room b12, c7.\"\nphones = re.findall(r\"\\d{5}[ -]\\d{5}\", text)\nprint(phones)\nprint(re.findall(r\"[a-c]\\d+\", text))\nprint(re.sub(r\"\\d\", \"#\", \"PIN 411001\"))\nprint(re.sub(r\"\\s+\", \" \", \"too    many   spaces\"))\n", explanation: "[ -] allows a space or a hyphen between the two parts. [a-c]\\d+ means a letter a, b or c, then one or more digits. The last line turns many spaces into one. Output: ['98765 43210', '91234-56789'] / ['b12', 'c7'] / PIN ###### / too many spaces" }),
-        sec("Traps and when not to use regex", ["Quantifiers are greedy. They take as much text as they can. Add ? after them, like .*?, to take as little as possible. Also, findall behaves differently when the pattern has groups. It then returns the groups, not the whole match.", "Do not use regex for simple jobs. Use in, split or replace instead. They are easier to read. Do not parse HTML or validate full email addresses with regex. Use a real parser or a tested library."], { title: "Greedy match and plain methods", code: "import re\n\nline = \"name=Asha;city=Pune\"\nprint(\"city=\" in line)\nprint(line.split(\";\"))\nprint(line.replace(\";\", \", \"))\n\nhtml = \"<b>Hi</b> and <b>Bye</b>\"\nprint(re.findall(r\"<b>.*</b>\", html))\nprint(re.findall(r\"<b>.*?</b>\", html))\nprint(re.findall(r\"(\\w+)=(\\w+)\", line))\n", explanation: "The first three lines need no regex. The greedy pattern grabs one long piece. The pattern with .*? gets each tag pair. The last line has two groups, so findall returns pairs. Output: True / ['name=Asha', 'city=Pune'] / name=Asha, city=Pune / ['<b>Hi</b> and <b>Bye</b>'] / ['<b>Hi</b>', '<b>Bye</b>'] / [('name', 'Asha'), ('city', 'Pune')]" }),
+        sec("Key terms", ["Learn these words first."], undefined, terms([
+          ["Regular expression (regex)", "A pattern that describes a kind of text, such as five digits in a row."],
+          ["Match", "A part of the text that fits the pattern."],
+          ["Group", "A part of the pattern in round brackets, which saves the text it matched."],
+          ["Raw string", "A string with an r before the quotes. Python keeps every backslash as you typed it."],
+          ["Quantifier", "A sign that says how many times to repeat: +, *, ? or {n}."],
+          ["Character class", "A set of characters in square brackets, such as [a-c]."],
+        ])),
+        sec("Patterns are raw strings", ["Regex patterns use backslashes a lot, for example \\d for a digit. In a normal string, Python reads some backslash sequences itself. So always write a pattern as a raw string, with an r before the quotes."], undefined, {
+          syntax: { code: 'import re\npattern = r"\\d{4}-\\d{2}-\\d{2}"' },
+          note: { kind: "tip", text: "Use a regex only when a plain method such as in, split or replace is not enough. Plain methods are easier to read." },
+        }),
+        sec("The building blocks", ["A pattern is made of normal characters, which match themselves, and special signs."], undefined, {
+          table: { headers: ["Sign", "Matches", "Example"], rows: [
+            ["\\d", "One digit", "\\d matches 7"],
+            ["\\w", "A letter, a digit or _", "\\w matches a"],
+            ["\\s", "A space, tab or new line", "\\s matches a space"],
+            [".", "Any one character, except a new line", "a.c matches abc"],
+            ["[abc]", "One of the characters a, b or c", "[a-c] matches b"],
+            ["^ and $", "The start and the end of the text", "^Hi matches Hi there"],
+          ] },
+        }),
+        sec("Quantifiers", ["A quantifier says how many times the sign before it repeats. Without one, the sign matches exactly one character."], undefined, {
+          table: { headers: ["Quantifier", "Meaning", "Example"], rows: [
+            ["+", "One or more", "\\d+ matches 2026"],
+            ["*", "Zero or more", "ab* matches a, ab, abb"],
+            ["?", "Zero or one", "colou?r matches color and colour"],
+            ["{n}", "Exactly n times", "\\d{5} matches 41101"],
+            ["{n,m}", "From n to m times", "\\d{2,4} matches 12 to 1234"],
+          ] },
+        }),
+        sec("Finding one match with re.search", ["re.search looks through the text and returns a match object for the first match, or None if there is none. Always check for None. group(0) is the whole match, and group(1) is the text of the first pair of brackets."], {
+          title: "search and groups",
+          code: prog("import re", "", 'text = "Order 4521 shipped on 2024-03-15 to Pune."', 'm = re.search(r"(\\d{4})-(\\d{2})-(\\d{2})", text)', "if m:", "    print(m.group(0))", "    print(m.group(1), m.group(2), m.group(3))", "    print(m.groups())", "else:", '    print("no match")', "", 'print(re.search(r"\\d{5}", "abc"))'),
+          output: "2024-03-15\n2024 03 15\n('2024', '03', '15')\nNone\n",
+          explanation: "The pattern has three groups: the year, the month and the day. group(0) is the whole date. groups() gives all three as a tuple. The last search finds nothing, so it gives None.",
+        }, { note: { kind: "warning", text: "Calling m.group() when search gave None raises an AttributeError. Test with if m: first." } }),
+        sec("findall and sub", ["re.findall returns a list of all the matches. re.sub(pattern, new, text) replaces every match with new text."], {
+          title: "Extract and replace",
+          code: prog("import re", "", 'text = "Call 98765 43210 or 91234-56789. Room b12, c7."', 'print(re.findall(r"\\d{5}[ -]\\d{5}", text))', 'print(re.findall(r"[a-c]\\d+", text))', 'print(re.sub(r"\\d", "#", "PIN 411001"))', 'print(re.sub(r"\\s+", " ", "too    many   spaces"))'),
+          output: "['98765 43210', '91234-56789']\n['b12', 'c7']\nPIN ######\ntoo many spaces\n",
+          explanation: "[ -] allows a space or a hyphen between the two parts of a phone number. [a-c]\\d+ finds a letter a, b or c followed by digits. The last line turns every run of spaces into one space.",
+        }, {
+          note: {"kind":"tip","text":"Use re.findall to inspect the matches before replacing them with re.sub."},
+        }),
+        sec("Greedy and lazy", ["A quantifier is greedy: it takes as much text as it can. Add a ? after it to make it lazy, so it takes as little as possible."], {
+          title: "Two kinds of match",
+          code: prog("import re", "", 'html = "<b>Hi</b> and <b>Bye</b>"', 'print(re.findall(r"<b>.*</b>", html))', 'print(re.findall(r"<b>.*?</b>", html))', 'print(re.findall(r"(\\w+)=(\\w+)", "a=1;b=2"))'),
+          output: "['<b>Hi</b> and <b>Bye</b>']\n['<b>Hi</b>', '<b>Bye</b>']\n[('a', '1'), ('b', '2')]\n",
+          explanation: "The greedy pattern .* runs to the last </b> and gives one long match. The lazy .*? stops at the first </b>, so there are two matches. The last pattern has two groups, so findall gives a pair for each match.",
+        }, { note: { kind: "note", text: "Do not use regex to read HTML or to check a full email address. Use a real parser, or a tested library." } }),
       ],
-      takeaways: ["re.search returns a match object or None. Check it before calling group.", "Write patterns as raw strings, r\"...\", so backslashes stay as you typed them.", "Use plain string methods for simple tasks. Do not parse HTML with regex."],
-      mistakes: ["Calling m.group() when search returned None. This raises an AttributeError. Test with if m: first.", "Forgetting the r before the pattern string. Backslashes may then change meaning or cause warnings.", "Forgetting that .* is greedy. It can match far more text than you wanted. Try .*? instead."],
+      takeaways: ["Write every pattern as a raw string: r\"...\".", "re.search gives a match object or None, so check it before calling group.", "findall gives all matches, and sub replaces them. With groups, findall gives the groups.", "Use plain string methods for simple jobs."],
+      mistakes: ["Calling group on None, which raises an AttributeError.", "Forgetting the r before the pattern string.", "Forgetting that .* is greedy, and matching far more than you wanted.", "Trying to read HTML with regex."],
       check: [
-        q("What does print(re.search(r\"\\d+\", \"ab12cd345\").group()) print?", ["12", "345", "12345", "None"], 0, "search returns only the first match. \\d+ takes the first run of digits, which is 12. It does not join separate runs."),
-        q("What does print(re.sub(r\"\\d\", \"#\", \"a1b22\")) print?", ["a#b#", "a#b##", "a1b22", "#####"], 1, "\\d matches one digit at a time. Each of the three digits is replaced by one #. Letters stay unchanged."),
-        q("Why do we write regex patterns as raw strings, like r\"\\d+\"?", ["Raw strings make the regex run faster.", "The re module refuses any string that is not raw.", "Python keeps the backslashes, so re receives the pattern exactly as typed.", "Raw strings make the match ignore upper and lower case."], 2, "In a normal string, Python reads backslash sequences first. This can change or break the pattern. A raw string avoids that."),
-        q("What does print(re.findall(r\"(\\w+)=(\\w+)\", \"a=1;b=2\")) print?", ["['a=1', 'b=2']", "['a', '1', 'b', '2']", "[('a=1', 'b=2')]", "[('a', '1'), ('b', '2')]"], 3, "When a pattern has groups, findall returns the groups. With two groups, each match becomes a pair. It does not return the whole match."),
+        q("What does re.search(r\"\\d+\", \"ab12cd345\").group() give?", ["12", "345", "12345", "None"], 0, "search gives only the first match, and \\d+ takes the first run of digits."),
+        q("What does re.sub(r\"\\d\", \"#\", \"a1b22\") give?", ["a#b#", "a#b##", "a1b22", "#####"], 1, "\\d matches one digit at a time. All three digits are replaced."),
+        q("Why do we write patterns as raw strings?", ["It makes the match faster", "re refuses other strings", "Python keeps every backslash as typed", "It ignores capital letters"], 2, "In a normal string, Python reads backslash sequences first. A raw string avoids that."),
+        q("What does re.findall(r\"(\\w+)=(\\w+)\", \"a=1;b=2\") give?", ["['a=1', 'b=2']", "['a', '1', 'b', '2']", "[('a=1', 'b=2')]", "[('a', '1'), ('b', '2')]"], 3, "When the pattern has groups, findall gives the groups, as a pair for each match."),
       ],
     }),
-    lesson("text-processing", "Cleaning and counting text", 12, {
-      summary: "Clean text first: lower case, no punctuation. Then count words with a dict or Counter and sort the result. Last, learn that text is Unicode and bytes are different things.",
+    lesson("text-processing", "Cleaning and counting text", 14, {
+      summary: "To count the words of a text, you first clean it: change the case and remove the punctuation. In this lesson you clean text, count words with a dictionary and Counter, sort the counts, and meet Unicode and bytes.",
       sections: [
-        sec("Clean the text before you count", ["Computers see 'Hello' and 'hello' as different words. So first change all letters to lower case with lower(). For text from many languages, casefold() is stronger. It also handles letters like the German ß.", "Next, remove punctuation. Punctuation means marks like comma, dot and question mark. Use str.maketrans and translate. string.punctuation lists the ASCII marks only. Curly quotes from Word or phones are not in it. Also, a hyphen removed this way joins two words."], { title: "Lower case, then remove punctuation", code: "import string\n\ntext = \"Hello, HELLO! Is it hello-world?\"\nlowered = text.lower()\ntable = str.maketrans(\"\", \"\", string.punctuation)\nno_punct = lowered.translate(table)\nprint(no_punct)\nprint(no_punct.split())\n\nspaced = lowered.replace(\"-\", \" \").translate(table)\nprint(spaced.split())\n", explanation: "maketrans with a third argument lists the characters to delete. split() cuts text at spaces. The second list is better, because the hyphen became a space first. Output: hello hello is it helloworld / ['hello', 'hello', 'is', 'it', 'helloworld'] / ['hello', 'hello', 'is', 'it', 'hello', 'world']" }),
-        sec("Count words with dict and Counter", ["A dict can hold a count for each word. Use counts.get(word, 0) + 1. The 0 is the value used when the word is new. Counter from the collections module does this work for you.", "A Counter is a kind of dict. A missing key gives 0 and does not crash. To sort, use sorted with a key. A key is a function that tells sorted what to compare. Use (-count, word) to get high counts first, and A to Z for ties."], { title: "Dict, Counter and sorting", code: "from collections import Counter\n\ntext = \"the cat and the dog and the bird\"\nwords = text.split()\n\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\n\nc = Counter(words)\nprint(dict(c) == counts)\nprint(c[\"the\"], c[\"fish\"])\n\nordered = sorted(c.items(), key=lambda p: (-p[1], p[0]))\nfor word, n in ordered:\n    print(word, n)\nprint(c.most_common(2))\n", explanation: "Both ways give the same counts. c['fish'] is 0 because the word is missing. The minus sign on the count puts big counts first. most_common(2) gives the top two pairs. Output: True / 3 0 / the 3 / and 2 / bird 1 / cat 1 / dog 1 / [('the', 3), ('and', 2)]" }),
-        sec("Unicode, encode and decode", ["A Python str is a list of Unicode characters. Unicode gives a number to each letter of every language, including Hindi. Bytes are different. Bytes are raw numbers from 0 to 255, used in files and networks. encode() turns str into bytes. decode() turns bytes back into str.", "Use UTF-8 for encoding. It is the common choice. An English letter takes one byte, but 'é' takes two. Each Hindi letter takes three. ASCII cannot store such letters, so encode('ascii') fails. Also, one visible letter can be made in two ways. They look the same but compare as different. normalize fixes this."], { title: "Characters, bytes and an error", code: "import unicodedata\n\nword = \"caf\\u00e9\"\ndata = word.encode(\"utf-8\")\nprint(len(word), len(data))\nprint(data)\nprint(data.decode(\"utf-8\") == word)\n\ntry:\n    word.encode(\"ascii\")\nexcept UnicodeEncodeError:\n    print(\"ascii cannot store this letter\")\n\nother = \"cafe\\u0301\"\nprint(word == other, len(other))\nprint(unicodedata.normalize(\"NFC\", other) == word)\n", explanation: "The word has 4 characters but 5 bytes. The second spelling uses 'e' plus a joining accent, so it is not equal. NFC joins them into one character, and then they match. Output: 4 5 / b'caf\\xc3\\xa9' / True / ascii cannot store this letter / False 5 / True" }),
+        sec("Key terms", ["Learn these words first."], undefined, terms([
+          ["Punctuation", "Marks such as the comma, the dot and the question mark."],
+          ["Token", "One piece of text that you work with, usually a word."],
+          ["Counter", "A kind of dictionary from the collections module that counts things."],
+          ["Unicode", "A list that gives a number to every letter of every language."],
+          ["Bytes", "Raw numbers from 0 to 255, as they are stored in a file or sent over a network."],
+          ["Encode, decode", "Change text to bytes, and bytes back to text."],
+        ])),
+        sec("Clean the text first", ["The computer sees Hello and hello as two words. So change all letters to small letters with lower(). Then remove the punctuation. string.punctuation lists the punctuation marks, and translate deletes them."], {
+          title: "Lower case, then remove punctuation",
+          code: prog("import string", "", 'text = "Hello, HELLO! Is it hello-world?"', "lowered = text.lower()", 'table = str.maketrans("", "", string.punctuation)', "no_punct = lowered.translate(table)", "print(no_punct)", "print(no_punct.split())", 'print(lowered.replace("-", " ").translate(table).split())'),
+          output: "hello hello is it helloworld\n['hello', 'hello', 'is', 'it', 'helloworld']\n['hello', 'hello', 'is', 'it', 'hello', 'world']\n",
+          explanation: "maketrans with a third argument lists the characters to delete. Removing the hyphen joined hello and world into one word. Replacing the hyphen with a space first keeps them apart.",
+        }, { note: { kind: "tip", text: "Decide first what should count as a word. The right choice depends on your problem." } }),
+        sec("Counting with a dictionary", ["Use a dictionary with one count for each word. counts.get(word, 0) + 1 adds one, and starts at 0 for a new word."], {
+          title: "Word counts",
+          code: prog('text = "the cat and the dog and the bird"', "counts = {}", "for w in text.split():", "    counts[w] = counts.get(w, 0) + 1", "print(counts)"),
+          output: "{'the': 3, 'cat': 1, 'and': 2, 'dog': 1, 'bird': 1}\n",
+          explanation: "The first time a word is seen, get gives 0, so its count becomes 1. Each later time, the count grows by one. the appears three times.",
+        }, {
+          note: {"kind":"tip","text":"Start with an empty dictionary. Use counts.get(key, 0) + 1 so the first occurrence gets a count of 1."},
+        }),
+        sec("Counting with Counter", ["collections.Counter does the same work in one call."], {
+          title: "Counter",
+          code: prog("from collections import Counter", "", 'c = Counter("the cat and the dog and the bird".split())', 'print(c["the"], c["fish"])', "print(c.most_common(2))"),
+          output: "3 0\n[('the', 3), ('and', 2)]\n",
+          explanation: "c[\"the\"] is 3. c[\"fish\"] is 0 because the word never appeared. most_common(2) gives the two most frequent words with their counts.",
+        }, {
+          bullets: [
+            "It is a kind of dictionary.",
+            "A missing key gives 0, and it does not raise an error.",
+          ],
+        }),
+        sec("Sorting the counts", ["sorted(c.items()) sorts by the word, not by the count."], {
+          title: "Sort by count, then by word",
+          code: prog("from collections import Counter", "", 'c = Counter("the cat and the dog and the bird".split())', "ordered = sorted(c.items(), key=lambda p: (-p[1], p[0]))", "for word, n in ordered:", "    print(word, n)"),
+          output: "the 3\nand 2\nbird 1\ncat 1\ndog 1\n",
+          explanation: "Each item is a pair (word, count). The key is a pair too. The minus sign puts large counts first. When two counts are equal, the words are sorted from A to Z.",
+        }, {
+          bullets: [
+            "To sort by the count, give a key function.",
+            "Use (-count, word) to get the biggest counts first, and A to Z for equal counts.",
+          ],
+        }),
+        sec("Unicode, bytes and encoding", ["A Python str is a sequence of Unicode characters. Bytes are different: they are numbers stored in files. encode() turns a str into bytes, and decode() turns bytes back. Use UTF-8, the common choice."], {
+          title: "Characters and bytes",
+          code: prog('word = "caf\\u00e9"', 'data = word.encode("utf-8")', "print(len(word), len(data))", "print(data)", 'print(data.decode("utf-8") == word)'),
+          output: "4 5\nb'caf\\xc3\\xa9'\nTrue\n",
+          explanation: "The word has 4 characters. The letter é takes two bytes in UTF-8, so the data has 5 bytes. decode brings back the same text.",
+        }, { note: { kind: "note", text: "An English letter takes one byte in UTF-8. An accented letter takes two. A Hindi letter takes three." } }),
+        sec("Encoding errors", ["ASCII has only 128 codes, and no accented letters or Indian scripts."], {
+          title: "An encoding error",
+          code: prog('word = "caf\\u00e9"', "try:", '    word.encode("ascii")', "except UnicodeEncodeError:", '    print("ascii cannot store this letter")', 'print("caf\\u00e9" == "cafe\\u0301")'),
+          output: "ascii cannot store this letter\nFalse\n",
+          explanation: "The letter é has no ASCII code, so the encode fails. The last line shows that a letter can also be made from a plain e and a separate accent mark. The two texts look the same but are not equal.",
+        }, {
+          bullets: [
+            "Encoding such text as ASCII raises a UnicodeEncodeError.",
+            "Always open and save text files with UTF-8.",
+          ],
+        }),
       ],
-      takeaways: ["Lower-case the text and remove punctuation before you count words.", "Counter counts items for you. Sort with key=(-count, word) for high counts first.", "str holds characters, bytes hold numbers. Use encode and decode with UTF-8 to move between them."],
-      mistakes: ["Counting without lower(). Then 'The' and 'the' become two different words in your result.", "Removing a hyphen with translate and joining two words. Replace it with a space first.", "Calling sorted(counts.items()) and expecting the biggest count first. It sorts by the word."],
+      takeaways: ["Change to small letters and remove the punctuation before you count words.", "Counter counts items for you. sorted with key=(-count, word) gives the biggest counts first.", "str holds characters. bytes hold numbers. Use encode and decode with UTF-8 to change between them.", "Open text files with UTF-8, and expect one letter to take more than one byte."],
+      mistakes: ["Counting without lower(), so The and the are two words.", "Deleting a hyphen with translate and joining two words.", "Expecting sorted(counts.items()) to put the biggest count first. It sorts by the word.", "Saving text with ASCII and losing the accented letters."],
       check: [
-        q("What does this print? print(len('hello!'.translate(str.maketrans('', '', '!'))))", ["6", "0", "5", "4"], 2, "The third argument of maketrans lists characters to delete. The '!' is removed, so 'hello' remains, with 5 letters."),
-        q("What does this print? from collections import Counter; print(Counter('banana')['a'])", ["1", "6", "0", "3"], 3, "Counter on a string counts each character, not each word. The letter 'a' appears three times in 'banana'."),
-        q("A student runs sorted(Counter('bba').items()) and expects ('b', 2) first. Why does it fail?", ["Pairs are sorted by the word first, so ('a', 1) comes first", "Counter cannot be sorted at all", "sorted always puts the smallest count last", "items() hides the counts from sorted"], 0, "Tuples compare by their first item. That is the letter, not the count. Use a key with the count to change this."),
-        q("Why does 'é'.encode('ascii') raise an error?", ["encode only works on bytes, not on str", "ASCII has no code for the letter 'é'", "'é' is not a valid Python character", "You must call decode before encode"], 1, "ASCII only has 128 codes, with no accented letters. Python cannot encode 'é' in it, so it raises UnicodeEncodeError. UTF-8 works."),
+        q("What does len('hello!'.translate(str.maketrans('', '', '!'))) give?", ["6", "0", "5", "4"], 2, "The third argument lists the characters to delete. The ! is removed, and 5 letters remain."),
+        q("What does Counter('banana')['a'] give?", ["1", "6", "0", "3"], 3, "Counter on a string counts each character. The letter a appears three times."),
+        q("Why does sorted(Counter('bba').items()) put ('a', 1) first?", ["Pairs are sorted by the first item, the letter", "Counter cannot be sorted", "sorted puts the smallest count last", "items() hides the counts"], 0, "Pairs compare by their first item. Use a key to sort by the count."),
+        q("Why does 'é'.encode('ascii') raise an error?", ["encode works only on bytes", "ASCII has no code for the letter é", "é is not a valid Python character", "You must call decode first"], 1, "ASCII has only 128 codes, and no accented letters. UTF-8 works."),
       ],
     }),
   ],

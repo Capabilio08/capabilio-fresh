@@ -9,9 +9,47 @@ export const algorithms: TrackModule = {
     lesson("complexity-js", "Counting work: Big-O", 12, {
       summary: "Big-O tells you how the work grows when the input grows. Count steps with a counter, not a clock. Pick the right tool, like a Set, to turn O(n^2) into O(n).",
       sections: [
-        sec("Counting steps: O(1), O(n), O(n^2)", ["Big-O is a way to describe how much work a program does as the input gets bigger. We call the input size n. We count steps, not seconds.", "O(1) means the work stays the same for any n. O(n) means the work grows in step with n. O(n^2) means the work grows as n times n, like a loop inside a loop. Big-O hides small details and keeps the main growth."], { title: "Three loops, three step counts", code: "const data = [];\nfor (let i = 0; i < 100; i++) data.push(i);\n\nlet steps = 0;\nconst first = data[0];\nsteps++;\nconsole.log(\"O(1) steps:\", steps, \"first:\", first);\n\nsteps = 0;\nlet sum = 0;\nfor (const v of data) {\n  sum += v;\n  steps++;\n}\nconsole.log(\"O(n) steps:\", steps, \"sum:\", sum);\n\nsteps = 0;\nfor (const a of data) {\n  for (const b of data) {\n    steps++;\n  }\n}\nconsole.log(\"O(n^2) steps:\", steps);\n", explanation: "Each block resets the counter and counts its own steps. The array has 100 items. See how the three counts differ for the same n. Output: O(1) steps: 1 first: 0 / O(n) steps: 100 sum: 4950 / O(n^2) steps: 10000" }),
-        sec("O(log n): cutting the work in half", ["O(log n) means each step throws away half of the remaining choices. Doubling n adds only one more step. This is very fast, even for huge n.", "Binary search is the classic case. It needs a sorted array. Look at the middle item, then keep only the half that can hold the target. If the array is not sorted, binary search gives wrong answers."], { title: "Binary search with a step counter", code: "function binary(arr, target) {\n  let lo = 0;\n  let hi = arr.length - 1;\n  let steps = 0;\n  while (lo <= hi) {\n    steps++;\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return steps;\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return steps;\n}\n\nconst arr = Array.from({ length: 1024 }, (_, i) => i);\nconsole.log(\"binary steps:\", binary(arr, 1023));\nconsole.log(\"linear steps, worst case:\", arr.length);\n", explanation: "The array has 1024 sorted numbers. Binary search needs only a few steps. A simple loop from the start may need all 1024. Output: binary steps: 11 / linear steps, worst case: 1024" }),
-        sec("includes in a loop, and the Set fix", ["The method includes looks at items one by one. That is O(n). If you call it inside a loop of n items, you do n times n work. So the whole program is O(n^2).", "A Set remembers values in a way that makes has() fast. On average, has() takes about one step, which is O(1). A Map works the same way for key and value pairs. One loop with Set.has is O(n) in total. The cost is extra memory."], { title: "Find duplicates: array versus Set", code: "const items = Array.from({ length: 200 }, (_, i) => i);\n\nlet slow = 0;\nconst seenList = [];\nfor (const v of items) {\n  for (const s of seenList) {\n    slow++;\n    if (s === v) break;\n  }\n  seenList.push(v);\n}\n\nlet fast = 0;\nconst seenSet = new Set();\nfor (const v of items) {\n  fast++;\n  if (!seenSet.has(v)) seenSet.add(v);\n}\n\nconsole.log(\"list steps:\", slow);\nconsole.log(\"set steps:\", fast);\n", explanation: "The first part scans the list for every item, like includes does. The second part uses one Set check per item. We count steps, so the result is the same on every computer. Output: list steps: 19900 / set steps: 200" }),
+        sec("Counting steps: O(1), O(n), O(n^2)", ["Big-O is a way to describe how much work a program does as the input gets bigger."], { title: "Three loops, three step counts", code: "const data = [];\nfor (let i = 0; i < 100; i++) data.push(i);\n\nlet steps = 0;\nconst first = data[0];\nsteps++;\nconsole.log(\"O(1) steps:\", steps, \"first:\", first);\n\nsteps = 0;\nlet sum = 0;\nfor (const v of data) {\n  sum += v;\n  steps++;\n}\nconsole.log(\"O(n) steps:\", steps, \"sum:\", sum);\n\nsteps = 0;\nfor (const a of data) {\n  for (const b of data) {\n    steps++;\n  }\n}\nconsole.log(\"O(n^2) steps:\", steps);\n", explanation: "Each block resets the counter and counts its own steps. The array has 100 items. See how the three counts differ for the same n. Output: O(1) steps: 1 first: 0 / O(n) steps: 100 sum: 4950 / O(n^2) steps: 10000" }, {
+          table: {
+            caption: "What happens when the input grows?",
+            headers: ["Work","10 items","100 items"],
+            rows: [
+              ["O(1) • read one array slot","1 read","1 read"],
+              ["O(n) • visit every item","10 visits","100 visits"],
+              ["O(n²) • compare every item with every item, including itself","100 comparisons","10,000 comparisons"],
+            ],
+          },
+          bullets: [
+            "We call the input size n.",
+            "We count steps, not seconds.",
+            "O(1) means the work stays the same for any n.",
+            "O(n) means the work grows in step with n.",
+            "O(n^2) means the work grows as n times n, like a loop inside a loop.",
+            "Big-O hides small details and keeps the main growth.",
+          ],
+        }),
+        sec("O(log n): cutting the work in half", ["O(log n) means each step throws away half of the remaining choices."], { title: "Binary search with a step counter", code: "function binary(arr, target) {\n  let lo = 0;\n  let hi = arr.length - 1;\n  let steps = 0;\n  while (lo <= hi) {\n    steps++;\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return steps;\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return steps;\n}\n\nconst arr = Array.from({ length: 1024 }, (_, i) => i);\nconsole.log(\"binary steps:\", binary(arr, 1023));\nconsole.log(\"linear steps, worst case:\", arr.length);\n", explanation: "The array has 1024 sorted numbers. Binary search needs only a few steps. A simple loop from the start may need all 1024. Output: binary steps: 11 / linear steps, worst case: 1024" }, {
+          bullets: [
+            "Doubling n adds only one more step.",
+            "This is very fast, even for huge n.",
+            "Binary search is the classic case.",
+            "It needs a sorted array.",
+            "Look at the middle item, then keep only the half that can hold the target.",
+            "If the array is not sorted, binary search gives wrong answers.",
+          ],
+        }),
+        sec("includes in a loop, and the Set fix", ["The method includes looks at items one by one."], { title: "Find duplicates: array versus Set", code: "const items = Array.from({ length: 200 }, (_, i) => i);\n\nlet slow = 0;\nconst seenList = [];\nfor (const v of items) {\n  for (const s of seenList) {\n    slow++;\n    if (s === v) break;\n  }\n  seenList.push(v);\n}\n\nlet fast = 0;\nconst seenSet = new Set();\nfor (const v of items) {\n  fast++;\n  if (!seenSet.has(v)) seenSet.add(v);\n}\n\nconsole.log(\"list steps:\", slow);\nconsole.log(\"set steps:\", fast);\n", explanation: "The first part scans the list for every item, like includes does. The second part uses one Set check per item. We count steps, so the result is the same on every computer. Output: list steps: 19900 / set steps: 200" }, {
+          bullets: [
+            "That is O(n).",
+            "If you call it inside a loop of n items, you do n times n work.",
+            "So the whole program is O(n^2).",
+            "A Set remembers values in a way that makes has() fast.",
+            "On average, has() takes about one step, which is O(1).",
+            "A Map works the same way for key and value pairs.",
+            "One loop with Set.has is O(n) in total.",
+            "The cost is extra memory.",
+          ],
+        }),
       ],
       takeaways: ["Big-O describes how work grows with input size n, not how many seconds it takes.", "includes inside a loop is O(n^2). A Set or Map lookup makes the loop O(n).", "Measure with a step counter. Clock time changes from one run to another."],
       mistakes: ["Thinking two loops one after the other are O(n^2). They add up to O(n). Only a loop inside a loop gives n times n.", "Using binary search on an array that is not sorted. The answer can be wrong.", "Measuring speed with a clock on one small input. The time changes between runs and hides how work grows."],
@@ -25,9 +63,39 @@ export const algorithms: TrackModule = {
     lesson("search-sort-js", "Binary search and merge sort", 15, {
       summary: "Binary search finds a value in a sorted array by halving the search range. Merge sort sorts by splitting, sorting each half, and merging. Built-in sort needs a compare function for numbers.",
       sections: [
-        sec("Binary search with lo, hi and mid", ["Binary search works only on a sorted array. It keeps two markers: lo is the left end and hi is the right end. It checks the middle index, called mid.", "If the middle value is too small, the target must be on the right, so lo moves to mid + 1. If it is too big, hi moves to mid - 1. Each step throws away half the array. Use Math.floor so mid is a whole number."], { title: "Plain binary search", code: "function find(arr, target) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}\nconst nums = [2, 4, 4, 4, 7, 9, 12];\nconsole.log(find(nums, 7));\nconsole.log(find(nums, 5));\nconsole.log(find(nums, 4));\n", explanation: "It returns -1 when the target is missing. For 4, it stops at the first match it meets. That match may not be the first 4 in the array. Output: 4 / -1 / 3" }),
-        sec("Finding the first occurrence", ["An array can hold the same value many times. Plain binary search returns any one of them. Often you need the leftmost one, called the first occurrence.", "The fix is small. When you find the target, save mid in a variable called ans. Then keep searching the left half by setting hi = mid - 1. The last saved ans is the leftmost match. This is still fast."], { title: "First occurrence", code: "function first(arr, target) {\n  let lo = 0, hi = arr.length - 1, ans = -1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) {\n      ans = mid;\n      hi = mid - 1;\n    } else if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return ans;\n}\nconst nums = [2, 4, 4, 4, 7, 9, 12];\nconsole.log(first(nums, 4), first(nums, 5), first(nums, 2));\n", explanation: "After a match, the loop does not stop. It looks left for an earlier match. If none exists, ans keeps the last saved index. Output: 1 -1 0" }),
-        sec("Merge sort and the built-in sort", ["Merge sort uses recursion: a function that calls itself on a smaller problem. It splits the array in half, sorts each half, then merges them. An array with 0 or 1 items is already sorted. That is the base case, where recursion stops.", "To merge two sorted arrays, keep one pointer in each. Copy the smaller front item, then move that pointer. Compare with built-in sort: without a compare function, sort() treats numbers as text. So 10 comes before 9. Use (x, y) => x - y."], { title: "Merge, merge sort, built-in sort", code: "function merge(a, b) {\n  const out = [];\n  let i = 0, j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) out.push(a[i++]);\n    else out.push(b[j++]);\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\nfunction mergeSort(arr) {\n  if (arr.length <= 1) return arr;\n  const mid = Math.floor(arr.length / 2);\n  return merge(mergeSort(arr.slice(0, mid)), mergeSort(arr.slice(mid)));\n}\nconst data = [10, 9, 1, 100, 25, 3];\nconsole.log(merge([1, 4, 8], [2, 3, 9]));\nconsole.log(mergeSort(data));\nconsole.log([...data].sort());\nconsole.log([...data].sort((x, y) => x - y));\n", explanation: "After the loop, one array has leftover items. The concat adds them. The spread [...data] copies the array, because sort() changes the original array. Output: [ 1, 2, 3, 4, 8, 9 ] / [ 1, 3, 9, 10, 25, 100 ] / [ 1, 10, 100, 25, 3, 9 ] / [ 1, 3, 9, 10, 25, 100 ]" }),
+        sec("Binary search with lo, hi and mid", ["Binary search works only on a sorted array."], { title: "Plain binary search", code: "function find(arr, target) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}\nconst nums = [2, 4, 4, 4, 7, 9, 12];\nconsole.log(find(nums, 7));\nconsole.log(find(nums, 5));\nconsole.log(find(nums, 4));\n", explanation: "It returns -1 when the target is missing. For 4, it stops at the first match it meets. That match may not be the first 4 in the array. Output: 4 / -1 / 3" }, {
+          bullets: [
+            "It keeps two markers: lo is the left end and hi is the right end.",
+            "It checks the middle index, called mid.",
+            "If the middle value is too small, the target must be on the right, so lo moves to mid + 1.",
+            "If it is too big, hi moves to mid - 1.",
+            "Each step throws away half the array.",
+            "Use Math.floor so mid is a whole number.",
+          ],
+        }),
+        sec("Finding the first occurrence", ["An array can hold the same value many times."], { title: "First occurrence", code: "function first(arr, target) {\n  let lo = 0, hi = arr.length - 1, ans = -1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) {\n      ans = mid;\n      hi = mid - 1;\n    } else if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return ans;\n}\nconst nums = [2, 4, 4, 4, 7, 9, 12];\nconsole.log(first(nums, 4), first(nums, 5), first(nums, 2));\n", explanation: "After a match, the loop does not stop. It looks left for an earlier match. If none exists, ans keeps the last saved index. Output: 1 -1 0" }, {
+          bullets: [
+            "Plain binary search returns any one of them.",
+            "Often you need the leftmost one, called the first occurrence.",
+            "The fix is small.",
+            "When you find the target, save mid in a variable called ans.",
+            "Then keep searching the left half by setting hi = mid - 1.",
+            "The last saved ans is the leftmost match.",
+            "This is still fast.",
+          ],
+        }),
+        sec("Merge sort and the built-in sort", ["Merge sort uses recursion: a function that calls itself on a smaller problem."], { title: "Merge, merge sort, built-in sort", code: "function merge(a, b) {\n  const out = [];\n  let i = 0, j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) out.push(a[i++]);\n    else out.push(b[j++]);\n  }\n  return out.concat(a.slice(i), b.slice(j));\n}\nfunction mergeSort(arr) {\n  if (arr.length <= 1) return arr;\n  const mid = Math.floor(arr.length / 2);\n  return merge(mergeSort(arr.slice(0, mid)), mergeSort(arr.slice(mid)));\n}\nconst data = [10, 9, 1, 100, 25, 3];\nconsole.log(merge([1, 4, 8], [2, 3, 9]));\nconsole.log(mergeSort(data));\nconsole.log([...data].sort());\nconsole.log([...data].sort((x, y) => x - y));\n", explanation: "After the loop, one array has leftover items. The concat adds them. The spread [...data] copies the array, because sort() changes the original array. Output: [ 1, 2, 3, 4, 8, 9 ] / [ 1, 3, 9, 10, 25, 100 ] / [ 1, 10, 100, 25, 3, 9 ] / [ 1, 3, 9, 10, 25, 100 ]" }, {
+          bullets: [
+            "It splits the array in half, sorts each half, then merges them.",
+            "An array with 0 or 1 items is already sorted.",
+            "That is the base case, where recursion stops.",
+            "To merge two sorted arrays, keep one pointer in each.",
+            "Copy the smaller front item, then move that pointer.",
+            "Compare with built-in sort: without a compare function, sort() treats numbers as text.",
+            "So 10 comes before 9.",
+            "Use (x, y) => x - y.",
+          ],
+        }),
       ],
       takeaways: ["Binary search needs a sorted array. Each step halves the range using lo, hi and mid.", "For the first occurrence, save ans on a match, then keep searching left with hi = mid - 1.", "Merge sort needs a base case. Built-in sort() needs (x, y) => x - y for numbers."],
       mistakes: ["Running binary search on an unsorted array. It can discard the half that holds the target and return -1.", "Writing (lo + hi) / 2 without Math.floor. The index can be a fraction, and arr[mid] becomes undefined.", "Calling numbers.sort() with no compare function. It sorts as text, so 100 comes before 25."],
@@ -41,9 +109,57 @@ export const algorithms: TrackModule = {
     lesson("stack-queue-js", "Stacks, queues and linked lists", 15, {
       summary: "A stack removes the newest item first. A queue removes the oldest item first. A linked list stores items as connected nodes. You will use an array as a stack, a safer queue, and reverse a list.",
       sections: [
-        sec("Stack: last in, first out", ["A stack is a pile. You add on top and remove from the top. The last item in is the first item out. A JavaScript array works well as a stack. Use push to add at the end. Use pop to remove from the end. Both are fast.", "A stack can check brackets. Push every opening bracket. When you see a closing bracket, pop and compare. They must match. At the end the stack must be empty. If pop finds nothing, it returns undefined. That also means the text is not balanced."], { title: "Balanced brackets with a stack", code: "function isBalanced(text) {\n  const stack = [];\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  for (const ch of text) {\n    if (ch === '(' || ch === '[' || ch === '{') {\n      stack.push(ch);\n    } else if (pairs[ch]) {\n      if (stack.pop() !== pairs[ch]) return false;\n    }\n  }\n  return stack.length === 0;\n}\n\nconst tests = ['(a[b]{c})', '(]', '((', ')(', '([)]'];\nfor (const t of tests) {\n  console.log(t, isBalanced(t));\n}\n", explanation: "Each closing bracket must match the latest opening bracket. The last line, stack.length === 0, catches openers that were never closed. Output: (a[b]{c}) true / (] false / (( false / )( false / ([)] false" }),
-        sec("Queue: first in, first out", ["A queue is a line at a ticket counter. The first person in line is served first. With an array, add at the end with push. Remove from the front with shift. This is correct and simple. It is fine for small data.", "But shift has a cost. After removing the first item, the array must move every other item one place left. For n items, that is about n steps. Some engines add tricks to reduce this. Do not rely on them for very large queues. A head index avoids the moving."], { title: "Array shift and a head index", code: "class Queue {\n  constructor() {\n    this.items = [];\n    this.head = 0;\n  }\n  enqueue(x) {\n    this.items.push(x);\n  }\n  dequeue() {\n    if (this.head >= this.items.length) return undefined;\n    const value = this.items[this.head];\n    this.items[this.head] = undefined;\n    this.head++;\n    return value;\n  }\n  get size() {\n    return this.items.length - this.head;\n  }\n}\n\nconst plain = ['Asha', 'Ravi', 'Meena'];\nconsole.log(plain.shift(), plain.length);\nconst q = new Queue();\nq.enqueue('Asha');\nq.enqueue('Ravi');\nq.enqueue('Meena');\nconsole.log(q.dequeue(), q.size);\n", explanation: "The plain array shifts items left. The Queue class only moves the head number forward. Trade-off: the old slots stay in memory until you clean them. Output: Asha 2 / Asha 2" }),
-        sec("Linked list and reversing it", ["A linked list is a chain of nodes. A node is a small object. It holds a value and a link called next. The last node has next set to null. You keep only the first node, called the head. To reach item 3, you must walk from the head.", "That walk is the trade-off. Adding or removing at the head is fast. Reading by position is slow, unlike an array. To reverse a list, walk once and turn each link backward. Save the next node first. If you do not, you lose the rest of the list."], { title: "Node class, build, and reverse", code: "class Node {\n  constructor(value) {\n    this.value = value;\n    this.next = null;\n  }\n}\nfunction fromArray(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) {\n    const node = new Node(values[i]);\n    node.next = head;\n    head = node;\n  }\n  return head;\n}\nfunction toArray(head) {\n  const out = [];\n  for (let n = head; n !== null; n = n.next) out.push(n.value);\n  return out;\n}\nfunction reverse(head) {\n  let prev = null;\n  while (head !== null) {\n    const next = head.next;\n    head.next = prev;\n    prev = head;\n    head = next;\n  }\n  return prev;\n}\nconst list = fromArray([1, 2, 3, 4]);\nconsole.log(toArray(list));\nconsole.log(toArray(reverse(list)));\n", explanation: "Inside reverse, next remembers the rest of the list. Then the link turns back to prev. At the end, prev is the new head. Output: [ 1, 2, 3, 4 ] / [ 4, 3, 2, 1 ]" }),
+        sec("Stack: last in, first out", ["A stack is a pile."], { title: "Balanced brackets with a stack", code: "function isBalanced(text) {\n  const stack = [];\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  for (const ch of text) {\n    if (ch === '(' || ch === '[' || ch === '{') {\n      stack.push(ch);\n    } else if (pairs[ch]) {\n      if (stack.pop() !== pairs[ch]) return false;\n    }\n  }\n  return stack.length === 0;\n}\n\nconst tests = ['(a[b]{c})', '(]', '((', ')(', '([)]'];\nfor (const t of tests) {\n  console.log(t, isBalanced(t));\n}\n", explanation: "Each closing bracket must match the latest opening bracket. The last line, stack.length === 0, catches openers that were never closed. Output: (a[b]{c}) true / (] false / (( false / )( false / ([)] false" }, {
+          table: {
+            caption: "Add A, then B, then C at the back",
+            headers: ["Structure","First item removed","Everyday example"],
+            rows: [
+              ["Stack","C, the newest item","Undo the last edit."],
+              ["Queue","A, the oldest item","Serve the first person in line."],
+              ["Deque","A from the front or C from the back","Remove a book from either end of a shelf."],
+            ],
+          },
+          bullets: [
+            "You add on top and remove from the top. The last item in is the first item out. A JavaScript array works well as a stack. Use push to add at the end.",
+            "Use pop to remove from the end.",
+            "Both are fast.",
+            "A stack can check brackets.",
+            "Push every opening bracket.",
+            "When you see a closing bracket, pop and compare.",
+            "They must match.",
+            "At the end the stack must be empty.",
+            "If pop finds nothing, it returns undefined.",
+            "That also means the text is not balanced.",
+          ],
+        }),
+        sec("Queue: first in, first out", ["A queue is a line at a ticket counter."], { title: "Array shift and a head index", code: "class Queue {\n  constructor() {\n    this.items = [];\n    this.head = 0;\n  }\n  enqueue(x) {\n    this.items.push(x);\n  }\n  dequeue() {\n    if (this.head >= this.items.length) return undefined;\n    const value = this.items[this.head];\n    this.items[this.head] = undefined;\n    this.head++;\n    return value;\n  }\n  get size() {\n    return this.items.length - this.head;\n  }\n}\n\nconst plain = ['Asha', 'Ravi', 'Meena'];\nconsole.log(plain.shift(), plain.length);\nconst q = new Queue();\nq.enqueue('Asha');\nq.enqueue('Ravi');\nq.enqueue('Meena');\nconsole.log(q.dequeue(), q.size);\n", explanation: "The plain array shifts items left. The Queue class only moves the head number forward. Trade-off: the old slots stay in memory until you clean them. Output: Asha 2 / Asha 2" }, {
+          bullets: [
+            "The first person in line is served first. With an array, add at the end with push.",
+            "Remove from the front with shift.",
+            "This is correct and simple.",
+            "It is fine for small data.",
+            "But shift has a cost.",
+            "After removing the first item, the array must move every other item one place left.",
+            "For n items, that is about n steps.",
+            "Some engines add tricks to reduce this.",
+            "Do not rely on them for very large queues.",
+            "A head index avoids the moving.",
+          ],
+        }),
+        sec("Linked list and reversing it", ["A linked list is a chain of nodes."], { title: "Node class, build, and reverse", code: "class Node {\n  constructor(value) {\n    this.value = value;\n    this.next = null;\n  }\n}\nfunction fromArray(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) {\n    const node = new Node(values[i]);\n    node.next = head;\n    head = node;\n  }\n  return head;\n}\nfunction toArray(head) {\n  const out = [];\n  for (let n = head; n !== null; n = n.next) out.push(n.value);\n  return out;\n}\nfunction reverse(head) {\n  let prev = null;\n  while (head !== null) {\n    const next = head.next;\n    head.next = prev;\n    prev = head;\n    head = next;\n  }\n  return prev;\n}\nconst list = fromArray([1, 2, 3, 4]);\nconsole.log(toArray(list));\nconsole.log(toArray(reverse(list)));\n", explanation: "Inside reverse, next remembers the rest of the list. Then the link turns back to prev. At the end, prev is the new head. Output: [ 1, 2, 3, 4 ] / [ 4, 3, 2, 1 ]" }, {
+          bullets: [
+            "A node is a small object. It holds a value and a link called next.",
+            "The last node has next set to null.",
+            "You keep only the first node, called the head.",
+            "To reach item 3, you must walk from the head.",
+            "That walk is the trade-off.",
+            "Adding or removing at the head is fast.",
+            "Reading by position is slow, unlike an array.",
+            "To reverse a list, walk once and turn each link backward.",
+            "Save the next node first.",
+            "If you do not, you lose the rest of the list.",
+          ],
+        }),
       ],
       takeaways: ["Array push and pop make a stack. Shift makes a queue, but it moves every item.", "A linked list keeps nodes joined by next. Reading by position needs a walk.", "To reverse a list, save next first. Then point the link backward."],
       mistakes: ["Forgetting the final check that the stack is empty. Then '((' wrongly looks balanced.", "Using shift in a loop on a huge array and wondering why the program is slow.", "Writing head.next = prev before saving head.next. The rest of the list is lost."],
@@ -57,9 +173,50 @@ export const algorithms: TrackModule = {
     lesson("recursion-memo", "Recursion, memoization and dynamic programming", 15, {
       summary: "Recursion means a function calls itself on a smaller problem. A base case stops it. Memoization saves answers in a Map. Bottom-up tables fill answers from small to big. Very deep recursion crashes the call stack.",
       sections: [
-        sec("Recursion, base case and the call stack", ["Recursion means a function calls itself with a smaller input. The base case is the input where it stops calling itself. Without a base case, it never stops.", "Each call waits in memory on the call stack. This is a list of calls that have not finished. The stack has a limit, often near ten thousand calls. Past the limit, JavaScript throws a RangeError."], { title: "Base case and stack overflow", code: "function sumTo(n) {\n  if (n === 0) return 0; // base case\n  return n + sumTo(n - 1);\n}\nconsole.log(sumTo(4));\n\nfunction noBase(n) {\n  return noBase(n + 1); // never stops\n}\ntry {\n  noBase(1);\n} catch (e) {\n  console.log(e instanceof RangeError);\n  console.log(e.message);\n}\n", explanation: "sumTo stops at 0 and adds the numbers on the way back. noBase has no base case. It fills the stack, and the catch block handles the RangeError. Output: 10 / true / Maximum call stack size exceeded" }),
-        sec("Fibonacci: naive and memoized", ["Fibonacci numbers: each one is the sum of the two before it. The naive code calls fib(n-1) and fib(n-2). Both calls repeat the same work many times. The number of calls grows very fast.", "Memoization means saving each answer after you compute it. A Map is a good cache, because it maps a key to a value. Check the Map first. Use has(), not a truthiness test, because fib(0) is 0. Climbing stairs, with steps of 1 or 2, has the same shape."], { title: "Counting calls with and without a Map", code: "let calls = 0;\nfunction fib(n) {\n  calls++;\n  if (n < 2) return n;\n  return fib(n - 1) + fib(n - 2);\n}\nconsole.log(fib(20), calls);\n\nlet memoCalls = 0;\nconst cache = new Map();\nfunction fibMemo(n) {\n  memoCalls++;\n  if (n < 2) return n;\n  if (cache.has(n)) return cache.get(n);\n  const v = fibMemo(n - 1) + fibMemo(n - 2);\n  cache.set(n, v);\n  return v;\n}\nconsole.log(fibMemo(20), memoCalls);\n\nfunction stairs(n, memo = new Map()) {\n  if (n <= 1) return 1;\n  if (memo.has(n)) return memo.get(n);\n  const v = stairs(n - 1, memo) + stairs(n - 2, memo);\n  memo.set(n, v);\n  return v;\n}\nconsole.log(stairs(10));\n", explanation: "Both fib versions give the same answer. The call counts differ a lot. stairs(n) counts ways to climb n steps, using 1 or 2 steps at a time. Output: 6765 21891 / 6765 39 / 89" }),
-        sec("Dynamic programming: coin change table", ["Dynamic programming means solving small problems once and reusing the answers. Bottom-up is one style. You fill a table from the smallest amount upward. It uses a loop, so it cannot overflow the call stack.", "Task: find the fewest coins that make an amount. Picking the biggest coin first can give a wrong answer. The table tries every coin for every amount. Table slot a holds the best answer for amount a."], { title: "Fewest coins with a bottom-up table", code: "function minCoins(coins, amount) {\n  const table = new Array(amount + 1).fill(Infinity);\n  table[0] = 0;\n  for (let a = 1; a <= amount; a++) {\n    for (const c of coins) {\n      if (c <= a && table[a - c] + 1 < table[a]) {\n        table[a] = table[a - c] + 1;\n      }\n    }\n  }\n  return table[amount] === Infinity ? -1 : table[amount];\n}\nconsole.log(minCoins([1, 5, 6], 10));\nconsole.log(minCoins([2], 3));\n", explanation: "For 10 with coins 1, 5 and 6, the best is 5 and 5. Greedy would pick 6 first and need more coins. Amount 3 with only coin 2 is impossible, so we return -1. Output: 2 / -1" }),
+        sec("Recursion, base case and the call stack", ["Recursion means a function calls itself with a smaller input."], { title: "Base case and stack overflow", code: "function sumTo(n) {\n  if (n === 0) return 0; // base case\n  return n + sumTo(n - 1);\n}\nconsole.log(sumTo(4));\n\nfunction noBase(n) {\n  return noBase(n + 1); // never stops\n}\ntry {\n  noBase(1);\n} catch (e) {\n  console.log(e instanceof RangeError);\n  console.log(e.message);\n}\n", explanation: "sumTo stops at 0 and adds the numbers on the way back. noBase has no base case. It fills the stack, and the catch block handles the RangeError. Output: 10 / true / Maximum call stack size exceeded" }, {
+          table: {
+            caption: "Trace a recursive sum from 3 down to 0",
+            headers: ["Call","What happens"],
+            rows: [
+              ["sum(3)","Wait for 3 + sum(2)."],
+              ["sum(2)","Wait for 2 + sum(1)."],
+              ["sum(1)","Wait for 1 + sum(0)."],
+              ["sum(0)","Return 0. This stopping rule is the base case."],
+              ["Return values","The waiting calls finish in reverse order, returning 1, then 3, then 6."],
+            ],
+          },
+          bullets: [
+            "The base case is the input where it stops calling itself.",
+            "Without a base case, it never stops.",
+            "Each call waits in memory on the call stack.",
+            "This is a list of calls that have not finished.",
+            "The stack has a limit, often near ten thousand calls.",
+            "Past the limit, JavaScript throws a RangeError.",
+          ],
+        }),
+        sec("Fibonacci: naive and memoized", ["Fibonacci numbers: each one is the sum of the two before it."], { title: "Counting calls with and without a Map", code: "let calls = 0;\nfunction fib(n) {\n  calls++;\n  if (n < 2) return n;\n  return fib(n - 1) + fib(n - 2);\n}\nconsole.log(fib(20), calls);\n\nlet memoCalls = 0;\nconst cache = new Map();\nfunction fibMemo(n) {\n  memoCalls++;\n  if (n < 2) return n;\n  if (cache.has(n)) return cache.get(n);\n  const v = fibMemo(n - 1) + fibMemo(n - 2);\n  cache.set(n, v);\n  return v;\n}\nconsole.log(fibMemo(20), memoCalls);\n\nfunction stairs(n, memo = new Map()) {\n  if (n <= 1) return 1;\n  if (memo.has(n)) return memo.get(n);\n  const v = stairs(n - 1, memo) + stairs(n - 2, memo);\n  memo.set(n, v);\n  return v;\n}\nconsole.log(stairs(10));\n", explanation: "Both fib versions give the same answer. The call counts differ a lot. stairs(n) counts ways to climb n steps, using 1 or 2 steps at a time. Output: 6765 21891 / 6765 39 / 89" }, {
+          bullets: [
+            "The naive code calls fib(n-1) and fib(n-2).",
+            "Both calls repeat the same work many times.",
+            "The number of calls grows very fast.",
+            "Memoization means saving each answer after you compute it.",
+            "A Map is a good cache, because it maps a key to a value.",
+            "Check the Map first.",
+            "Use has(), not a truthiness test, because fib(0) is 0.",
+            "Climbing stairs, with steps of 1 or 2, has the same shape.",
+          ],
+        }),
+        sec("Dynamic programming: coin change table", ["Dynamic programming means solving small problems once and reusing the answers."], { title: "Fewest coins with a bottom-up table", code: "function minCoins(coins, amount) {\n  const table = new Array(amount + 1).fill(Infinity);\n  table[0] = 0;\n  for (let a = 1; a <= amount; a++) {\n    for (const c of coins) {\n      if (c <= a && table[a - c] + 1 < table[a]) {\n        table[a] = table[a - c] + 1;\n      }\n    }\n  }\n  return table[amount] === Infinity ? -1 : table[amount];\n}\nconsole.log(minCoins([1, 5, 6], 10));\nconsole.log(minCoins([2], 3));\n", explanation: "For 10 with coins 1, 5 and 6, the best is 5 and 5. Greedy would pick 6 first and need more coins. Amount 3 with only coin 2 is impossible, so we return -1. Output: 2 / -1" }, {
+          bullets: [
+            "Bottom-up is one style.",
+            "You fill a table from the smallest amount upward.",
+            "It uses a loop, so it cannot overflow the call stack.",
+            "Task: find the fewest coins that make an amount.",
+            "Picking the biggest coin first can give a wrong answer.",
+            "The table tries every coin for every amount.",
+            "Table slot a holds the best answer for amount a.",
+          ],
+        }),
       ],
       takeaways: ["Every recursive function needs a base case that stops the calls.", "A Map cache stops repeated work. Naive Fibonacci repeats the same calls many times.", "A bottom-up table uses a loop. It avoids the call stack limit."],
       mistakes: ["Forgetting the base case, or writing one the input never reaches. The result is a RangeError.", "Checking the cache with if (cache.get(n)). A saved value of 0 is falsy, so the work repeats. Use cache.has(n).", "Creating the cache inside the function body. It starts empty on every call, so nothing is saved."],
