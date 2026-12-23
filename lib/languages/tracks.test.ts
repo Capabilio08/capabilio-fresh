@@ -40,11 +40,13 @@ describe.each(tracks)("$title track", (track) => {
     for (const c of l.lesson.check) expect(new Set(c.options).size).toBe(4);
   });
 
-  const examples = lessons.flatMap((l) => l.lesson.sections.flatMap((s, i) => (s.example?.code ? [{ id: `${l.key}-${i}`, code: s.example.code }] : [])));
+  // A lesson's own input (verified against the real runner by scripts/verify-lessons.mts) is what these checks must feed its example too: a
+  // program that reads more than one line, such as the nextInt-then-nextLine trap, needs its real input, not a one-size default.
+  const DEFAULT_INPUT = "3 4\n";
+  const examples = lessons.flatMap((l) => l.lesson.sections.flatMap((s, i) => (s.example?.code ? [{ id: `${l.key}-${i}`, code: s.example.code, input: s.example.input ?? DEFAULT_INPUT }] : [])));
   if (["c", "cpp", "python", "sql", "javascript"].includes(track.key)) {
     const dir = mkdtempSync(path.join(tmpdir(), `${track.key}-lessons-`));
-    it.each(examples.map((e) => [e.id, e.code] as const))("example %s runs cleanly", (id, code) => {
-      const input = "3 4\n";
+    it.each(examples.map((e) => [e.id, e.code, e.input] as const))("example %s runs cleanly", (id, code, input) => {
       if (track.key === "python") {
         const src = path.join(dir, `${id}.py`);
         writeFileSync(src, code);
@@ -79,12 +81,12 @@ describe.each(tracks)("$title track", (track) => {
 
   // Java has no local compiler on every machine, so its examples run on the public runner only when asked: LIVE_RUNNER=1 npx vitest run lib/languages
   if (track.key === "java") {
-    it.skipIf(!process.env.LIVE_RUNNER).each(examples.map((e) => [e.id, e.code] as const))("example %s compiles and runs", async (_id, code) => {
+    it.skipIf(!process.env.LIVE_RUNNER).each(examples.map((e) => [e.id, e.code, e.input] as const))("example %s compiles and runs", async (_id, code, input) => {
       // the shared runner answers 429 under load: pause between examples and retry with a growing wait
       let r: Awaited<ReturnType<typeof runCode>> | null = null;
       for (let attempt = 1; attempt <= 5 && !r; attempt++) {
         await new Promise((ok) => setTimeout(ok, 2500 * attempt));
-        r = await runCode("java", code, "3 4\n").catch((e: Error) => (/429/.test(e.message) ? null : Promise.reject(e)));
+        r = await runCode("java", code, input).catch((e: Error) => (/429/.test(e.message) ? null : Promise.reject(e)));
       }
       if (!r) throw new Error("the public runner kept refusing (429)");
       expect(r.compileError, r.compileError).toBe("");
@@ -104,7 +106,7 @@ describe.each(tracks)("$title track", (track) => {
   const need = Boolean(process.env.REQUIRE_RUNTIMES);
   const has = (cmd: string, args: string[]) => spawnSync(cmd, args, { encoding: "utf8" }).status === 0;
   if (track.key === "java") {
-    it.skipIf(!need && !has("javac", ["-version"])).each(examples.map((e) => [e.id, e.code] as const))("example %s compiles and runs under a local JDK", (id, code) => {
+    it.skipIf(!need && !has("javac", ["-version"])).each(examples.map((e) => [e.id, e.code, e.input] as const))("example %s compiles and runs under a local JDK", (id, code, input) => {
       const d = mkdtempSync(path.join(tmpdir(), `java-${id}-`));
       // the file must be named after its public class; the class to run is the one that holds main
       const file = `${/public\s+(?:final\s+)?class\s+(\w+)/.exec(code)?.[1] ?? "Main"}.java`;
@@ -116,7 +118,7 @@ describe.each(tracks)("$title track", (track) => {
       const mainClass = /public\s+(?:final\s+)?class\s+(\w+)/.exec(code)?.[1] ?? (owners.length ? owners[owners.length - 1][1] : "Main");
       const cc = spawnSync("javac", ["-d", d, path.join(d, file)], { encoding: "utf8", timeout: 60000 });
       expect(cc.status, cc.stderr).toBe(0);
-      const run = spawnSync("java", ["-cp", d, mainClass], { input: "3 4\n", encoding: "utf8", timeout: 60000 });
+      const run = spawnSync("java", ["-cp", d, mainClass], { input, encoding: "utf8", timeout: 60000 });
       expect(run.status, run.stderr).toBe(0);
     }, 120_000);
   }
@@ -125,9 +127,9 @@ describe.each(tracks)("$title track", (track) => {
     if (proj) {
       writeFileSync(path.join(proj, "L.csproj"), '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>');
     }
-    it.skipIf(!proj).each(examples.map((e) => [e.id, e.code] as const))("example %s builds and runs under the .NET SDK", (_id, code) => {
+    it.skipIf(!proj).each(examples.map((e) => [e.id, e.code, e.input] as const))("example %s builds and runs under the .NET SDK", (_id, code, input) => {
       writeFileSync(path.join(proj!, "Program.cs"), code);
-      const run = spawnSync("dotnet", ["run", "--project", proj!, "--nologo", "-v", "q"], { input: "3 4\n", encoding: "utf8", timeout: 180000 });
+      const run = spawnSync("dotnet", ["run", "--project", proj!, "--nologo", "-v", "q"], { input, encoding: "utf8", timeout: 180000 });
       expect(run.status, `${run.stdout}\n${run.stderr}`).toBe(0);
     }, 240_000);
   }
