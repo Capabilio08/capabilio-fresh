@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Compass, TriangleAlert } from "lucide-react";
 import type { AssessmentResult } from "@/lib/assess/types";
-import { TRACKS } from "@/lib/languages";
+import { TRACK_TITLES } from "@/lib/languages/track-titles";
 
 /** Readiness at or above this counts as "you have some idea of this role"; below it, the role does not look like a fit yet. */
 const FIT_THRESHOLD = 60;
@@ -58,7 +58,7 @@ export function RoleFitCheck({ result }: { result: AssessmentResult }) {
           )}
           <p className="mt-3 text-[13.5px] font-bold text-[var(--m-ink)]">Pick a language to start with, and build small programs as you learn it:</p>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {TRACKS.map((t) => (
+            {TRACK_TITLES.map((t) => (
               <li key={t.key}>
                 <Link href={`/skillstudio/courses/${t.key}`} className="inline-flex min-h-9 items-center rounded-full border border-[var(--m-rule)] bg-white px-3.5 text-[13px] font-bold text-[var(--m-ink)] transition-colors hover:bg-[var(--m-ground)]">
                   {t.title}
